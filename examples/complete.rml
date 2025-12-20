@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<document filename="complete.pdf">
+  <template>
+    <pageTemplate id="firstPage">
+      <pageGraphics>
+        <saveState/>
+        <fill color="navy"/>
+        <rect x="0" y="780" width="595" height="62" fill="yes" stroke="no"/>
+        <setFont name="Helvetica-Bold" size="24"/>
+        <fill color="white"/>
+        <drawCenteredString x="297" y="800">RML2PDF Complete Example</drawCenteredString>
+        <restoreState/>
+        <setFont name="Helvetica" size="9"/>
+        <fill color="gray"/>
+        <drawCenteredString x="297" y="30">Page {{pageNumber}} of {{pageCount}}</drawCenteredString>
+      </pageGraphics>
+      <frame id="main" x1="72" y1="72" width="451" height="680"/>
+    </pageTemplate>
+
+    <pageTemplate id="regularPage">
+      <pageGraphics>
+        <setFont name="Helvetica" size="10"/>
+        <fill color="navy"/>
+        <drawString x="72" y="810">RML2PDF Complete Example</drawString>
+        <stroke color="navy"/>
+        <lineMode width="0.5"/>
+        <line x1="72" y1="805" x2="523" y2="805"/>
+        <setFont name="Helvetica" size="9"/>
+        <fill color="gray"/>
+        <drawCenteredString x="297" y="30">Page {{pageNumber}} of {{pageCount}}</drawCenteredString>
+      </pageGraphics>
+      <frame id="main" x1="72" y1="72" width="451" height="710"/>
+    </pageTemplate>
+  </template>
+
+  <stylesheet>
+    <paraStyle name="Title" fontName="Helvetica-Bold" fontSize="28" alignment="center" spaceBefore="40" spaceAfter="20"/>
+    <paraStyle name="Subtitle" fontName="Helvetica" fontSize="14" alignment="center" textColor="gray" spaceAfter="40"/>
+    <paraStyle name="Heading1" fontName="Helvetica-Bold" fontSize="18" spaceBefore="16" spaceAfter="8" textColor="navy"/>
+    <paraStyle name="Heading2" fontName="Helvetica-Bold" fontSize="14" spaceBefore="12" spaceAfter="6" textColor="#333"/>
+    <paraStyle name="Normal" fontName="Helvetica" fontSize="11" leading="14" spaceAfter="8"/>
+    <paraStyle name="BodyText" parent="Normal" firstLineIndent="18"/>
+    <paraStyle name="Code" fontName="Courier" fontSize="9" leading="11" backColor="#f5f5f5" leftIndent="12" spaceBefore="4" spaceAfter="4"/>
+    <paraStyle name="Quote" fontName="Helvetica-Oblique" fontSize="11" leftIndent="36" rightIndent="36" textColor="#555" spaceBefore="8" spaceAfter="8"/>
+
+    <blockTableStyle id="simpleTable">
+      <blockBackground colorName="lightgray" start="0,0" stop="-1,0"/>
+      <blockFont name="Helvetica-Bold" start="0,0" stop="-1,0"/>
+      <blockAlignment value="CENTER" start="0,0" stop="-1,0"/>
+      <blockAlignment value="LEFT" start="0,1" stop="-1,-1"/>
+      <lineStyle kind="GRID" colorName="black" thickness="0.5" start="0,0" stop="-1,-1"/>
+      <blockLeftPadding length="6" start="0,0" stop="-1,-1"/>
+      <blockRightPadding length="6" start="0,0" stop="-1,-1"/>
+      <blockTopPadding length="4" start="0,0" stop="-1,-1"/>
+      <blockBottomPadding length="4" start="0,0" stop="-1,-1"/>
+    </blockTableStyle>
+  </stylesheet>
+
+  <story>
+    <para style="Title">Complete RML2PDF Demo</para>
+    <para style="Subtitle">Demonstrating all major features</para>
+
+    <setNextTemplate name="regularPage"/>
+
+    <para style="Heading1">1. Text Formatting</para>
+
+    <para style="Normal">RML2PDF supports rich text formatting including:</para>
+
+    <para style="Normal">
+      • <b>Bold text</b> using &lt;b&gt; tags<br/>
+      • <i>Italic text</i> using &lt;i&gt; tags<br/>
+      • <u>Underlined text</u> using &lt;u&gt; tags<br/>
+      • <strike>Strikethrough text</strike> using &lt;strike&gt; tags<br/>
+      • <font color="red">Colored text</font> using &lt;font&gt; tags<br/>
+      • <font size="14">Different sizes</font> within paragraphs<br/>
+      • <super>Superscript</super> and <sub>subscript</sub> text
+    </para>
+
+    <para style="Normal">You can also combine formatting: <b><i>bold italic</i></b>, <b><u>bold underlined</u></b>.</para>
+
+    <para style="Heading2">Links</para>
+    <para style="Normal">Hyperlinks are supported: <a href="https://example.com">Visit Example.com</a></para>
+
+    <para style="Heading1">2. Paragraph Styles</para>
+
+    <para style="Normal">This is a normal paragraph with default styling.</para>
+    <para style="BodyText">This is body text with first line indentation. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</para>
+    <para style="Quote">"This is a quote style with custom indentation and italic font."</para>
+
+    <para style="Heading1">3. Lists</para>
+
+    <para style="Heading2">Unordered List</para>
+    <ul bulletType="bullet">
+      <li>First bullet point</li>
+      <li>Second bullet point</li>
+      <li>Third bullet point</li>
+    </ul>
+
+    <para style="Heading2">Ordered List</para>
+    <ol>
+      <li>First numbered item</li>
+      <li>Second numbered item</li>
+      <li>Third numbered item</li>
+    </ol>
+
+    <para style="Heading1">4. Tables</para>
+
+    <blockTable style="simpleTable" colWidths="100,150,150">
+      <tr>
+        <td><para><b>Column 1</b></para></td>
+        <td><para><b>Column 2</b></para></td>
+        <td><para><b>Column 3</b></para></td>
+      </tr>
+      <tr>
+        <td><para>Row 1, Cell 1</para></td>
+        <td><para>Row 1, Cell 2</para></td>
+        <td><para>Row 1, Cell 3</para></td>
+      </tr>
+      <tr>
+        <td><para>Row 2, Cell 1</para></td>
+        <td><para>Row 2, Cell 2</para></td>
+        <td><para>Row 2, Cell 3</para></td>
+      </tr>
+      <tr>
+        <td><para>Row 3, Cell 1</para></td>
+        <td><para>Row 3, Cell 2</para></td>
+        <td><para>Row 3, Cell 3</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="12"/>
+
+    <para style="Heading1">5. Code Blocks</para>
+
+    <para style="Normal">Preformatted code with syntax preservation:</para>
+
+    <pre style="Code">
+class RML2PDF {
+  constructor(options) {
+    this.options = options;
+  }
+
+  async fromString(rmlString) {
+    const doc = await this.parse(rmlString);
+    return this.render(doc);
+  }
+}
+    </pre>
+
+    <para style="Heading1">6. Horizontal Rules</para>
+
+    <para style="Normal">Different horizontal rule styles:</para>
+
+    <hr width="100%" thickness="1" color="black"/>
+    <spacer length="8"/>
+    <hr width="60%" thickness="2" color="navy" align="center"/>
+    <spacer length="8"/>
+    <hr width="40%" thickness="1" color="gray" align="right" dash="3,3"/>
+
+    <para style="Heading1">7. Page Control</para>
+
+    <para style="Normal">You can control page breaks and use conditional page breaks to ensure content stays together.</para>
+
+    <condPageBreak height="100"/>
+
+    <keepTogether>
+      <para style="Heading2">Kept Together Block</para>
+      <para style="Normal">This heading and paragraph will always appear on the same page. If there isn't enough room, both will move to the next page.</para>
+    </keepTogether>
+
+    <nextPage/>
+
+    <para style="Heading1">8. New Page Content</para>
+
+    <para style="Normal">This content appears on a new page after an explicit page break.</para>
+
+    <para style="Normal">The library supports:</para>
+    <ul>
+      <li>Multiple page templates</li>
+      <li>Headers and footers</li>
+      <li>Page numbering</li>
+      <li>Automatic page breaks</li>
+      <li>Custom page sizes</li>
+    </ul>
+
+    <spacer length="40"/>
+
+    <hr width="50%" color="navy" align="center"/>
+
+    <para alignment="center" fontSize="10" textColor="gray" spaceBefore="12">
+      End of Document
+    </para>
+    <para alignment="center" fontSize="9" textColor="gray">
+      Generated by RML2PDF - A JavaScript RML to PDF converter
+    </para>
+  </story>
+</document>

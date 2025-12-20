@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE document SYSTEM "rml.dtd">
+<document filename="features.pdf">
+  <docinit title="RML2PDF Features Test" author="Antigravity" subject="Testing new features" keywords="rml, pdf, test" creator="RML2PDF Test Suite" producer="RML2PDF" />
+  <!-- Encryption enabled with minimal permissions -->
+  <encrypt userPassword="" ownerPassword="owner" canPrint="0" canCopy="0" canModify="0" canAnnotate="0" />
+
+  <template>
+    <pageTemplate id="main">
+      <pageGraphics>
+        <setFont name="Helvetica" size="10"/>
+        <drawCenteredString x="297" y="30">Page {{pageNumber}}</drawCenteredString>
+      </pageGraphics>
+      <frame id="content" x1="72" y1="72" width="451" height="700"/>
+    </pageTemplate>
+  </template>
+
+  <stylesheet>
+    <paraStyle name="Normal" fontName="Helvetica" fontSize="12" leading="14"/>
+  </stylesheet>
+
+  <story>
+    <para style="Normal">This PDF should be encrypted.</para>
+    <para style="Normal">User password: user</para>
+    <para style="Normal">Owner password: owner</para>
+    <para style="Normal">Metadata should be present (Title: RML2PDF Features Test).</para>
+  </story>
+</document>

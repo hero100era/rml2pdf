@@ -1,0 +1,29 @@
+{
+    "name": "rml2pdf",
+    "version": "1.0.0",
+    "description": "Generate PDF from RML (ReportLab Markup Language)",
+    "main": "src/index.js",
+    "type": "module",
+    "scripts": {
+        "example": "bun examples/run.js",
+        "example:complete": "bun examples/run.js complete",
+        "test": "bun --experimental-vm-modules node_modules/jest/bin/jest.js"
+    },
+    "keywords": [
+        "pdf",
+        "rml",
+        "reportlab",
+        "document",
+        "generator"
+    ],
+    "author": "",
+    "license": "MIT",
+    "dependencies": {
+        "bwip-js": "^4.8.0",
+        "pdfkit": "^0.14.0",
+        "xml2js": "^0.6.2"
+    },
+    "devDependencies": {
+        "jest": "^29.7.0"
+    }
+}

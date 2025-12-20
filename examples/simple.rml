@@ -1,0 +1,1354 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE document SYSTEM "rml.dtd">
+<document filename="complete-example.pdf" compression="1">
+
+  <!-- ========================================== -->
+  <!-- DOCUMENT INITIALIZATION -->
+  <!-- ========================================== -->
+  <docinit>
+    <!-- Register custom colors -->
+    <color id="royalblue" value="#1a5276" />
+    <color id="lightseagreen" value="#196f3d" />
+    <color id="lightGray" value="#ecf0f1" />
+    <color id="darkGray" value="#2c3e50" />
+    <color id="orange" value="#e67e22" />
+    <color id="red" value="#c0392b" />
+  </docinit>
+
+  <!-- ========================================== -->
+  <!-- TEMPLATE DEFINITION -->
+  <!-- ========================================== -->
+  <template
+        pageSize="A4"
+        leftMargin="54"
+        rightMargin="54"
+        topMargin="72"
+        bottomMargin="72"
+        title="Complete RML Example"
+        author="RML2PDF Library"
+        showBoundary="1"
+    >
+
+    <!-- First Page Template (Cover) -->
+    <pageTemplate id="cover">
+      <frame id="coverContent" x1="54" y1="72" width="504" height="648" />
+      <pageGraphics>
+        <!-- Background gradient effect using rectangles -->
+        <fill color="royalblue" />
+        <rect x="0" y="650" width="612" height="142" fill="1" stroke="0" />
+
+        <!-- Decorative line -->
+        <stroke color="orange" />
+        <lineMode width="1" />
+        <lines>54 640 558 640</lines>
+
+        <!-- Footer -->
+        <fill color="darkGray" />
+        <setFont name="Helvetica" size="9" />
+        <drawCentredString
+                    x="306"
+                    y="40"
+                >Confidential Document</drawCentredString>
+      </pageGraphics>
+    </pageTemplate>
+
+    <!-- Main Content Template -->
+    <pageTemplate id="main">
+      <frame id="mainContent" x1="54" y1="72" width="504" height="620" />
+      <pageGraphics>
+        <!-- Header -->
+        <fill color="royalblue" />
+        <rect x="0" y="742" width="612" height="50" fill="1" stroke="0" />
+
+        <fill color="white" />
+        <setFont name="Helvetica-Bold" size="12" />
+        <drawString x="54" y="760">Complete RML Documentation</drawString>
+
+        <setFont name="Helvetica" size="10" />
+        <drawRightString x="558" y="760">Page <pageNumber /></drawRightString>
+
+        <!-- Header underline -->
+        <stroke color="orange" />
+        <lineMode width="2" />
+        <lines>54 738 558 738</lines>
+
+        <!-- Footer -->
+        <stroke color="lightGray" />
+        <lineMode width="0.5" />
+        <lines>54 60 558 60</lines>
+
+        <fill color="darkGray" />
+        <setFont name="Helvetica" size="8" />
+        <drawString x="54" y="45">© 2024 RML2PDF Library</drawString>
+        <drawRightString
+                    x="558"
+                    y="45"
+                >Generated: January 2024</drawRightString>
+      </pageGraphics>
+    </pageTemplate>
+
+    <!-- Two Column Template -->
+    <pageTemplate id="twoColumn">
+      <frame id="leftColumn" x1="54" y1="72" width="240" height="620" />
+      <frame id="rightColumn" x1="312" y1="72" width="240" height="620" />
+      <pageGraphics>
+        <!-- Header -->
+        <fill color="royalblue" />
+        <rect x="0" y="742" width="612" height="50" fill="1" stroke="0" />
+
+        <fill color="white" />
+        <setFont name="Helvetica-Bold" size="12" />
+        <drawString x="54" y="760">Two Column Layout</drawString>
+
+        <setFont name="Helvetica" size="10" />
+        <drawRightString x="558" y="760">Page <pageNumber /></drawRightString>
+
+        <!-- Column separator -->
+        <stroke color="lightGray" />
+        <lineMode width="0.5" />
+        <lines>306 692 306 72</lines>
+
+        <!-- Footer -->
+        <lines>54 60 558 60</lines>
+        <fill color="darkGray" />
+        <setFont name="Helvetica" size="8" />
+        <drawCentredString
+                    x="306"
+                    y="45"
+                >Two Column Layout Example</drawCentredString>
+      </pageGraphics>
+    </pageTemplate>
+
+    <!-- Landscape Template -->
+    <pageTemplate id="landscape" pageSize="(792, 612)">
+      <frame id="landscapeContent" x1="54" y1="54" width="684" height="504" />
+      <pageGraphics>
+        <!-- Header -->
+        <fill color="lightseagreen" />
+        <rect x="0" y="558" width="792" height="54" fill="1" stroke="0" />
+
+        <fill color="white" />
+        <setFont name="Helvetica-Bold" size="14" />
+        <drawString x="54" y="580">Landscape Layout - Wide Tables</drawString>
+
+        <setFont name="Helvetica" size="10" />
+        <drawRightString x="738" y="580">Page <pageNumber /></drawRightString>
+
+        <!-- Footer -->
+        <stroke color="lightGray" />
+        <lineMode width="0.5" />
+        <lines>54 44 738 44</lines>
+
+        <fill color="darkGray" />
+        <setFont name="Helvetica" size="8" />
+        <drawCentredString x="396" y="28">Landscape Page</drawCentredString>
+      </pageGraphics>
+    </pageTemplate>
+
+  </template>
+
+  <!-- ========================================== -->
+  <!-- STYLESHEET -->
+  <!-- ========================================== -->
+  <stylesheet>
+    <!-- Initialize aliases -->
+    <initialize>
+      <alias id="bt" value="bodyText" />
+      <alias id="h1" value="heading1" />
+    </initialize>
+
+    <!-- Title Styles -->
+    <paraStyle
+            name="coverTitle"
+            fontName="Helvetica-Bold"
+            fontSize="36"
+            leading="44"
+            textColor="white"
+            alignment="CENTER"
+            spaceBefore="200"
+            spaceAfter="20"
+        />
+
+    <paraStyle
+            name="coverSubtitle"
+            fontName="Helvetica"
+            fontSize="18"
+            leading="24"
+            textColor="white"
+            alignment="CENTER"
+            spaceAfter="40"
+        />
+
+    <paraStyle
+            name="coverDate"
+            fontName="Helvetica-Oblique"
+            fontSize="14"
+            leading="18"
+            textColor="lightGray"
+            alignment="CENTER"
+            spaceBefore="100"
+        />
+
+    <!-- Heading Styles -->
+    <paraStyle
+            name="heading1"
+            fontName="Helvetica-Bold"
+            fontSize="20"
+            leading="28"
+            textColor="royalblue"
+            spaceBefore="18"
+            spaceAfter="16"
+            keepWithNext="1"
+        />
+
+    <paraStyle
+            name="heading2"
+            fontName="Helvetica-Bold"
+            fontSize="16"
+            leading="20"
+            textColor="darkGray"
+            spaceBefore="14"
+            spaceAfter="8"
+            keepWithNext="1"
+        />
+
+    <paraStyle
+            name="heading3"
+            fontName="Helvetica-Bold"
+            fontSize="12"
+            leading="16"
+            textColor="darkGray"
+            spaceBefore="10"
+            spaceAfter="6"
+            keepWithNext="1"
+        />
+
+    <!-- Body Text Styles -->
+    <paraStyle
+            name="bodyText"
+            fontName="Helvetica"
+            fontSize="10"
+            leading="14"
+            textColor="black"
+            alignment="JUSTIFY"
+            spaceBefore="0"
+            spaceAfter="8"
+            firstLineIndent="0"
+        />
+
+    <paraStyle name="bodyTextIndent" parent="bodyText" firstLineIndent="20" />
+
+    <paraStyle name="bodyTextNoSpace" parent="bodyText" spaceAfter="0" />
+
+    <!-- List Styles -->
+    <paraStyle
+            name="bulletItem"
+            fontName="Helvetica"
+            fontSize="10"
+            leading="14"
+            leftIndent="20"
+            bulletIndent="8"
+            bulletFontName="Symbol"
+            bulletFontSize="10"
+            spaceBefore="2"
+            spaceAfter="2"
+        />
+
+    <paraStyle
+            name="numberedItem"
+            fontName="Helvetica"
+            fontSize="10"
+            leading="14"
+            leftIndent="24"
+            bulletIndent="4"
+            spaceBefore="2"
+            spaceAfter="2"
+        />
+
+    <paraStyle
+            name="nestedBullet"
+            parent="bulletItem"
+            leftIndent="40"
+            bulletIndent="28"
+        />
+
+    <!-- Quote and Note Styles -->
+    <paraStyle
+            name="blockQuote"
+            fontName="Helvetica-Oblique"
+            fontSize="10"
+            leading="14"
+            textColor="darkGray"
+            leftIndent="30"
+            rightIndent="30"
+            spaceBefore="10"
+            spaceAfter="10"
+            borderWidth="0"
+            borderLeftWidth="3"
+            borderColor="royalblue"
+            borderPadding="10"
+        />
+
+    <paraStyle
+            name="noteBox"
+            fontName="Helvetica"
+            fontSize="9"
+            leading="12"
+            backColor="lightGray"
+            leftIndent="10"
+            rightIndent="10"
+            spaceBefore="8"
+            spaceAfter="8"
+            borderWidth="1"
+            borderColor="darkGray"
+            borderPadding="8"
+            borderRadius="4"
+        />
+
+    <paraStyle
+            name="warningBox"
+            parent="noteBox"
+            backColor="#fdebd0"
+            borderColor="orange"
+        />
+
+    <paraStyle
+            name="errorBox"
+            parent="noteBox"
+            backColor="#fadbd8"
+            borderColor="red"
+        />
+
+    <!-- Code Styles -->
+    <paraStyle
+            name="code"
+            fontName="Courier"
+            fontSize="9"
+            leading="11"
+            backColor="#f4f4f4"
+            leftIndent="10"
+            rightIndent="10"
+            spaceBefore="6"
+            spaceAfter="6"
+            borderPadding="6"
+        />
+
+    <paraStyle
+            name="inlineCode"
+            fontName="Courier"
+            fontSize="9"
+            backColor="#f4f4f4"
+        />
+
+    <!-- Caption Style -->
+    <paraStyle
+            name="caption"
+            fontName="Helvetica-Oblique"
+            fontSize="9"
+            leading="12"
+            textColor="darkGray"
+            alignment="CENTER"
+            spaceBefore="4"
+            spaceAfter="12"
+        />
+
+    <!-- Footer/Header Styles -->
+    <paraStyle
+            name="tocEntry"
+            fontName="Helvetica"
+            fontSize="10"
+            leading="16"
+            leftIndent="0"
+        />
+
+    <paraStyle name="tocEntry2" parent="tocEntry" leftIndent="20" />
+
+    <!-- Table Styles -->
+    <blockTableStyle id="simpleTable">
+      <blockFont name="Helvetica" size="9" />
+      <blockTextColor colorName="black" />
+      <blockAlignment value="LEFT" />
+      <blockValign value="MIDDLE" />
+      <blockLeftPadding length="6" />
+      <blockRightPadding length="6" />
+      <blockTopPadding length="4" />
+      <blockBottomPadding length="4" />
+      <lineStyle kind="GRID" colorName="lightGray" thickness="0.5" />
+    </blockTableStyle>
+
+    <blockTableStyle id="headerTable" parent="simpleTable">
+      <blockBackground colorName="royalblue" start="0,0" stop="-1,0" />
+      <blockTextColor colorName="white" start="0,0" stop="-1,0" />
+      <blockFont name="Helvetica-Bold" size="9" start="0,0" stop="-1,0" />
+      <blockAlignment value="CENTER" start="0,0" stop="-1,0" />
+      <lineStyle
+                kind="LINEBELOW"
+                colorName="royalblue"
+                thickness="2"
+                start="0,0"
+                stop="-1,0"
+            />
+    </blockTableStyle>
+
+    <blockTableStyle id="stripedTable" parent="headerTable">
+      <blockRowBackground colorName="white" start="0,1" stop="-1,-1">
+        <colorName>white</colorName>
+        <colorName>#f8f9fa</colorName>
+      </blockRowBackground>
+    </blockTableStyle>
+
+    <blockTableStyle id="financialTable" parent="headerTable">
+      <blockAlignment value="RIGHT" start="1,0" stop="-1,-1" />
+      <blockFont name="Courier" size="9" start="1,1" stop="-1,-1" />
+      <lineStyle
+                kind="LINEABOVE"
+                colorName="darkGray"
+                thickness="1"
+                start="0,-1"
+                stop="-1,-1"
+            />
+      <blockFont name="Helvetica-Bold" size="9" start="0,-1" stop="-1,-1" />
+    </blockTableStyle>
+
+    <blockTableStyle id="borderlessTable">
+      <blockFont name="Helvetica" size="9" />
+      <blockAlignment value="LEFT" />
+      <blockValign value="TOP" />
+      <blockLeftPadding length="4" />
+      <blockRightPadding length="4" />
+      <blockTopPadding length="2" />
+      <blockBottomPadding length="2" />
+    </blockTableStyle>
+
+    <!-- List Styles -->
+    <listStyle
+            name="bulletList"
+            bulletType="bullet"
+            bulletFontName="Symbol"
+            bulletFontSize="10"
+            leftIndent="18"
+            bulletColor="royalblue"
+        />
+
+    <listStyle
+            name="numberedList"
+            bulletType="1"
+            bulletFontName="Helvetica"
+            bulletFontSize="10"
+            leftIndent="18"
+            bulletColor="darkGray"
+        />
+
+    <listStyle
+            name="alphaList"
+            bulletType="a"
+            bulletFontName="Helvetica"
+            bulletFontSize="10"
+            leftIndent="18"
+        />
+
+    <listStyle
+            name="romanList"
+            bulletType="i"
+            bulletFontName="Helvetica"
+            bulletFontSize="10"
+            leftIndent="24"
+        />
+
+  </stylesheet>
+
+  <!-- ========================================== -->
+  <!-- STORY (DOCUMENT CONTENT) -->
+  <!-- ========================================== -->
+  <story firstPageTemplate="cover">
+
+    <!-- ===== COVER PAGE ===== -->
+    <para style="coverTitle">Complete RML<br />Documentation</para>
+    <para style="coverSubtitle">A Comprehensive Guide to<br
+            />Report Markup Language</para>
+    <para style="coverDate">Version 1.0<br />January 2024</para>
+
+    <nextPage />
+    <setNextTemplate name="main" />
+
+    <!-- ===== TABLE OF CONTENTS ===== -->
+    <para style="heading1">Table of Contents</para>
+
+    <para style="tocEntry">1. Introduction ............................ 3</para>
+    <para style="tocEntry">2. Text Formatting ......................... 3</para>
+    <para style="tocEntry2">2.1 Basic Formatting ..................... 3</para>
+    <para style="tocEntry2">2.2 Paragraph Styles ..................... 4</para>
+    <para style="tocEntry">3. Lists ................................... 4</para>
+    <para style="tocEntry">4. Tables .................................. 5</para>
+    <para style="tocEntry">5. Graphics ................................ 6</para>
+    <para style="tocEntry">6. Page Layouts ............................ 7</para>
+    <para style="tocEntry">7. Advanced Features ....................... 8</para>
+
+    <nextPage />
+
+    <!-- ===== SECTION 1: INTRODUCTION ===== -->
+    <outlineAdd level="0">1. Introduction</outlineAdd>
+    <para style="heading1">1. Introduction1</para>
+
+    <para style="bodyText">
+      Welcome to the complete RML (Report Markup Language) documentation.
+      RML is a powerful XML-based language for generating PDF documents.
+      This guide demonstrates all major features available in the RML specification,
+      including text formatting, tables, graphics, and complex page layouts.
+    </para>
+
+    <para style="bodyText">
+      RML provides a declarative approach to document generation, allowing you
+      to define document structure, styling, and content in a clean, readable format.
+      The language is inspired by and compatible with ReportLab's RML specification.
+    </para>
+
+    <para style="noteBox">
+      <b>Note:</b> This document serves as both documentation and a test case
+      for the RML to PDF conversion library. All examples shown here are
+      actual RML markup rendered to PDF.
+    </para>
+
+    <!-- ===== SECTION 2: TEXT FORMATTING ===== -->
+    <outlineAdd level="0">2. Text Formatting</outlineAdd>
+    <para style="heading1">2. Text Formatting</para>
+
+    <outlineAdd level="1">2.1 Basic Formatting</outlineAdd>
+    <para style="heading2">2.1 Basic Formatting</para>
+
+    <para style="bodyText">
+      RML supports various inline text formatting options:
+    </para>
+
+    <para style="bodyText">
+      <b>Bold text</b> is created using the &lt;b&gt; tag.
+      <i>Italic text</i> uses the &lt;i&gt; tag.
+      <u>Underlined text</u> uses the &lt;u&gt; tag.
+      You can also combine them: <b><i>bold italic</i></b> or <b><u
+                >bold underline</u></b>.
+    </para>
+
+    <para style="bodyText">
+      Text can be <strike>struck through</strike> using the &lt;strike&gt; tag.
+      Superscripts like x<sup>2</sup> and subscripts like H<sub
+            >2</sub>O are also supported.
+    </para>
+
+    <para style="bodyText">
+      <font
+                color="royalblue"
+            >Colored text</font> can be applied using the font tag.
+      You can also set <font
+                color="white"
+                backColor="royalblue"
+            > background colors </font> for text.
+      Different <font name="Courier">font faces</font> and
+      <font size="14">font sizes</font> are available.
+    </para>
+
+    <para style="bodyText">
+      Links can be added: <a
+                href="https://www.example.com"
+                color="royalblue"
+            >Visit Example.com</a>
+      or internal references using named destinations.
+    </para>
+
+    <outlineAdd level="1">2.2 Paragraph Styles</outlineAdd>
+    <para style="heading2">2.2 Paragraph Styles</para>
+
+    <para style="bodyTextIndent">
+      This paragraph has a first-line indent. Paragraph styles can control
+      many aspects of text layout including alignment, spacing, indentation,
+      and borders. The flexibility of paragraph styles allows for consistent
+      formatting throughout your document.
+    </para>
+
+    <para style="blockQuote">
+      "This is a block quote with special styling. Block quotes are often used
+      for quotations, testimonials, or to highlight important passages of text.
+      The left border provides visual distinction."
+    </para>
+
+    <para style="warningBox">
+      <b>Warning:</b> This is a warning box. Use it to highlight important
+      cautions or alerts that readers should pay attention to.
+    </para>
+
+    <pre style="code">
+    def hello_world():
+      print("Hello, RML!")
+      return True
+    </pre>
+    <para style="caption">Example 1: Python code sample</para>
+
+    <!-- ===== SECTION 3: LISTS ===== -->
+    <outlineAdd level="0">3. Lists</outlineAdd>
+    <para style="heading1">3. Lists</para>
+
+    <para style="heading2">Bullet Lists</para>
+
+    <para style="bodyText">RML supports various list types:</para>
+
+    <ul style="bulletList">
+      <li><para
+                    style="bodyTextNoSpace"
+                >First bullet item with some text</para></li>
+      <li><para style="bodyTextNoSpace">Second bullet item</para></li>
+      <li><para
+                    style="bodyTextNoSpace"
+                >Third bullet item with longer content that may wrap to multiple lines</para></li>
+    </ul>
+
+    <para style="heading2">Numbered Lists</para>
+
+    <ol style="numberedList">
+      <li><para style="bodyTextNoSpace">First numbered item</para></li>
+      <li><para style="bodyTextNoSpace">Second numbered item</para></li>
+      <li><para style="bodyTextNoSpace">Third numbered item</para></li>
+    </ol>
+
+    <para style="heading2">Alphabetic Lists</para>
+
+    <ol style="alphaList">
+      <li><para style="bodyTextNoSpace">Item A</para></li>
+      <li><para style="bodyTextNoSpace">Item B</para></li>
+      <li><para style="bodyTextNoSpace">Item C</para></li>
+    </ol>
+
+    <para style="heading2">Roman Numeral Lists</para>
+
+    <ol style="romanList">
+      <li><para style="bodyTextNoSpace">First item (i)</para></li>
+      <li><para style="bodyTextNoSpace">Second item (ii)</para></li>
+      <li><para style="bodyTextNoSpace">Third item (iii)</para></li>
+    </ol>
+
+    <!-- ===== SECTION 4: TABLES ===== -->
+    <outlineAdd level="0">4. Tables</outlineAdd>
+    <para style="heading1">4. Tables</para>
+
+    <para style="heading2">Simple Table</para>
+
+    <para style="bodyText">
+      Tables are created using the blockTable element. Here's a simple table:
+    </para>
+
+    <blockTable style="simpleTable" colWidths="120,120,120,120">
+      <tr>
+        <td>Column 1</td>
+        <td>Column 2</td>
+        <td>Column 3</td>
+        <td>Column 4</td>
+      </tr>
+      <tr>
+        <td>Cell 1,1</td>
+        <td>Cell 1,2</td>
+        <td>Cell 1,3</td>
+        <td>Cell 1,4</td>
+      </tr>
+      <tr>
+        <td>Cell 2,1</td>
+        <td>Cell 2,2</td>
+        <td>Cell 2,3</td>
+        <td>Cell 2,4</td>
+      </tr>
+    </blockTable>
+    <para style="caption">Table 1: Simple table example</para>
+
+    <para style="heading2">Table with Header</para>
+
+    <blockTable style="headerTable" colWidths="100,150,100,130">
+      <tr>
+        <td>ID</td>
+        <td>Product Name</td>
+        <td>Category</td>
+        <td>Price</td>
+      </tr>
+      <tr>
+        <td>001</td>
+        <td>Widget Pro</td>
+        <td>Electronics</td>
+        <td>$49.99</td>
+      </tr>
+      <tr>
+        <td>002</td>
+        <td>Gadget Plus</td>
+        <td>Electronics</td>
+        <td>$79.99</td>
+      </tr>
+      <tr>
+        <td>003</td>
+        <td>Tool Master</td>
+        <td>Hardware</td>
+        <td>$29.99</td>
+      </tr>
+    </blockTable>
+    <para style="caption">Table 2: Product catalog</para>
+
+    <para style="heading2">Striped Table</para>
+
+    <blockTable style="stripedTable" colWidths="80,180,120,100">
+      <tr>
+        <td>Date</td>
+        <td>Description</td>
+        <td>Status</td>
+        <td>Amount</td>
+      </tr>
+      <tr>
+        <td>2024-01-01</td>
+        <td>Initial deposit</td>
+        <td>Completed</td>
+        <td>$1,000.00</td>
+      </tr>
+      <tr>
+        <td>2024-01-05</td>
+        <td>Service payment</td>
+        <td>Completed</td>
+        <td>-$150.00</td>
+      </tr>
+      <tr>
+        <td>2024-01-10</td>
+        <td>Product purchase</td>
+        <td>Pending</td>
+        <td>-$299.99</td>
+      </tr>
+      <tr>
+        <td>2024-01-15</td>
+        <td>Refund received</td>
+        <td>Completed</td>
+        <td>$50.00</td>
+      </tr>
+      <tr>
+        <td>2024-01-20</td>
+        <td>Subscription fee</td>
+        <td>Completed</td>
+        <td>-$19.99</td>
+      </tr>
+    </blockTable>
+    <para
+            style="caption"
+        >Table 3: Transaction history with alternating row colors</para>
+
+    <para style="heading2">Financial Table</para>
+
+    <blockTable style="financialTable" colWidths="200,100,100,80">
+      <tr>
+        <td>Item</td>
+        <td>Q1</td>
+        <td>Q2</td>
+        <td>Change</td>
+      </tr>
+      <tr>
+        <td>Revenue</td>
+        <td>$125,000</td>
+        <td>$142,500</td>
+        <td>+14%</td>
+      </tr>
+      <tr>
+        <td>Expenses</td>
+        <td>$85,000</td>
+        <td>$92,000</td>
+        <td>+8%</td>
+      </tr>
+      <tr>
+        <td>Net Profit</td>
+        <td>$40,000</td>
+        <td>$50,500</td>
+        <td>+26%</td>
+      </tr>
+    </blockTable>
+    <para style="caption">Table 4: Quarterly financial summary</para>
+
+    <!-- Table with spanning cells -->
+    <para style="heading2">Table with Cell Spanning</para>
+
+    <blockTable colWidths="120,120,120,120">
+      <blockTableStyle id="spanTable">
+        <lineStyle kind="GRID" colorName="darkGray" thickness="0.5" />
+        <blockFont name="Helvetica-Bold" size="9" start="0,0" stop="-1,0" />
+        <blockBackground colorName="lightGray" start="0,0" stop="-1,0" />
+        <blockAlignment value="CENTER" />
+        <blockValign value="MIDDLE" />
+        <blockSpan start="0,0" stop="1,0" />
+        <blockSpan start="2,0" stop="3,0" />
+        <blockSpan start="0,3" stop="3,3" />
+        <blockLeftPadding length="6" />
+        <blockRightPadding length="6" />
+        <blockTopPadding length="6" />
+        <blockBottomPadding length="6" />
+      </blockTableStyle>
+      <tr>
+        <td>Group A</td>
+        <td />
+        <td>Group B</td>
+        <td />
+      </tr>
+      <tr>
+        <td>A1</td>
+        <td>A2</td>
+        <td>B1</td>
+        <td>B2</td>
+      </tr>
+      <tr>
+        <td>Value 1</td>
+        <td>Value 2</td>
+        <td>Value 3</td>
+        <td>Value 4</td>
+      </tr>
+      <tr>
+        <td>This cell spans all four columns</td>
+        <td />
+        <td />
+        <td />
+      </tr>
+    </blockTable>
+    <para style="caption">Table 5: Table with merged cells</para>
+
+    <!-- ===== SECTION 5: GRAPHICS ===== -->
+    <nextPage />
+    <outlineAdd level="0">5. Graphics</outlineAdd>
+    <para style="heading1">5. Graphics</para>
+
+    <para style="bodyText">
+      RML supports various graphics primitives including shapes, lines, and paths.
+    </para>
+
+    <para style="heading2">Basic Shapes</para>
+
+    <illustration width="480" height="150" hAlign="CENTER">
+      <!-- Rectangle -->
+      <fill color="royalblue" />
+      <stroke color="darkGray" />
+      <lineMode width="1" />
+      <rect x="20" y="20" width="80" height="60" fill="1" stroke="1" />
+      <fill color="darkGray" />
+      <setFont name="Helvetica" size="8" />
+      <drawCentredString x="60" y="5">Rectangle</drawCentredString>
+
+      <!-- Rounded Rectangle -->
+      <fill color="lightseagreen" />
+      <roundRect
+                x="130"
+                y="20"
+                width="80"
+                height="60"
+                radius="10"
+                fill="1"
+                stroke="1"
+            />
+      <fill color="darkGray" />
+      <drawCentredString x="170" y="5">Rounded Rect</drawCentredString>
+
+      <!-- Circle -->
+      <fill color="orange" />
+      <circle x="280" y="50" radius="35" fill="1" stroke="1" />
+      <fill color="darkGray" />
+      <drawCentredString x="280" y="5">Circle</drawCentredString>
+
+      <!-- Ellipse -->
+      <fill color="red" />
+      <ellipse x="350" y="20" width="90" height="60" fill="1" stroke="1" />
+      <fill color="darkGray" />
+      <drawCentredString x="395" y="5">Ellipse</drawCentredString>
+    </illustration>
+    <para style="caption">Figure 1: Basic shapes</para>
+
+    <para style="heading2">Lines and Paths</para>
+
+    <illustration width="480" height="120" hAlign="CENTER">
+      <!-- Solid line -->
+      <stroke color="royalblue" />
+      <lineMode width="2" />
+      <lines>20 100 150 100</lines>
+      <fill color="darkGray" />
+      <setFont name="Helvetica" size="8" />
+      <drawString x="20" y="85">Solid Line</drawString>
+
+      <!-- Dashed line -->
+      <lineMode width="2" dash="5,3" />
+      <lines>20 70 150 70</lines>
+      <drawString x="20" y="55">Dashed Line</drawString>
+
+      <!-- Dotted line -->
+      <lineMode width="2" dash="2,2" />
+      <lines>20 40 150 40</lines>
+      <drawString x="20" y="25">Dotted Line</drawString>
+
+      <!-- Arrow (using path) -->
+      <lineMode width="1.5" dash="" />
+      <stroke color="orange" />
+      <fill color="orange" />
+      <path x="200" y="60" stroke="1" fill="0">
+        <moveTo x="200" y="60" />
+        <lineTo x="320" y="60" />
+      </path>
+      <!-- Arrow head -->
+      <path x="320" y="60" stroke="0" fill="1" close="1">
+        <moveTo x="320" y="60" />
+        <lineTo x="305" y="70" />
+        <lineTo x="305" y="50" />
+      </path>
+      <fill color="darkGray" />
+      <drawString x="200" y="40">Arrow</drawString>
+
+      <!-- Bezier curve -->
+      <stroke color="lightseagreen" />
+      <lineMode width="2" />
+      <path x="370" y="20" stroke="1" fill="0">
+        <moveTo x="370" y="20" />
+        <curveTo x1="390" y1="100" x2="430" y2="100" x3="450" y3="20" />
+      </path>
+      <fill color="darkGray" />
+      <setFont name="Helvetica" size="8" />
+      <drawString x="380" y="5">Bezier Curve</drawString>
+    </illustration>
+    <para style="caption">Figure 2: Lines and paths</para>
+
+    <para style="heading2">Complex Graphics</para>
+
+    <illustration width="480" height="180" hAlign="CENTER">
+      <!-- Pie chart simulation -->
+      <fill color="royalblue" />
+      <path x="100" y="90" fill="1" close="1">
+        <moveTo x="100" y="90" />
+        <lineTo x="100" y="160" />
+        <arc x1="30" y1="20" x2="170" y2="160" startAngle="90" extent="-120" />
+      </path>
+
+      <fill color="lightseagreen" />
+      <path x="100" y="90" fill="1" close="1">
+        <moveTo x="100" y="90" />
+        <arc x1="30" y1="20" x2="170" y2="160" startAngle="-30" extent="-90" />
+        <lineTo x="100" y="90" />
+      </path>
+
+      <fill color="orange" />
+      <path x="100" y="90" fill="1" close="1">
+        <moveTo x="100" y="90" />
+        <arc
+                    x1="30"
+                    y1="20"
+                    x2="170"
+                    y2="160"
+                    startAngle="-120"
+                    extent="-150"
+                />
+        <lineTo x="100" y="90" />
+      </path>
+
+      <!-- Legend -->
+      <fill color="darkGray" />
+      <setFont name="Helvetica" size="9" />
+      <drawString x="180" y="140">Sales Distribution</drawString>
+
+      <fill color="royalblue" />
+      <rect x="180" y="115" width="12" height="12" fill="1" />
+      <fill color="darkGray" />
+      <setFont name="Helvetica" size="8" />
+      <drawString x="198" y="117">Product A (33%)</drawString>
+
+      <fill color="lightseagreen" />
+      <rect x="180" y="95" width="12" height="12" fill="1" />
+      <fill color="darkGray" />
+      <drawString x="198" y="97">Product B (25%)</drawString>
+
+      <fill color="orange" />
+      <rect x="180" y="75" width="12" height="12" fill="1" />
+      <fill color="darkGray" />
+      <drawString x="198" y="77">Product C (42%)</drawString>
+
+      <!-- Bar chart simulation -->
+      <stroke color="darkGray" />
+      <lineMode width="1" />
+      <lines>320 20 320 150</lines>
+      <lines>320 20 470 20</lines>
+
+      <fill color="royalblue" />
+      <rect x="340" y="20" width="30" height="100" fill="1" />
+
+      <fill color="lightseagreen" />
+      <rect x="380" y="20" width="30" height="70" fill="1" />
+
+      <fill color="orange" />
+      <rect x="420" y="20" width="30" height="120" fill="1" />
+
+      <fill color="darkGray" />
+      <setFont name="Helvetica" size="8" />
+      <drawCentredString x="355" y="8">Q1</drawCentredString>
+      <drawCentredString x="395" y="8">Q2</drawCentredString>
+      <drawCentredString x="435" y="8">Q3</drawCentredString>
+      <drawString x="325" y="145">Revenue by Quarter</drawString>
+    </illustration>
+    <para style="caption">Figure 3: Charts and complex graphics</para>
+
+    <!-- ===== SECTION 6: PAGE LAYOUTS ===== -->
+    <nextPage />
+    <outlineAdd level="0">6. Page Layouts</outlineAdd>
+    <para style="heading1">6. Page Layouts</para>
+
+    <para style="bodyText">
+      RML supports multiple page templates for different layout needs.
+      This document demonstrates several page layouts including single column,
+      two-column, and landscape orientations.
+    </para>
+
+    <para style="heading2">Single Column Layout</para>
+
+    <para style="bodyText">
+      The current page uses a single-column layout, which is ideal for
+      documents with flowing text, tables, and graphics. Single-column
+      layouts are the most common and provide excellent readability.
+    </para>
+
+    <para style="heading2">Two-Column Layout</para>
+
+    <para style="bodyText">
+      The next page demonstrates a two-column layout, useful for newsletters,
+      magazines, and documents that benefit from shorter line lengths.
+      Two-column layouts can improve readability for text-heavy documents.
+    </para>
+
+    <para style="heading2">Landscape Layout</para>
+
+    <para style="bodyText">
+      Following the two-column page is a landscape-oriented page, which
+      is ideal for wide tables, charts, or graphics that need more
+      horizontal space.
+    </para>
+
+    <!-- Switch to two-column layout -->
+    <nextPage />
+    <setNextTemplate name="twoColumn" />
+
+    <para style="heading2">Left Column</para>
+
+    <para style="bodyText">
+      This content appears in the left column of the two-column layout.
+      The column width is narrower, which can improve readability for
+      text content while allowing side-by-side presentation of information.
+    </para>
+
+    <para style="bodyText">
+      Two-column layouts are commonly used in:
+    </para>
+
+    <para style="bulletItem" bulletText="•">Academic papers</para>
+    <para style="bulletItem" bulletText="•">Newsletters</para>
+    <para style="bulletItem" bulletText="•">Magazines</para>
+    <para style="bulletItem" bulletText="•">Technical documentation</para>
+
+    <para style="bodyText">
+      Each column operates independently, with content flowing from
+      the bottom of one column to the top of the next.
+    </para>
+
+    <nextFrame />
+
+    <para style="heading2">Right Column</para>
+
+    <para style="bodyText">
+      This content appears in the right column. When the left column
+      fills up, content automatically flows to this column.
+    </para>
+
+    <para style="bodyText">
+      You can also explicitly move content to the next frame using
+      the nextFrame element, as demonstrated here.
+    </para>
+
+    <para style="noteBox">
+      <b>Tip:</b> Use frames strategically to control content
+      placement in multi-column layouts.
+    </para>
+
+    <para style="bodyText">
+      Complex layouts can combine multiple frames with different
+      sizes and positions to create sophisticated page designs.
+    </para>
+
+    <!-- Switch to landscape layout -->
+    <nextPage />
+    <setNextTemplate name="landscape" />
+
+    <para style="heading2">Landscape Page - Wide Data Table</para>
+
+    <para style="bodyText">
+      Landscape orientation provides more horizontal space for wide tables and graphics.
+      This is particularly useful for financial reports, schedules, and data-heavy documents.
+    </para>
+
+    <blockTable style="stripedTable" colWidths="75,84,75,75,75,75,75,75,75">
+      <tr>
+        <td>Month</td>
+        <td>Product</td>
+        <td>Units</td>
+        <td>Revenue</td>
+        <td>Cost</td>
+        <td>Profit</td>
+        <td>Margin</td>
+        <td>Target</td>
+        <td>Variance</td>
+      </tr>
+      <tr>
+        <td>January</td>
+        <td>Widget A</td>
+        <td>1,250</td>
+        <td>$62,500</td>
+        <td>$37,500</td>
+        <td>$25,000</td>
+        <td>40%</td>
+        <td>$24,000</td>
+        <td>+4%</td>
+      </tr>
+      <tr>
+        <td>January</td>
+        <td>Widget B</td>
+        <td>850</td>
+        <td>$42,500</td>
+        <td>$25,500</td>
+        <td>$17,000</td>
+        <td>40%</td>
+        <td>$16,000</td>
+        <td>+6%</td>
+      </tr>
+      <tr>
+        <td>February</td>
+        <td>Widget A</td>
+        <td>1,400</td>
+        <td>$70,000</td>
+        <td>$42,000</td>
+        <td>$28,000</td>
+        <td>40%</td>
+        <td>$26,000</td>
+        <td>+8%</td>
+      </tr>
+      <tr>
+        <td>February</td>
+        <td>Widget B</td>
+        <td>920</td>
+        <td>$46,000</td>
+        <td>$27,600</td>
+        <td>$18,400</td>
+        <td>40%</td>
+        <td>$17,500</td>
+        <td>+5%</td>
+      </tr>
+      <tr>
+        <td>March</td>
+        <td>Widget A</td>
+        <td>1,600</td>
+        <td>$80,000</td>
+        <td>$48,000</td>
+        <td>$32,000</td>
+        <td>40%</td>
+        <td>$28,000</td>
+        <td>+14%</td>
+      </tr>
+      <tr>
+        <td>March</td>
+        <td>Widget B</td>
+        <td>1,100</td>
+        <td>$55,000</td>
+        <td>$33,000</td>
+        <td>$22,000</td>
+        <td>40%</td>
+        <td>$19,000</td>
+        <td>+16%</td>
+      </tr>
+    </blockTable>
+    <para
+            style="caption"
+        >Table 6: Quarterly sales report (landscape format)</para>
+
+    <!-- Return to main template -->
+    <nextPage />
+    <setNextTemplate name="main" />
+
+    <!-- ===== SECTION 7: ADVANCED FEATURES ===== -->
+    <outlineAdd level="0">7. Advanced Features</outlineAdd>
+    <para style="heading1">7. Advanced Features</para>
+
+    <para style="heading2">KeepTogether</para>
+
+    <para style="bodyText">
+      The keepTogether element prevents content from being split across pages:
+    </para>
+
+    <keepTogether>
+      <para style="heading3">This Section Stays Together</para>
+      <para style="bodyText">
+        All content within a keepTogether block will appear on the same
+        page. If there isn't enough room, the entire block moves to the
+        next page.
+      </para>
+      <para style="bodyText">
+        This is useful for keeping headings with their following content,
+        or ensuring that related items appear together.
+      </para>
+    </keepTogether>
+
+    <para style="heading2">Conditional Page Breaks</para>
+
+    <para style="bodyText">
+      The condPageBreak element inserts a page break only if there isn't
+      enough space remaining on the current page:
+    </para>
+
+    <condPageBreak height="100" />
+
+    <para style="noteBox">
+      The conditional page break above ensures at least 100 points of
+      space is available. If not, a new page is started.
+    </para>
+
+    <para style="heading2">Horizontal Rules</para>
+
+    <para style="bodyText">
+      Horizontal rules can be used to separate sections:
+    </para>
+
+    <hr
+            width="80%"
+            thickness="1"
+            color="royalblue"
+            spaceBefore="10"
+            spaceAfter="10"
+        />
+
+    <para style="bodyText">
+      Rules can have different widths, thicknesses, and colors:
+    </para>
+
+    <hr
+            width="60%"
+            thickness="2"
+            color="orange"
+            spaceBefore="6"
+            spaceAfter="6"
+        />
+
+    <hr
+            width="40%"
+            thickness="0.5"
+            color="darkGray"
+            spaceBefore="6"
+            spaceAfter="6"
+        />
+
+    <para style="heading2">Preformatted Text</para>
+
+    <para style="bodyText">
+      The pre element preserves whitespace and uses a monospaced font:
+    </para>
+
+    <pre style="code">
++-------------------+
+|   RML Document    |
++-------------------+
+|  - Templates      |
+|  - Stylesheets    |
+|  - Story          |
++-------------------+
+    </pre>
+
+    <para style="heading2">Spacers</para>
+
+    <para style="bodyText">
+      Spacers add vertical space between elements:
+    </para>
+
+    <spacer length="20" />
+
+    <para style="bodyText">
+      The paragraph above has 20 points of extra space before it,
+      created using a spacer element.
+    </para>
+
+    <para style="heading2">Document Outlines</para>
+
+    <para style="bodyText">
+      This document includes PDF bookmarks (outlines) for navigation.
+      You can see them in your PDF viewer's bookmark panel. Outlines
+      are created using the outlineAdd element at each section heading.
+    </para>
+
+    <!-- Final page -->
+    <nextPage />
+
+    <para style="heading1">Summary</para>
+
+    <para style="bodyText">
+      This document has demonstrated the major features of RML including:
+    </para>
+
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Document structure (docinit, template, stylesheet, story)</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Page templates with headers and footers</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Multiple page layouts (single column, two-column, landscape)</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Text formatting (bold, italic, underline, colors, fonts)</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Paragraph styles with various options</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Lists (bullet, numbered, alphabetic, roman)</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Tables with styling and cell spanning</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Graphics (shapes, lines, paths)</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Special elements (spacers, rules, preformatted text)</para>
+    <para
+            style="bulletItem"
+            bulletText="•"
+        >Document navigation (outlines/bookmarks)</para>
+
+    <spacer length="30" />
+
+    <para style="noteBox">
+      <b>Thank you</b> for reading this RML documentation. For more
+      information, refer to the ReportLab RML User Guide and the
+      library documentation.
+    </para>
+
+    <illustration width="200" height="80" hAlign="CENTER">
+      <fill color="dodgerblue" />
+      <roundRect
+                x="0"
+                y="0"
+                width="200"
+                height="80"
+                radius="10"
+                fill="1"
+                stroke="0"
+            />
+      <fill color="white" />
+      <setFont name="Helvetica-Bold" size="18" />
+      <drawCentredString x="100" y="50">RML2PDF</drawCentredString>
+      <setFont name="Helvetica" size="10" />
+      <drawCentredString x="100" y="30">Complete Example</drawCentredString>
+      <drawCentredString x="100" y="15">v1.0</drawCentredString>
+    </illustration>
+
+  </story>
+</document>

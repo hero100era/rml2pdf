@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<document filename="complete_features.pdf" pageSize="A4">
+    <template>
+        <pageTemplate id="main" pageSize="A4">
+            <pageGraphics>
+                <fill color="black"/>
+                <setFont name="Helvetica" size="10"/>
+                <drawString x="50" y="800">RML2PDF Complete Feature Showcase</drawString>
+                <drawRightString x="545" y="800">Date: 2024</drawRightString>
+                <line x1="50" y1="790" x2="545" y2="790"/>
+
+                <drawCenteredString x="297.5" y="30">Page {{pageNumber}} of {{pageCount}}</drawCenteredString>
+            </pageGraphics>
+            <frame id="content" x1="50" y1="50" width="495" height="730"/>
+        </pageTemplate>
+
+        <pageTemplate id="twoColumn">
+            <pageGraphics>
+                <fill color="navy"/>
+                <setFont name="Helvetica-Bold" size="12"/>
+                <drawCenteredString x="297.5" y="800">Two Column Layout</drawCenteredString>
+                <line x1="50" y1="790" x2="545" y2="790"/>
+            </pageGraphics>
+            <frame id="col1" x1="50" y1="50" width="240" height="730"/>
+            <frame id="col2" x1="305" y1="50" width="240" height="730"/>
+        </pageTemplate>
+    </template>
+
+    <stylesheet>
+        <color id="customBlue" value="#0066cc"/>
+        <color id="lightGray" value="#f0f0f0"/>
+
+        <paraStyle name="Normal" fontName="Helvetica" fontSize="10" leading="12" spaceAfter="6"/>
+        <paraStyle name="Title" fontName="Helvetica-Bold" fontSize="24" leading="30" alignment="CENTER" spaceAfter="20" textColor="customBlue"/>
+        <paraStyle name="Heading1" fontName="Helvetica-Bold" fontSize="18" leading="22" spaceBefore="12" spaceAfter="6" textColor="#333333"/>
+        <paraStyle name="Heading2" fontName="Helvetica-Bold" fontSize="14" leading="18" spaceBefore="10" spaceAfter="6" textColor="#666666"/>
+        <paraStyle name="Code" fontName="Courier" fontSize="8" leading="10" backColor="lightGray" leftIndent="10" rightIndent="10" spaceBefore="5" spaceAfter="5"/>
+        <paraStyle name="Quote" fontName="Helvetica-Oblique" fontSize="10" leftIndent="20" rightIndent="20" spaceBefore="10" spaceAfter="10" textColor="#555555"/>
+
+        <blockTableStyle id="grid">
+            <lineStyle kind="GRID" colorName="black" thickness="0.5" start="0,0" stop="-1,-1"/>
+            <blockBackground colorName="#e0e0e0" start="0,0" stop="-1,0"/>
+            <blockFont name="Helvetica-Bold" size="10" start="0,0" stop="-1,0"/>
+            <blockPadding length="4"/>
+        </blockTableStyle>
+
+        <blockTableStyle id="plain">
+            <lineStyle kind="LINEBELOW" colorName="black" thickness="1" start="0,0" stop="-1,0"/>
+            <lineStyle kind="LINEBELOW" colorName="lightgray" thickness="0.5" start="0,1" stop="-1,-1"/>
+        </blockTableStyle>
+    </stylesheet>
+
+    <story>
+        <title>RML Features Overview</title>
+
+        <h1>1. Text Formatting</h1>
+        <para>
+            This section demonstrates <font color="red">rich text</font> capabilities.
+            We support <b>bold</b>, <i>italic</i>, and <u>underlined</u> text.
+            <strike>Strikethrough</strike> is also available.
+            You can use <super>superscript</super> and <sub>subscript</sub> for scientific notation like H<sub>2</sub>O or E=mc<super>2</super>.
+        </para>
+
+        <para style="Quote">
+            "This is a blockquote style with indents and italic font. It helps distinct quoted text from the rest of the document."
+        </para>
+
+        <spacer length="20"/>
+
+        <h1>2. Lists</h1>
+        <h2>Unordered List</h2>
+        <ul>
+            <li>Item One</li>
+            <li>Item Two with <b>bold text</b></li>
+            <li>Item Three
+                <ul>
+                    <li>Sub-item A</li>
+                    <li>Sub-item B</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h2>Ordered List</h2>
+        <ol>
+            <li>First Step</li>
+            <li>Second Step</li>
+            <li>Third Step</li>
+        </ol>
+
+        <hr thickness="2" color="customBlue" width="80%" align="center"/>
+
+        <h1>3. Tables</h1>
+        <para>Tables are powerful flowables.</para>
+
+        <blockTable style="grid" colWidths="20%, 30%, 50%">
+            <tr>
+                <td>ID</td>
+                <td>Name</td>
+                <td>Description</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Product A</td>
+                <td>
+                    <para>Multi-line content within a cell is supported by wrapping it in flowables.</para>
+                </td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Product B</td>
+                <td>Simple text</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td><font color="red">Merged</font></td>
+                <td>Note: Colspan/Rowspan support depends on parser</td>
+            </tr>
+        </blockTable>
+
+        <spacer length="15"/>
+
+        <blockTable style="plain" colWidths="50%, 50%">
+            <tr>
+                <td>Feature</td>
+                <td>Status</td>
+            </tr>
+            <tr>
+                <td>Grid</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td>Backgrounds</td>
+                <td>Yes</td>
+            </tr>
+        </blockTable>
+
+        <h1>4. Preformatted Text</h1>
+        <pre style="Code">
+        function helloWorld() {
+            console.log("Hello RML!");
+            return true;
+        }
+        </pre>
+
+        <setNextTemplate name="twoColumn"/>
+        <nextPage/>
+
+        <h1>5. Layouts &amp; Columns</h1>
+        <para>
+            This page is using a two-column template. The content flows from the left column to the right column automatically.
+            This is useful for newsletter-style layouts or compact data presentation.
+        </para>
+        <para>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+        </para>
+        <para>
+            Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+            Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        </para>
+
+        <illustration height="100" width="200" align="center">
+            <fill color="orange"/>
+            <rect x="0" y="0" width="200" height="100" fill="yes" stroke="no"/>
+            <fill color="white"/>
+            <circle x="100" y="50" radius="40" fill="yes"/>
+            <fill color="black"/>
+            <drawCenteredString x="100" y="45">Vector Graphics</drawCenteredString>
+        </illustration>
+        <para alignment="center"><i>Figure <seq id="fig"/>: Inline Vector Graphics</i></para>
+
+        <nextFrame/>
+
+        <h2>Right Column</h2>
+        <para>
+            We effectively jumped to the next frame/column using the "nextFrame" tag.
+        </para>
+
+        <h3>Images</h3>
+        <!-- Replace with a placeholder or local file if available. Assuming standard logo might exist or failing gracefully. -->
+        <!-- Using a generated drawing for image-like behavior via illustration if no file -->
+        <illustration height="80" width="80" align="center">
+            <fill color="#44aa88"/>
+            <rect x="0" y="0" width="80" height="80"/>
+            <fill color="white"/>
+            <rec x="40" y="40" radius="30" innerRadius="12" points="5" fill="yes"/>
+        </illustration>
+        <para alignment="center"><i>Figure <seq id="fig"/>: Star Shape</i></para>
+
+        <h3>Named Strings</h3>
+        <namedString id="myVar" value="Dynamic Value 123"/>
+        <para>
+            We can store values and retrieve them: <getName id="myVar"/>.
+        </para>
+
+        <h3>Barcodes</h3>
+        <barCode code="RML2PDF-TEST" type="code128" height="30" barWidth="1"/>
+
+        <setNextTemplate name="main"/>
+        <nextPage/>
+
+        <h1>6. Advanced Graphics</h1>
+        <para>Below is a complex illustration demonstrating paths and transforms.</para>
+        <spacer length="10"/>
+
+        <illustration width="400" height="200" align="center">
+             <saveState/>
+             <stroke color="purple" width="2"/>
+             <fill color="#ffeeee"/>
+             <rect x="0" y="0" width="400" height="200" fill="yes"/>
+
+             <!-- Coordinate Grid -->
+             <stroke color="#cccccc" width="0.5"/>
+             <lineMode dash="2,2"/>
+             <line x1="200" y1="0" x2="200" y2="200"/>
+             <line x1="0" y1="100" x2="400" y2="100"/>
+
+             <!-- Content -->
+             <translate dx="100" dy="100"/>
+             <rotate degrees="45"/>
+             <fill color="rgba(0,0,255,0.5)"/>
+             <rect x="-30" y="-30" width="60" height="60" fill="yes"/>
+
+             <restoreState/>
+
+             <saveState/>
+             <translate dx="300" dy="100"/>
+             <scale sx="1.5" sy="1.5"/>
+             <fill color="rgba(255,0,0,0.5)"/>
+             <circle x="0" y="0" radius="20" fill="yes"/>
+             <restoreState/>
+        </illustration>
+
+        <spacer length="20"/>
+        <para align="center">End of Demonstration</para>
+
+    </story>
+</document>

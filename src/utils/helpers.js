@@ -1,0 +1,159 @@
+/**
+ * Common helper functions for RML to PDF conversion
+ */
+
+/**
+ * Ensures that the given value is an array.
+ * If the value is already an array, it returns it as is.
+ * If the value is falsy, it returns an empty array.
+ * Otherwise, it wraps the value in a new array.
+ * 
+ * @param {*} value - The value to ensure is an array
+ * @returns {Array} An array containing the value or an empty array
+ */
+export function ensureArray(value) {
+  if (!value) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+/**
+ * Parses a boolean value from various formats (string, boolean, number).
+ * Supports strings like "true", "yes", "1", "on" as true.
+ * 
+ * @param {*} value - The value to parse
+ * @param {boolean} [defaultValue=false] - The default value if input is undefined/null
+ * @returns {boolean} The parsed boolean value
+ */
+export function parseBool(value, defaultValue = false) {
+  if (value === undefined || value === null) return defaultValue;
+  if (typeof value === "boolean") return value;
+  const str = String(value).toLowerCase().trim();
+  return str === "true" || str === "yes" || str === "1" || str === "on";
+}
+
+/**
+ * Safely extracts an attribute from an element object.
+ * Handles both the XML attribute object ($) and direct property access.
+ * 
+ * @param {Object} element - The element object to extract the attribute from
+ * @param {string} name - The name of the attribute
+ * @param {*} [defaultValue=null] - The value to return if the attribute is not found
+ * @returns {*} The attribute value or default value
+ */
+export function getAttr(element, name, defaultValue = null) {
+  if (!element) return defaultValue;
+  if (element.$ && element.$[name] !== undefined) return element.$[name];
+  if (element[name] !== undefined) return element[name];
+  return defaultValue;
+}
+
+/**
+ * Recursively extracts and concatenates all text content from an element.
+ * Preserves XML tags like <pageNumber/> and <pageCount/> as strings.
+ * 
+ * @param {Object|string} element - The element to extract text from
+ * @returns {string} The concatenated text content
+ */
+export function getTextContent(element) {
+  if (typeof element === "string") return element;
+  if (!element) return "";
+
+  // If we have children array ($$), use it exclusively to preserve order and tags
+  if (element.$$) {
+    let text = "";
+    for (const child of element.$$) {
+      const name = child["#name"];
+      if (name === "__text__") {
+        text += child._text || child._ || "";
+      } else if (name === "pageNumber" || name === "pageCount") {
+        text += `<${name}/>`;
+      } else {
+        // For other elements (like formatting tags), get their text content
+        text += getTextContent(child);
+      }
+    }
+    return text;
+  }
+
+  // Fallback to simple text properties if no children array
+  let text = "";
+  if (element._text) text += element._text;
+  if (element._) text += element._;
+
+  return text;
+}
+
+/**
+ * Performs a deep merge of two objects.
+ * Nested objects are merged recursively, while other types are overwritten.
+ * 
+ * @param {Object} target - The target object to merge into
+ * @param {Object} source - The source object to merge from
+ * @returns {Object} A new object containing the merged properties
+ */
+export function deepMerge(target, source) {
+  const result = { ...target };
+
+  if (!source) return result;
+
+  for (const key of Object.keys(source)) {
+    if (source[key] !== null && source[key] !== undefined) {
+      if (typeof source[key] === "object" && !Array.isArray(source[key])) {
+        result[key] = deepMerge(result[key] || {}, source[key]);
+      } else {
+        result[key] = source[key];
+      }
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Creates a logger function that only outputs to the console if enabled.
+ * 
+ * @param {string} prefix - The prefix to add to all log messages
+ * @param {boolean} [enabled=false] - Whether logging is enabled
+ * @returns {Function} A logger function
+ */
+export function createLogger(prefix, enabled = false) {
+  return (...args) => {
+    if (enabled) {
+      console.log(`[${prefix}]`, ...args);
+    }
+  };
+}
+
+/**
+ * Replaces placeholders in a string with their values from the context.
+ * Supports {{pageNumber}}, {{pageCount}}, <pageNumber/>, <pageCount/>,
+ * and {{aliasName}} formats.
+ * 
+ * @param {string} text - The string containing placeholders
+ * @param {Object} [context={}] - The context containing values for placeholders
+ * @returns {string} The string with placeholders replaced
+ */
+export function replacePlaceholders(text, context = {}) {
+  if (!text) return "";
+
+  return text
+    .replace(/\{\{pageNumber\}\}/g, String(context.pageNumber || 1))
+    .replace(/\{\{pageCount\}\}/g, String(context.pageCount || 1))
+    .replace(/<pageNumber\s*\/?>/gi, String(context.pageNumber || 1))
+    .replace(/<pageCount\s*\/?>/gi, String(context.pageCount || 1))
+    .replace(/\{\{(\w+)\}\}/g, (match, name) => {
+      return context.aliases?.[name] || match;
+    });
+}
+
+/**
+ * Normalizes sequences of whitespace characters into a single space.
+ * 
+ * @param {string} text - The text to normalize
+ * @returns {string} The normalized text
+ */
+export function normalizeWhitespace(text) {
+  if (!text) return "";
+  // Replace all whitespace sequences (including \r, \n, \t) with a single space
+  return text.replace(/\s+/g, " ");
+}

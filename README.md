@@ -1,0 +1,1522 @@
+# RML2PDF
+
+A JavaScript library for generating PDF documents from RML (Report Markup Language).
+
+[![npm version](https://badge.fury.io/js/rml2pdf.svg)](https://badge.fury.io/js/rml2pdf)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+## Table of Contents
+
+- [Introduction](#introduction)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [API Reference](#api-reference)
+- [Document Structure](#document-structure)
+- [Page Templates](#page-templates)
+- [Stylesheets](#stylesheets)
+- [Flowables](#flowables)
+- [Text Formatting](#text-formatting)
+- [Tables](#tables)
+- [Images](#images)
+- [Lists](#lists)
+- [Page Control](#page-control)
+- [Page Graphics](#page-graphics)
+- [Examples](#examples)
+- [Troubleshooting](#troubleshooting)
+- [Element Reference](#element-reference)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## Introduction
+
+RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is an XML-based markup language originally created by ReportLab for describing PDF documents declaratively.
+
+### Features
+
+- ✅ **Declarative PDF Generation** - Define layouts using XML
+- ✅ **Rich Text Support** - Bold, italic, underline, strike, sub/super, colors, fonts
+- ✅ **Page Templates** - Headers, footers, multi-column, and named frame layouts
+- ✅ **Tables** - Full styling, alternating backgrounds, cell merging (span)
+- ✅ **Lists** - Nested ordered and unordered lists with custom bullets
+- ✅ **Images** - PNG, JPEG, GIF with alignment and scaling
+- ✅ **Vector Graphics** - Paths, shapes (star, wedge, etc.), and transformations
+- ✅ **Barcodes** - Support for 1D and 2D barcodes via bwip-js
+- ✅ **Outlines & Bookmarks** - Interactive PDF navigation and bookmarks
+- ✅ **Flow Control** - Keep-together, keep-in-frame, and conditional breaks
+
+### Why RML?
+
+| Benefit | Description |
+|---------|-------------|
+| Separation of Concerns | Separate content from presentation |
+| Template-Based | Create reusable document templates |
+| Human-Readable | XML format is easy to read and edit |
+| Dynamic Content | Easy to generate programmatically |
+| Consistent Output | Same RML always produces same PDF |
+
+---
+
+## Installation
+
+### Requirements
+
+- Node.js 16.x or higher / bun v 1.3+
+- npm or yarn / bun v 1.3+
+
+### bun
+
+```bash
+bun install rml2pdf
+```
+
+### yarn
+
+```bash
+yarn add rml2pdf
+```
+
+### From Source
+
+```bash
+git clone https://github.com/user/rml2pdf.git
+cd rml2pdf
+bun install
+```
+
+### Verify Installation
+
+```bash
+bun run example
+```
+
+---
+
+## Quick Start
+
+### Basic Example
+
+```javascript
+import RML2PDF from 'rml2pdf';
+import fs from 'fs';
+
+const rml = `
+<document>
+  <story>
+    <para>Hello, World!</para>
+  </story>
+</document>
+`;
+
+const rml2pdf = new RML2PDF();
+const pdfBuffer = await rml2pdf.fromString(rml);
+fs.writeFileSync('hello.pdf', pdfBuffer);
+```
+
+### From File
+
+```javascript
+import RML2PDF from 'rml2pdf';
+
+const rml2pdf = new RML2PDF();
+
+// Generate buffer
+const pdfBuffer = await rml2pdf.fromFile('document.rml');
+
+// Or convert directly
+await rml2pdf.fileToFile('input.rml', 'output.pdf');
+```
+
+### Minimal RML Document
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<document>
+  <story>
+    <para>This is a minimal RML document.</para>
+    <para>It contains two paragraphs.</para>
+  </story>
+</document>
+```
+
+---
+
+## API Reference
+
+### Constructor
+
+```javascript
+const rml2pdf = new RML2PDF(options);
+```
+
+#### Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `debug` | `boolean` | `false` | Enable debug logging |
+| `compress` | `boolean` | `true` | Compress PDF output |
+| `basePath` | `string` | `process.cwd()` | Base path for relative files |
+
+### Methods
+
+#### fromString(rmlString)
+
+Generate PDF from RML string.
+
+```javascript
+const pdfBuffer = await rml2pdf.fromString(rmlString);
+```
+
+**Parameters:**
+- `rmlString` (string) - RML document
+
+**Returns:** `Promise<Buffer>` - PDF buffer
+
+#### fromFile(filePath)
+
+Generate PDF from RML file.
+
+```javascript
+const pdfBuffer = await rml2pdf.fromFile('document.rml');
+```
+
+**Parameters:**
+- `filePath` (string) - Path to RML file
+
+**Returns:** `Promise<Buffer>` - PDF buffer
+
+#### toFile(rmlString, outputPath)
+
+Generate PDF and save to file.
+
+```javascript
+await rml2pdf.toFile(rmlString, 'output.pdf');
+```
+
+**Parameters:**
+- `rmlString` (string) - RML document
+- `outputPath` (string) - Output file path
+
+**Returns:** `Promise<string>` - Output path
+
+#### fileToFile(inputPath, outputPath)
+
+Convert RML file to PDF file.
+
+```javascript
+await rml2pdf.fileToFile('input.rml', 'output.pdf');
+```
+
+**Parameters:**
+- `inputPath` (string) - Input RML file
+- `outputPath` (string) - Output PDF file
+
+**Returns:** `Promise<string>` - Output path
+
+#### toStream(rmlString)
+
+Generate PDF as stream.
+
+```javascript
+const stream = await rml2pdf.toStream(rmlString);
+stream.pipe(fs.createWriteStream('output.pdf'));
+```
+
+**Parameters:**
+- `rmlString` (string) - RML document
+
+**Returns:** `Promise<PDFDocument>` - PDFKit stream
+
+#### parse(rmlString)
+
+Parse RML without generating PDF (debugging).
+
+```javascript
+const parsed = await rml2pdf.parse(rmlString);
+console.log(JSON.stringify(parsed, null, 2));
+```
+
+**Parameters:**
+- `rmlString` (string) - RML document
+
+**Returns:** `Promise<Object>` - Parsed structure
+
+---
+
+## Document Structure
+
+### Overview
+
+RML documents have three main sections:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<document filename="output.pdf">
+  
+  <!-- 1. Template Section (optional) -->
+  <template>
+    <!-- Page templates, frames, headers/footers -->
+  </template>
+  
+  <!-- 2. Stylesheet Section (optional) -->
+  <stylesheet>
+    <!-- Paragraph styles, table styles, colors, fonts -->
+  </stylesheet>
+  
+  <!-- 3. Story Section (required) -->
+  <story>
+    <!-- Document content -->
+  </story>
+  
+</document>
+```
+
+### Document Attributes
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `filename` | Output filename (informational) | `output.pdf` |
+| `pageSize` | Default page size | `A4` |
+
+### Page Sizes
+
+| Name | Points | Inches |
+|------|--------|--------|
+| `A4` | 595 × 842 | 8.27 × 11.69 |
+| `A3` | 842 × 1190 | 11.69 × 16.54 |
+| `A5` | 420 × 595 | 5.83 × 8.27 |
+| `LETTER` | 612 × 792 | 8.5 × 11 |
+| `LEGAL` | 612 × 1008 | 8.5 × 14 |
+| `TABLOID` | 792 × 1224 | 11 × 17 |
+
+Custom sizes:
+
+```xml
+<document pageSize="8.5in,11in">
+<document pageSize="210mm,297mm">
+<document pageSize="612,792">
+```
+
+---
+
+## Page Templates
+
+### Basic Template
+
+```xml
+<template>
+  <pageTemplate id="main">
+    <pageGraphics>
+      <setFont name="Helvetica-Bold" size="12"/>
+      <fill color="navy"/>
+      <drawString x="72" y="800">Document Title</drawString>
+      
+      <setFont name="Helvetica" size="9"/>
+      <fill color="gray"/>
+      <drawCenteredString x="297" y="30">Page {{pageNumber}}</drawCenteredString>
+    </pageGraphics>
+    
+    <frame id="content" x1="72" y1="72" width="451" height="700"/>
+  </pageTemplate>
+</template>
+```
+
+### Frame Attributes
+
+| Attribute | Description | Required |
+|-----------|-------------|----------|
+| `id` | Frame identifier | No |
+| `x1` | Left edge position | Yes |
+| `y1` | Bottom edge position | Yes |
+| `width` | Frame width | Yes* |
+| `height` | Frame height | Yes* |
+| `x2` | Right edge (alternative to width) | No |
+| `y2` | Top edge (alternative to height) | No |
+| `leftPadding` | Left padding | No (0) |
+| `rightPadding` | Right padding | No (0) |
+| `topPadding` | Top padding | No (0) |
+| `bottomPadding` | Bottom padding | No (0) |
+| `showBoundary` | Draw border for debugging | No (false) |
+
+> **Note:** RML uses bottom-left origin coordinate system.
+
+### Multi-Column Layout
+
+```xml
+<pageTemplate id="twoColumn">
+  <pageGraphics>
+    <drawCenteredString x="297" y="800">Two Column Layout</drawCenteredString>
+  </pageGraphics>
+  
+  <frame id="left" x1="72" y1="72" width="220" height="700"/>
+  <frame id="right" x1="310" y1="72" width="220" height="700"/>
+</pageTemplate>
+```
+
+### Multiple Templates
+
+```xml
+<template>
+  <pageTemplate id="firstPage">
+    <pageGraphics>
+      <fill color="navy"/>
+      <rect x="0" y="750" width="595" height="92" fill="yes" stroke="no"/>
+      <fill color="white"/>
+      <setFont name="Helvetica-Bold" size="28"/>
+      <drawCenteredString x="297" y="780">Report Title</drawCenteredString>
+    </pageGraphics>
+    <frame id="content" x1="72" y1="72" width="451" height="650"/>
+  </pageTemplate>
+  
+  <pageTemplate id="regularPage">
+    <pageGraphics>
+      <setFont name="Helvetica" size="10"/>
+      <drawString x="72" y="810">Report Title</drawString>
+      <line x1="72" y1="805" x2="523" y2="805"/>
+      <drawRightString x="523" y="30">Page {{pageNumber}}</drawRightString>
+    </pageGraphics>
+    <frame id="content" x1="72" y1="72" width="451" height="710"/>
+  </pageTemplate>
+</template>
+```
+
+Switch templates:
+
+```xml
+<story>
+  <para style="Title">Welcome</para>
+  
+  <setNextTemplate name="regularPage"/>
+  <nextPage/>
+  
+  <para>Second page content...</para>
+</story>
+```
+
+---
+
+## Stylesheets
+
+### Paragraph Styles
+
+```xml
+<stylesheet>
+  <paraStyle 
+    name="Normal"
+    fontName="Helvetica"
+    fontSize="11"
+    leading="14"
+    alignment="left"
+    textColor="black"
+    spaceAfter="8"
+  />
+  
+  <paraStyle 
+    name="Heading1"
+    parent="Normal"
+    fontName="Helvetica-Bold"
+    fontSize="18"
+    leading="22"
+    spaceBefore="16"
+    spaceAfter="8"
+    textColor="navy"
+  />
+  
+  <paraStyle 
+    name="Code"
+    fontName="Courier"
+    fontSize="9"
+    leading="11"
+    backColor="#f5f5f5"
+    leftIndent="12"
+  />
+</stylesheet>
+```
+
+### Paragraph Style Attributes
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `name` | Style name (required) | - |
+| `parent` | Parent style to inherit | - |
+| `fontName` | Font name | `Helvetica` |
+| `fontSize` | Font size (points) | `10` |
+| `leading` | Line height (points) | `fontSize * 1.2` |
+| `alignment` | `left`, `center`, `right`, `justify` | `left` |
+| `textColor` | Text color | `black` |
+| `backColor` | Background color | - |
+| `leftIndent` | Left indentation | `0` |
+| `rightIndent` | Right indentation | `0` |
+| `firstLineIndent` | First line indent | `0` |
+| `spaceBefore` | Space before | `0` |
+| `spaceAfter` | Space after | `0` |
+| `bulletFontName` | Bullet font | fontName |
+| `bulletFontSize` | Bullet size | fontSize |
+| `bulletIndent` | Bullet indent | `0` |
+| `bulletColor` | Bullet color | textColor |
+| `borderWidth` | Border width | - |
+| `borderColor` | Border color | `black` |
+| `borderPadding` | Border padding | `2` |
+| `borderRadius` | Border radius | `0` |
+
+### Built-in Styles
+
+| Style | Description |
+|-------|-------------|
+| `Normal` | Base paragraph style |
+| `Heading1` | Large heading |
+| `Heading2` | Medium heading |
+| `Heading3` | Small heading |
+| `Title` | Centered title |
+| `Code` | Monospace code |
+| `Bullet` | List items |
+
+### Table Styles
+
+```xml
+<blockTableStyle id="gridTable">
+  <blockBackground colorName="lightgray" start="0,0" stop="-1,0"/>
+  <blockFont name="Helvetica-Bold" size="11" start="0,0" stop="-1,0"/>
+  <blockAlignment value="CENTER" start="0,0" stop="-1,0"/>
+  <blockAlignment value="LEFT" start="0,1" stop="-1,-1"/>
+  <lineStyle kind="GRID" colorName="black" thickness="0.5" start="0,0" stop="-1,-1"/>
+  <blockLeftPadding length="6" start="0,0" stop="-1,-1"/>
+  <blockRightPadding length="6" start="0,0" stop="-1,-1"/>
+  <blockTopPadding length="4" start="0,0" stop="-1,-1"/>
+  <blockBottomPadding length="4" start="0,0" stop="-1,-1"/>
+</blockTableStyle>
+```
+
+### Table Style Commands
+
+| Command | Description |
+|---------|-------------|
+| `blockFont` | Set font (name, size) |
+| `blockTextColor` | Text color |
+| `blockBackground` | Cell background |
+| `blockAlignment` | Horizontal alignment |
+| `blockValign` | Vertical alignment |
+| `blockLeftPadding` | Left padding |
+| `blockRightPadding` | Right padding |
+| `blockTopPadding` | Top padding |
+| `blockBottomPadding` | Bottom padding |
+| `lineStyle` | Grid lines |
+
+**Cell Range Notation:**
+
+- `start="0,0"` - First column, first row
+- `stop="-1,-1"` - Last column, last row
+- `stop="-1,0"` - Last column, first row
+
+**Line Style Kinds:**
+
+| Kind | Description |
+|------|-------------|
+| `GRID` | All lines |
+| `BOX` | Outer border |
+| `INNERGRID` | Inner lines |
+| `LINEABOVE` | Top line |
+| `LINEBELOW` | Bottom line |
+| `LINEBEFORE` | Left line |
+| `LINEAFTER` | Right line |
+
+### Custom Colors
+
+```xml
+<stylesheet>
+  <color id="brandBlue" RGB="0.2,0.4,0.8"/>
+  <color id="brandGreen" CMYK="0.7,0,1,0.2"/>
+  <color id="accent" value="#ff6600"/>
+</stylesheet>
+```
+
+### Custom Fonts
+
+```xml
+<stylesheet>
+  <registerFont name="MyFont" file="fonts/MyFont.ttf"/>
+  
+  <registerFontFamily 
+    name="Roboto"
+    normal="fonts/Roboto-Regular.ttf"
+    bold="fonts/Roboto-Bold.ttf"
+    italic="fonts/Roboto-Italic.ttf"
+    boldItalic="fonts/Roboto-BoldItalic.ttf"
+  />
+</stylesheet>
+```
+
+---
+
+## Flowables
+
+Flowables are content elements that flow through frames.
+
+### Paragraph
+
+```xml
+<!-- Simple -->
+<para>This is a paragraph.</para>
+
+<!-- With style -->
+<para style="Heading1">Chapter 1</para>
+
+<!-- With attributes -->
+<para style="Normal" alignment="center" fontSize="14" textColor="navy">
+  Centered navy text
+</para>
+
+<!-- With formatting -->
+<para>
+  This has <b>bold</b>, <i>italic</i>, and <u>underlined</u> text.
+</para>
+```
+
+### Spacer
+
+```xml
+<spacer length="24"/>
+<spacer length="0.5in"/>
+<spacer length="1cm"/>
+```
+
+### Horizontal Rule
+
+```xml
+<hr/>
+
+<hr width="80%" thickness="2" color="navy" align="center"
+    spaceBefore="12" spaceAfter="12"/>
+
+<hr width="50%" dash="5,3" color="gray"/>
+```
+
+### Preformatted Text
+
+```xml
+<pre style="Code" dedent="true">
+function hello() {
+    console.log("Hello!");
+}
+</pre>
+```
+
+### Heading Shortcuts
+
+```xml
+<title>Document Title</title>   <!-- Title style -->
+<h1>Main Heading</h1>           <!-- Heading1 -->
+<h2>Sub Heading</h2>            <!-- Heading2 -->
+<h3>Minor Heading</h3>          <!-- Heading3 -->
+```
+
+### Illustration (Inline Graphics)
+
+Illustrations are flowable containers for vector graphics.
+
+```xml
+<illustration width="200" height="100" align="center">
+  <fill color="orange"/>
+  <rect x="0" y="0" width="200" height="100" fill="yes"/>
+  <fill color="black"/>
+  <drawCenteredString x="100" y="45">Vector Flowable</drawCenteredString>
+</illustration>
+```
+
+### Image and Flowables
+
+Wraps text around an image.
+
+```xml
+<imageAndFlowables imageName="logo.png" imageWidth="100" imageSide="left">
+  <para>Text that flows to the right of the image...</para>
+</imageAndFlowables>
+```
+
+### Page Turn Over (PTO)
+
+Provides headers and trailers when a flowable (like a long table) spans multiple pages.
+
+```xml
+<pto>
+  <pto_header>
+    <para style="Heading2">Table Continued...</para>
+  </pto_header>
+  <pto_trailer>
+    <para>Continued on next page...</para>
+  </pto_trailer>
+  <blockTable>
+    <!-- Long table content -->
+  </blockTable>
+</pto>
+```
+
+---
+
+## Text Formatting
+
+### Inline Elements
+
+```xml
+<para>
+  <b>Bold</b> or <strong>strong</strong>
+  <i>Italic</i> or <em>emphasized</em>
+  <u>Underlined</u>
+  <strike>Strikethrough</strike>
+  <super>Superscript</super>
+  <sub>Subscript</sub>
+</para>
+```
+
+### Combined Formatting
+
+```xml
+<para>
+  <b><i>Bold italic</i></b>
+  <u><b>Bold underlined</b></u>
+</para>
+```
+
+### Font Changes
+
+```xml
+<para>
+  Normal, <font name="Courier" size="12" color="blue">Courier blue</font>, normal.
+  <span color="red" fontSize="14">Styled span</span>.
+</para>
+```
+
+### Links
+
+```xml
+<para>
+  Visit <a href="https://example.com">Example.com</a>
+  <a href="https://github.com" color="green">GitHub</a>
+</para>
+```
+
+### Line Breaks
+
+```xml
+<para>
+  Line 1<br/>
+  Line 2<br/>
+  Line 3
+</para>
+```
+
+### Special Characters
+
+| Character | Entity |
+|-----------|--------|
+| `<` | `&lt;` |
+| `>` | `&gt;` |
+| `&` | `&amp;` |
+| `"` | `&quot;` |
+| `'` | `&apos;` |
+
+### Dynamic Content
+
+```xml
+<para>Page <pageNumber/> of <pageCount/></para>
+
+<!-- Template syntax -->
+<para>Page {{pageNumber}} of {{pageCount}}</para>
+```
+
+### Named Strings & Variables
+
+Define variables that can be used throughout the document.
+
+```xml
+<namedString id="company">Acme Corp</namedString>
+<para>Report by <getName id="company"/></para>
+
+<!-- Inline definition -->
+<para>The project <name id="version">1.2.0</name> is ready.</para>
+```
+
+### Sequences
+
+Auto-incrementing counters for figures, tables, etc.
+
+```xml
+<para>Figure <seq id="figure"/>: First</para>
+<para>Figure <seq id="figure"/>: Second</para>
+<!-- Output: Figure 1, Figure 2 -->
+
+<seqReset id="figure"/> <!-- Reset to 0 -->
+```
+
+---
+
+## Tables
+
+### Basic Table
+
+```xml
+<blockTable>
+  <tr>
+    <td><para>Cell 1</para></td>
+    <td><para>Cell 2</para></td>
+  </tr>
+  <tr>
+    <td><para>Cell 3</para></td>
+    <td><para>Cell 4</para></td>
+  </tr>
+</blockTable>
+```
+
+### Column Widths
+
+```xml
+<!-- Fixed -->
+<blockTable colWidths="100,200,150">
+
+<!-- Percentage -->
+<blockTable colWidths="20%,50%,30%">
+
+<!-- Mixed (* = remaining) -->
+<blockTable colWidths="100,*,100">
+```
+
+### With Style
+
+```xml
+<blockTable style="gridTable" colWidths="100,150,150">
+  <tr>
+    <td><para><b>Header 1</b></para></td>
+    <td><para><b>Header 2</b></para></td>
+    <td><para><b>Header 3</b></para></td>
+  </tr>
+  <tr>
+    <td><para>Data 1</para></td>
+    <td><para>Data 2</para></td>
+    <td><para>Data 3</para></td>
+  </tr>
+</blockTable>
+```
+
+### Table Attributes
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `colWidths` | Column widths | Equal |
+| `rowHeights` | Row heights | Auto |
+| `style` | Table style name | - |
+| `repeatRows` | Header rows to repeat | `0` |
+| `hAlign` | `LEFT`, `CENTER`, `RIGHT` | `LEFT` |
+| `vAlign` | `TOP`, `MIDDLE`, `BOTTOM` | `TOP` |
+| `spaceBefore` | Space before | `0` |
+| `spaceAfter` | Space after | `0` |
+
+### Rich Cell Content
+
+```xml
+<blockTable colWidths="200,200">
+  <tr>
+    <td>
+      <para style="Heading2">Title</para>
+      <para>Multiple paragraphs.</para>
+    </td>
+    <td>
+      <ul>
+        <li>Item 1</li>
+        <li>Item 2</li>
+      </ul>
+    </td>
+  </tr>
+</blockTable>
+```
+
+---
+
+## Images
+
+### Basic
+
+```xml
+<image file="logo.png"/>
+```
+
+### With Size
+
+```xml
+<image file="photo.jpg" width="200" height="150"/>
+<image file="photo.jpg" width="300"/>
+<image file="photo.jpg" width="200" height="200" preserveAspectRatio="true"/>
+```
+
+### Alignment
+
+```xml
+<image file="logo.png" width="100" align="left"/>
+<image file="logo.png" width="100" align="center"/>
+<image file="logo.png" width="100" align="right"/>
+```
+
+### Attributes
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `file` / `src` | Image path | - |
+| `width` | Width | Auto |
+| `height` | Height | Auto |
+| `align` | `left`, `center`, `right` | `left` |
+| `preserveAspectRatio` | Keep ratio | `true` |
+| `spaceBefore` | Space before | `0` |
+| `spaceAfter` | Space after | `0` |
+
+**Supported formats:** PNG, JPEG, GIF
+
+---
+
+## Lists
+
+### Unordered
+
+```xml
+<ul>
+  <li>First item</li>
+  <li>Second item</li>
+  <li>Third item</li>
+</ul>
+```
+
+### Ordered
+
+```xml
+<ol>
+  <li>Step 1</li>
+  <li>Step 2</li>
+  <li>Step 3</li>
+</ol>
+```
+
+### Attributes
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `bulletType` | Bullet style | `bullet`/`ordered` |
+| `start` | Starting number | `1` |
+| `leftIndent` | Indentation | `18` |
+| `bulletFontName` | Bullet font | `Helvetica` |
+| `bulletFontSize` | Bullet size | `10` |
+
+### Bullet Types
+
+| Type | Symbol |
+|------|--------|
+| `bullet` | • |
+| `circle` | ○ |
+| `square` | ■ |
+| `dash` | – |
+
+```xml
+<ul bulletType="circle">
+  <li>Circle bullets</li>
+</ul>
+```
+
+---
+
+## Page Control
+
+### Page Break
+
+```xml
+<nextPage/>
+<!-- or -->
+<pageBreak/>
+```
+
+### Frame Break
+
+```xml
+<nextFrame/>
+<!-- or -->
+<frameBreak/>
+```
+
+### Conditional Break
+
+```xml
+<condPageBreak height="100"/>
+```
+
+### Keep Together
+
+```xml
+<keepTogether>
+  <para style="Heading2">Heading</para>
+  <para>Paragraph stays with heading.</para>
+</keepTogether>
+```
+
+### Keep in Frame
+
+```xml
+<keepInFrame maxWidth="300" maxHeight="200" mode="shrink">
+  <para>Constrained content.</para>
+</keepInFrame>
+```
+
+### Change Template
+
+```xml
+<setNextTemplate name="regularPage"/>
+<nextPage/>
+```
+
+### Indentation
+
+```xml
+<indent left="36">
+  <para>Indented paragraph.</para>
+</indent>
+```
+
+---
+
+## Page Graphics
+
+Graphics drawn on every page via `<pageGraphics>`.
+
+### Colors
+
+```xml
+<fill color="navy"/>
+<stroke color="black"/>
+```
+
+### Font
+
+```xml
+<setFont name="Helvetica-Bold" size="14"/>
+```
+
+### Text
+
+```xml
+<drawString x="72" y="800">Left aligned</drawString>
+<drawCenteredString x="297" y="800">Centered</drawCenteredString>
+<drawRightString x="523" y="800">Right aligned</drawRightString>
+```
+
+### Shapes
+
+```xml
+<!-- Rectangle -->
+<rect x="72" y="700" width="100" height="50"/>
+<rect x="72" y="700" width="100" height="50" fill="yes" stroke="no"/>
+<rect x="72" y="700" width="100" height="50" round="10"/>
+
+<!-- Circle -->
+<circle x="150" y="400" radius="50"/>
+<circle x="150" y="400" radius="50" fill="yes"/>
+
+<!-- Ellipse -->
+<ellipse x="100" y="300" width="100" height="50"/>
+```
+
+### Lines
+
+```xml
+<line x1="72" y1="700" x2="523" y2="700"/>
+<lines>72 700 523 700</lines>
+
+<lineMode width="2"/>
+<lineMode dash="5,3"/>
+```
+
+### State
+
+```xml
+<saveState/>
+  <!-- operations -->
+<restoreState/>
+```
+
+### Transformations
+
+```xml
+<translate dx="100" dy="50"/>
+<rotate degrees="45" x="0" y="0"/>
+<scale sx="1.5" sy="1.5"/>
+<skew alpha="10" beta="5"/>
+<transform matrix="1,0,0,1,10,10"/>
+```
+
+### Paths & Complex Shapes
+
+```xml
+<!-- Custom path -->
+<path d="M 10 10 L 100 10 L 100 100 Z" fill="yes" stroke="yes"/>
+
+<!-- Star -->
+<star x="100" y="100" radius="50" innerRadius="25" points="5" fill="yes"/>
+
+<!-- Wedge/Arc -->
+<wedge x="100" y="100" radius="50" startAngle="0" endAngle="90" fill="yes"/>
+<arc x="100" y="100" radius="50" startAngle="0" endAngle="180"/>
+```
+
+### Complete Example
+
+```xml
+<pageGraphics>
+  <saveState/>
+  
+  <!-- Header bar -->
+  <fill color="navy"/>
+  <rect x="0" y="792" width="595" height="50" fill="yes" stroke="no"/>
+  
+  <!-- Header text -->
+  <fill color="white"/>
+  <setFont name="Helvetica-Bold" size="16"/>
+  <drawString x="72" y="810">Company Report</drawString>
+  
+  <!-- Footer -->
+  <fill color="gray"/>
+  <setFont name="Helvetica" size="9"/>
+  <drawCenteredString x="297" y="30">Page {{pageNumber}}</drawCenteredString>
+  
+  <restoreState/>
+</pageGraphics>
+```
+
+---
+
+## Examples
+
+### Invoice
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<document>
+  <template>
+    <pageTemplate id="invoice">
+      <pageGraphics>
+        <setFont name="Helvetica-Bold" size="24"/>
+        <fill color="navy"/>
+        <drawString x="72" y="750">INVOICE</drawString>
+        
+        <setFont name="Helvetica" size="10"/>
+        <fill color="black"/>
+        <drawRightString x="523" y="750">Invoice #: INV-001</drawRightString>
+        <drawRightString x="523" y="738">Date: January 15, 2024</drawRightString>
+        
+        <setFont name="Helvetica" size="9"/>
+        <fill color="gray"/>
+        <drawCenteredString x="297" y="30">Thank you for your business!</drawCenteredString>
+      </pageGraphics>
+      <frame id="content" x1="72" y1="72" width="451" height="650"/>
+    </pageTemplate>
+  </template>
+  
+  <stylesheet>
+    <paraStyle name="CompanyName" fontName="Helvetica-Bold" fontSize="14"/>
+    <paraStyle name="Address" fontName="Helvetica" fontSize="10" textColor="gray"/>
+    <paraStyle name="SectionTitle" fontName="Helvetica-Bold" fontSize="12" 
+               spaceBefore="16" spaceAfter="8"/>
+    
+    <blockTableStyle id="invoiceTable">
+      <blockBackground colorName="#f0f0f0" start="0,0" stop="-1,0"/>
+      <blockFont name="Helvetica-Bold" start="0,0" stop="-1,0"/>
+      <blockAlignment value="RIGHT" start="1,0" stop="-1,-1"/>
+      <lineStyle kind="LINEBELOW" colorName="black" thickness="1" start="0,0" stop="-1,0"/>
+      <lineStyle kind="LINEABOVE" colorName="black" thickness="1" start="0,-1" stop="-1,-1"/>
+      <blockTopPadding length="8" start="0,0" stop="-1,-1"/>
+      <blockBottomPadding length="8" start="0,0" stop="-1,-1"/>
+    </blockTableStyle>
+  </stylesheet>
+  
+  <story>
+    <para style="CompanyName">Acme Corporation</para>
+    <para style="Address">123 Business Street, City, State 12345</para>
+    
+    <spacer length="24"/>
+    
+    <para style="SectionTitle">Bill To:</para>
+    <para>John Smith</para>
+    <para>456 Customer Lane, Town, State 67890</para>
+    
+    <spacer length="24"/>
+    
+    <blockTable style="invoiceTable" colWidths="250,80,80">
+      <tr>
+        <td><para>Description</para></td>
+        <td><para>Qty</para></td>
+        <td><para>Amount</para></td>
+      </tr>
+      <tr>
+        <td><para>Professional Services</para></td>
+        <td><para>10 hrs</para></td>
+        <td><para>$1,000.00</para></td>
+      </tr>
+      <tr>
+        <td><para>Software License</para></td>
+        <td><para>1</para></td>
+        <td><para>$500.00</para></td>
+      </tr>
+      <tr>
+        <td><para><b>Total</b></para></td>
+        <td><para></para></td>
+        <td><para><b>$1,500.00</b></para></td>
+      </tr>
+    </blockTable>
+    
+    <spacer length="36"/>
+    
+    <para style="SectionTitle">Payment Terms:</para>
+    <para>Payment due within 30 days.</para>
+  </story>
+</document>
+```
+
+### Report
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<document>
+  <template>
+    <pageTemplate id="cover">
+      <pageGraphics>
+        <fill color="navy"/>
+        <rect x="0" y="0" width="595" height="842" fill="yes"/>
+        <fill color="white"/>
+        <setFont name="Helvetica-Bold" size="36"/>
+        <drawCenteredString x="297" y="500">Annual Report</drawCenteredString>
+        <setFont name="Helvetica" size="18"/>
+        <drawCenteredString x="297" y="450">2024</drawCenteredString>
+      </pageGraphics>
+      <frame id="content" x1="72" y1="72" width="451" height="300"/>
+    </pageTemplate>
+    
+    <pageTemplate id="content">
+      <pageGraphics>
+        <setFont name="Helvetica" size="9"/>
+        <fill color="gray"/>
+        <drawString x="72" y="810">Annual Report 2024</drawString>
+        <drawRightString x="523" y="810">Page {{pageNumber}}</drawRightString>
+        <stroke color="gray"/>
+        <line x1="72" y1="805" x2="523" y2="805"/>
+      </pageGraphics>
+      <frame id="content" x1="72" y1="72" width="451" height="710"/>
+    </pageTemplate>
+  </template>
+  
+  <stylesheet>
+    <paraStyle name="ChapterTitle" fontName="Helvetica-Bold" fontSize="24" 
+               alignment="center" spaceBefore="100" spaceAfter="40" textColor="navy"/>
+    <paraStyle name="Body" fontName="Helvetica" fontSize="11" 
+               leading="16" spaceAfter="12" firstLineIndent="24"/>
+  </stylesheet>
+  
+  <story>
+    <spacer length="200"/>
+    <para alignment="center" fontSize="14" textColor="white">
+      Prepared by Management
+    </para>
+    
+    <setNextTemplate name="content"/>
+    <nextPage/>
+    
+    <para style="ChapterTitle">Executive Summary</para>
+    <para style="Body">
+      This report provides a comprehensive overview of performance during 2024.
+    </para>
+    
+    <blockTable colWidths="200,120,120">
+      <tr>
+        <td><para><b>Metric</b></para></td>
+        <td><para><b>2023</b></para></td>
+        <td><para><b>2024</b></para></td>
+      </tr>
+      <tr>
+        <td><para>Revenue</para></td>
+        <td><para>$10.2M</para></td>
+        <td><para>$12.8M</para></td>
+      </tr>
+    </blockTable>
+  </story>
+</document>
+```
+
+---
+
+## Barcodes
+
+RML2PDF supports a wide variety of 1D and 2D barcodes using the `bwip-js` library.
+
+```xml
+<barCode code="12345678" type="code128" width="100" height="40"/>
+
+<barCode code="https://example.com" type="qrcode" width="100" height="100"/>
+```
+
+### Attributes
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `code` / `value` | Data to encode | - |
+| `type` | Barcode type (code128, qrcode, datamatrix, etc.) | `code128` |
+| `width` | Width (points) | Auto |
+| `height` | Height (points) | Auto |
+| `barWidth` | Minimum bar width | `1` |
+| `barHeight` | Minimum bar height | Auto |
+| `text` | Show human-readable text | `true` |
+| `scale` | Scaling factor | `1` |
+| `rotate` | Rotation (0, 90, 180, 270) | `0` |
+| `align` | `left`, `center`, `right` | `center` |
+
+---
+
+## Outlines & Bookmarks
+
+Create interactive navigation in the PDF.
+
+### Outlines
+
+```xml
+<outlineAdd title="Introduction" level="0"/>
+<outlineAdd title="Chapter 1" level="0" closed="true">
+  <outlineAdd title="Section 1.1" level="1"/>
+</outlineAdd>
+```
+
+### Bookmarks
+
+```xml
+<bookmark title="Page Target" name="page1" level="0"/>
+<bookmarkPage name="page1" fit="XYZ" zoom="1.5"/>
+```
+
+---
+
+## Troubleshooting
+
+### Empty PDF
+
+**Solutions:**
+
+1. Verify `<story>` has content
+2. Check frame coordinates
+3. Add `showBoundary="true"` to frames
+
+```xml
+<frame id="main" x1="72" y1="72" width="451" height="700" showBoundary="true"/>
+```
+
+### Content Cut Off
+
+**Solutions:**
+
+1. Check frame dimensions
+2. Verify coordinate system (y=0 at bottom)
+3. Adjust margins
+
+### Font Issues
+
+**Standard fonts available:**
+
+| Family | Variants |
+|--------|----------|
+| Helvetica | Regular, Bold, Oblique, BoldOblique |
+| Times | Roman, Bold, Italic, BoldItalic |
+| Courier | Regular, Bold, Oblique, BoldOblique |
+| Other | Symbol, ZapfDingbats |
+
+### Image Not Showing
+
+**Solutions:**
+
+1. Check file path
+2. Set `basePath` option
+3. Verify format (PNG, JPEG)
+
+```javascript
+new RML2PDF({ basePath: '/path/to/assets' })
+```
+
+### Debugging
+
+```javascript
+// Enable debug mode
+const rml2pdf = new RML2PDF({ debug: true });
+
+// Parse only
+const parsed = await rml2pdf.parse(rmlString);
+console.log(JSON.stringify(parsed, null, 2));
+```
+
+### Units
+
+| Unit | Points |
+|------|--------|
+| `pt` | 1 |
+| `in` | 72 |
+| `cm` | 28.35 |
+| `mm` | 2.835 |
+| `px` | 0.75 |
+
+### Colors
+
+**Named:** `black`, `white`, `red`, `green`, `blue`, `navy`, `gray`, `lightgray`
+
+**Hex:** `#rgb` or `#rrggbb`
+
+**RGB:** `rgb(r, g, b)`
+
+---
+
+## Element Reference
+
+### Document
+
+| Element | Description |
+|---------|-------------|
+| `<document>` | Root element |
+| `<template>` | Page templates |
+| `<pageTemplate>` | Page layout |
+| `<pageGraphics>` | Headers/footers |
+| `<frame>` | Content area |
+| `<stylesheet>` | Styles |
+| `<story>` | Content |
+
+### Flowables
+
+| Element | Description |
+|---------|-------------|
+| `<para>` | Paragraph |
+| `<spacer>` | Vertical space |
+| `<blockTable>` | Table |
+| `<tr>` | Table row |
+| `<td>` | Table cell |
+| `<image>` | Image |
+| `<hr>` | Horizontal rule |
+| `<pre>` | Preformatted |
+| `<ul>` | Unordered list |
+| `<ol>` | Ordered list |
+| `<li>` | List item |
+| `<title>` | Title |
+| `<h1>`-`<h6>` | Headings |
+| `<nextPage>` | Page break |
+| `<nextFrame>` | Frame break |
+| `<condPageBreak>` | Conditional break |
+| `<keepTogether>` | Keep together |
+| `<keepInFrame>` | Constrain |
+| `<setNextTemplate>` | Change template |
+| `<indent>` | Indentation |
+| `<fixedSize>` | Fixed size container |
+| `<illustration>` | Graphics container |
+| `<imageAndFlowables>` | Text wrap around image |
+| `<pto>` | Page Turn Over |
+| `<topPadder>` | Top alignment |
+| `<namedString>` | Named value |
+| `<bookmark>` | Bookmark target |
+| `<bookmarkPage>` | Bookmark destination |
+| `<outlineAdd>` | PDF Outline entry |
+| `<barCode>` | Barcode |
+
+### Inline
+
+| Element | Description |
+|---------|-------------|
+| `<b>`, `<strong>` | Bold |
+| `<i>`, `<em>` | Italic |
+| `<u>` | Underline |
+| `<strike>`, `<s>` | Strikethrough |
+| `<super>`, `<sup>` | Superscript |
+| `<sub>` | Subscript |
+| `<font>` | Font change |
+| `<span>` | Style span |
+| `<a>` | Link |
+| `<br/>` | Line break |
+| `<pageNumber/>` | Page number |
+| `<pageCount/>` | Page count |
+| `<getName>` | Named value |
+| `<name>` | Set named value |
+| `<seq>` | Sequence |
+| `<seqReset>` | Reset sequence |
+
+### Graphics
+
+| Element | Description |
+|---------|-------------|
+| `<fill>` | Fill color |
+| `<stroke>` | Stroke color |
+| `<setFont>` | Font |
+| `<drawString>` | Text |
+| `<drawCenteredString>` | Centered text |
+| `<drawRightString>` | Right text |
+| `<rect>` | Rectangle |
+| `<roundRect>` | Rounded rectangle |
+| `<circle>` | Circle |
+| `<ellipse>` | Ellipse |
+| `<wedge>` | Wedge / Pie slice |
+| `<arc>` | Arc |
+| `<polygon>` | Polygon |
+| `<star>` | Star |
+| `<line>` | Line |
+| `<lines>` | Multiple lines |
+| `<lineMode>` | Line style |
+| `<path>` | Path |
+| `<image>` | Image |
+| `<translate>` | Translate |
+| `<rotate>` | Rotate |
+| `<scale>` | Scale |
+| `<skew>` | Skew |
+| `<transform>` | Matrix transform |
+| `<saveState>` | Save state |
+| `<restoreState>` | Restore state |
+| `<barCode>` | Inline barcode |
+
+---
+
+## Contributing
+
+Contributions are welcome! Please:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Development
+
+```bash
+# Install dependencies
+bun install
+
+# Run tests
+bun test
+
+# Run examples
+bun run example
+bun run example:complete
+```
+
+---
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## Acknowledgments
+
+- Inspired by [ReportLab](https://www.reportlab.com/) RML
+- Built with [PDFKit](http://pdfkit.org/)
+- XML parsing by [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js)
+
+---
+
+## Support
+
+- 📖 [Documentation](https://github.com/hero100era/rml2pdf#readme)
+- 🐛 [Issue Tracker](https://github.com/hero100era/rml2pdf/issues)
+- 💬 [Discussions](https://github.com/hero100era/rml2pdf/discussions)
