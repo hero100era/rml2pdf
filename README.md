@@ -38,13 +38,16 @@ RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is a
 - ✅ **Declarative PDF Generation** - Define layouts using XML
 - ✅ **Rich Text Support** - Bold, italic, underline, strike, sub/super, colors, fonts
 - ✅ **Page Templates** - Headers, footers, multi-column, and named frame layouts
+- ✅ **Advanced PageGraphics** - Support for 0-2 pageGraphics elements (background/foreground) with proper rendering order
 - ✅ **Tables** - Full styling, alternating backgrounds, cell merging (span)
 - ✅ **Lists** - Nested ordered and unordered lists with custom bullets
 - ✅ **Images** - PNG, JPEG, GIF with alignment and scaling
-- ✅ **Vector Graphics** - Paths, shapes (star, wedge, etc.), and transformations
-- ✅ **Barcodes** - Support for 1D and 2D barcodes via bwip-js
+- ✅ **Vector Graphics** - Paths, shapes (star, wedge, etc.), transformations, and clipping
+- ✅ **Barcodes** - Support for 1D and 2D barcodes via bwip-js, including in pageGraphics
+- ✅ **Place Elements** - Absolute positioning of flowables in pageGraphics (barcodes, images)
 - ✅ **Outlines & Bookmarks** - Interactive PDF navigation and bookmarks
 - ✅ **Flow Control** - Keep-together, keep-in-frame, and conditional breaks
+- ✅ **Precise Frame Handling** - All flowables respect frame boundaries with proper overflow detection
 
 ### Why RML?
 
@@ -393,6 +396,61 @@ Switch templates:
   <para>Second page content...</para>
 </story>
 ```
+
+### PageGraphics - Background and Foreground
+
+Templates support 0-2 `pageGraphics` elements for rendering content behind and in front of flowables:
+
+```xml
+<pageTemplate id="main">
+  <!-- First pageGraphics: rendered BEFORE flowables (background) -->
+  <pageGraphics>
+    <fill color="lightgray"/>
+    <rect x="0" y="0" width="595" height="842" fill="yes"/>
+    <setFont name="Helvetica-Bold" size="24"/>
+    <fill color="navy"/>
+    <drawCenteredString x="297" y="800">DRAFT</drawCenteredString>
+  </pageGraphics>
+  
+  <!-- Second pageGraphics: rendered AFTER flowables (foreground) -->
+  <pageGraphics>
+    <fill color="red"/>
+    <setFont name="Helvetica" size="10"/>
+    <drawCenteredString x="297" y="30">CONFIDENTIAL</drawCenteredString>
+  </pageGraphics>
+  
+  <frame id="content" x1="72" y1="72" width="451" height="700"/>
+</pageTemplate>
+```
+
+**Rendering Order:**
+1. Background pageGraphics (first element)
+2. Story flowables (paragraphs, tables, images, etc.)
+3. Foreground pageGraphics (second element)
+
+### Place Elements in PageGraphics
+
+Use `<place>` to position flowables at absolute coordinates within pageGraphics:
+
+```xml
+<pageGraphics>
+  <!-- Place a QR code in the footer -->
+  <place x="500" y="30">
+    <barCode code="https://example.com" type="qrcode" width="50" height="50"/>
+  </place>
+  
+  <!-- Place an image in the header -->
+  <place x="72" y="780">
+    <image file="logo.png" width="100" height="40"/>
+  </place>
+</pageGraphics>
+```
+
+**Supported flowables in place:**
+- `<barCode>` - QR codes and barcodes
+- `<image>` - Images at fixed positions
+
+**Note:** Place elements render at absolute coordinates without affecting story flow.
 
 ---
 

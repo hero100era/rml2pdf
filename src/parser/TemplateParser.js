@@ -97,9 +97,15 @@ export class TemplateParser {
       });
     }
 
-    // Parse page graphics
-    if (pt.pageGraphics) {
-      template.pageGraphics = this.parsePageGraphics(pt.pageGraphics);
+    // Parse page graphics (0-2 allowed per RML spec)
+    // First pageGraphics = background (rendered before flowables)
+    // Second pageGraphics = foreground (rendered after flowables)
+    const pageGraphicsElements = ensureArray(pt.pageGraphics || []);
+    if (pageGraphicsElements.length > 0) {
+      template.pageGraphicsBackground = this.parsePageGraphics(pageGraphicsElements[0]);
+    }
+    if (pageGraphicsElements.length > 1) {
+      template.pageGraphicsForeground = this.parsePageGraphics(pageGraphicsElements[1]);
     }
 
     return template;

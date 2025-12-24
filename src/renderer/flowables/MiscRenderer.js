@@ -269,10 +269,10 @@ export class MiscRenderer {
       // Use the most specific non-zero border width available as stroke width
       this.doc.lineWidth(
         style.borderWidth ||
-          borderTopWidth ||
-          borderBottomWidth ||
-          borderLeftWidth ||
-          borderRightWidth,
+        borderTopWidth ||
+        borderBottomWidth ||
+        borderLeftWidth ||
+        borderRightWidth,
       );
       this.doc.rect(boxX, rectTop, boxWidth, rectHeight).stroke();
       this.doc.restore();
@@ -300,7 +300,7 @@ export class MiscRenderer {
   /**
    * Render illustration (graphics container)
    */
-  renderIllustration(illustration, x, y, width, context) {
+  async renderIllustration(illustration, x, y, width, context, pageRenderer = null) {
     const spaceBefore = illustration.spaceBefore || 0;
     const spaceAfter = illustration.spaceAfter || 0;
     const illustrationWidth = illustration.width || 100;
@@ -337,11 +337,15 @@ export class MiscRenderer {
       // Translate to origin of illustration
       this.doc.translate(drawX, drawY);
 
+      // Add clipping rectangle to constrain graphics within illustration bounds
+      this.doc.rect(0, 0, illustrationWidth, illustrationHeight).clip();
+
       // Render graphics with adjusted page height (illustration height)
-      this.graphicsRenderer.render(
+      await this.graphicsRenderer.render(
         illustration.graphics,
         illustrationHeight,
         context,
+        pageRenderer,
       );
 
       this.doc.restore();

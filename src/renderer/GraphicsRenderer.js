@@ -1,6 +1,7 @@
 import { parseColor } from "../utils/colors.js";
 import { fontManager } from "../utils/fonts.js";
 import { replacePlaceholders } from "../utils/helpers.js";
+import bwipjs from "bwip-js";
 
 /**
  * Render page graphics (headers, footers, decorations)
@@ -9,6 +10,7 @@ export class GraphicsRenderer {
     constructor(doc, options = {}) {
         this.doc = doc;
         this.options = options;
+        this.pageRenderer = null; // Will be set when rendering with place support
         this.state = {
             fillColor: "black",
             strokeColor: "black",
@@ -18,13 +20,20 @@ export class GraphicsRenderer {
         };
     }
 
-    render(graphics, pageHeight, context = {}) {
+    async render(graphics, pageHeight, context = {}, pageRenderer = null) {
+        // Store pageRenderer for place element support
+        const previousPageRenderer = this.pageRenderer;
+        this.pageRenderer = pageRenderer;
+
         for (const g of graphics) {
-            this.renderGraphic(g, pageHeight, context);
+            await this.renderGraphic(g, pageHeight, context);
         }
+
+        // Restore previous pageRenderer
+        this.pageRenderer = previousPageRenderer;
     }
 
-    renderGraphic(g, pageHeight, context) {
+    async renderGraphic(g, pageHeight, context) {
         const doc = this.doc;
 
         // Transform Y coordinate (RML uses bottom-left origin)
@@ -299,8 +308,27 @@ export class GraphicsRenderer {
                 break;
 
             case "place":
-                // Place flowables at a specific location
-                // This requires access to the flowable renderer, handled at PageRenderer level
+                // Place flowables at absolute coordinates (no story flow)
+                if (g.flowables && g.flowables.length > 0) {
+                    doc.save();
+
+                    // Calculate absolute position (RML y is from bottom)
+                    const absX = g.x;
+                    const absY = ty(g.y);
+                    const placeWidth = g.width || 100;
+
+                    for (const flowable of g.flowables) {
+                        await this._renderFlowableAtPosition(
+                            flowable,
+                            absX,
+                            absY,
+                            placeWidth,
+                            context
+                        );
+                    }
+
+                    doc.restore();
+                }
                 break;
         }
     }
@@ -451,8 +479,72 @@ export class GraphicsRenderer {
         doc.restore();
     }
 
-    resolveColor(color, context = {}) {
-        return parseColor(color, context.colors || {});
+    resolveColor(colorSpec, colorDict = {}) {
+        return parseColor(colorSpec, colorDict);
     }
 
+    /**
+     * Render a flowable at absolute position (for place elements)
+     * This bypasses the normal story flow logic
+     */
+    async _renderFlowableAtPosition(flowable, x, y, width, context) {
+        const doc = this.doc;
+
+        switch (flowable.type) {
+            case "barCode":
+                // Render barcode directly at position
+                const renderHeight = flowable.height || flowable.barHeight || 28;
+                const heightInMm = (flowable.barHeight || 28) * 0.3528;
+
+                try {
+                    let png = await bwipjs.toBuffer({
+                        bcid: flowable.symbol || flowable.type || "code128",
+                        text: flowable.code,
+                        scale: flowable.scale || 1,
+                        height: heightInMm,
+                        includetext: flowable.text,
+                        textxalign: flowable.align,
+                        rotate: flowable.rotate ? "R" + flowable.rotate : "N",
+                    });
+
+                    // Normalize to Buffer if needed
+                    if (typeof Buffer !== "undefined" && !Buffer.isBuffer(png)) {
+                        try {
+                            png = Buffer.from(png);
+                        } catch (e) {
+                            // Ignore conversion errors
+                        }
+                    }
+
+                    doc.image(png, x + (flowable.x || 0), y + (flowable.y || 0), {
+                        width: flowable.width,
+                        height: renderHeight,
+                        align: flowable.align,
+                    });
+                } catch (error) {
+                    console.error("Error rendering barcode in place element:", error);
+                }
+                break;
+
+            case "image":
+                // Render image directly at position
+                if (flowable.file) {
+                    try {
+                        const imgX = x + (flowable.x || 0);
+                        const imgY = y + (flowable.y || 0);
+                        doc.image(flowable.file, imgX, imgY, {
+                            width: flowable.width,
+                            height: flowable.height,
+                        });
+                    } catch (error) {
+                        console.error("Error rendering image in place element:", error);
+                    }
+                }
+                break;
+
+            // Add other flowable types as needed
+            default:
+                console.warn(`Flowable type "${flowable.type}" not supported in place element`);
+        }
+    }
 }

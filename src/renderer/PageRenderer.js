@@ -63,7 +63,12 @@ export class PageRenderer {
   /**
    * Start a new page
    */
-  startNewPage() {
+  async startNewPage() {
+    // Draw foreground graphics on the previous page before starting new one
+    if (this.pageNumber > 0 && !this.pendingPage) {
+      await this._drawForegroundGraphics();
+    }
+
     // If we already have a pending page that is empty, don't add another one
     // and don't increment page count, JUST apply the template change if any.
     if (this.pendingPage && this.isPageEmpty && this.pageNumber > 0) {
@@ -106,7 +111,7 @@ export class PageRenderer {
   /**
    * Ensure the current pending page is actually added to the PDF
    */
-  _ensurePage() {
+  async _ensurePage() {
     if (!this.pendingPage) return;
 
     // Add page if PDFDocument supports it
@@ -129,8 +134,8 @@ export class PageRenderer {
     // Some test harnesses create PDFDocument with autoFirstPage:false and expect
     // draw calls to be guarded against missing `this.doc.page`.
     if (this.doc.page) {
-      // Draw page graphics
-      this._drawPageGraphicsInternal();
+      // Draw background page graphics (first pageGraphics)
+      await this._drawBackgroundGraphics();
 
       // Draw current frame boundary if needed
       if (this.currentFrame) {
@@ -230,19 +235,39 @@ export class PageRenderer {
 
   /**
    * Draw page graphics (headers/footers)
+   * @deprecated Use _drawBackgroundGraphics and _drawForegroundGraphics instead
    */
   drawPageGraphics() {
     this._ensurePage();
   }
 
-  _drawPageGraphicsInternal() {
-    if (!this.currentTemplate.pageGraphics) return;
+  /**
+   * Draw background page graphics (first pageGraphics element)
+   */
+  async _drawBackgroundGraphics() {
+    if (!this.currentTemplate.pageGraphicsBackground) return;
 
     const pageHeight = this.currentTemplate.pageSize[1];
-    this.graphicsRenderer.render(
-      this.currentTemplate.pageGraphics,
+    await this.graphicsRenderer.render(
+      this.currentTemplate.pageGraphicsBackground,
       pageHeight,
       this.context,
+      this,
+    );
+  }
+
+  /**
+   * Draw foreground page graphics (second pageGraphics element)
+   */
+  async _drawForegroundGraphics() {
+    if (!this.currentTemplate.pageGraphicsForeground) return;
+
+    const pageHeight = this.currentTemplate.pageSize[1];
+    await this.graphicsRenderer.render(
+      this.currentTemplate.pageGraphicsForeground,
+      pageHeight,
+      this.context,
+      this,
     );
   }
 
@@ -376,10 +401,10 @@ export class PageRenderer {
 
       // Move to next frame if it doesn't fit
       if (this.getAvailableHeight() < requiredHeight && !this.isPageEmpty) {
-        this.nextFrame();
+        await this.nextFrame();
         // If nextFrame triggered a new page, ensure it is created before rendering
         if (this.pendingPage) {
-          this._ensurePage();
+          await this._ensurePage();
         }
       }
 
@@ -411,7 +436,7 @@ export class PageRenderer {
   }
 
   async _renderTable(element) {
-    return this.renderWithOverflow(() => {
+    return this.renderWithOverflow(async () => {
       const requiredHeight = this.tableRenderer.calculateTableHeight(
         element,
         this.frameWidth,
@@ -421,10 +446,10 @@ export class PageRenderer {
         this.getAvailableHeight() < requiredHeight &&
         this.currentY > this.frameTop + 1
       ) {
-        this.nextFrame();
+        await this.nextFrame();
         // Ensure any pending page/frame is actually added now
         if (this.pendingPage) {
-          this._ensurePage();
+          await this._ensurePage();
         }
       }
       return this.tableRenderer.render(
@@ -448,10 +473,10 @@ export class PageRenderer {
         this.getAvailableHeight() < requiredHeight &&
         this.currentY > this.frameTop + 1
       ) {
-        this.nextFrame();
+        await this.nextFrame();
         // Ensure any pending page/frame is actually added now
         if (this.pendingPage) {
-          this._ensurePage();
+          await this._ensurePage();
         }
       }
       return this.imageRenderer.render(
@@ -488,7 +513,7 @@ export class PageRenderer {
   }
 
   async _renderPre(element) {
-    return this.renderWithOverflow(() => {
+    return this.renderWithOverflow(async () => {
       const requiredHeight = this.miscRenderer.calculatePreHeight(
         element,
         this.frameWidth,
@@ -498,10 +523,10 @@ export class PageRenderer {
         this.getAvailableHeight() < requiredHeight &&
         this.currentY > this.frameTop + 1
       ) {
-        this.nextFrame();
+        await this.nextFrame();
         // Ensure any pending page/frame is actually added now
         if (this.pendingPage) {
-          this._ensurePage();
+          await this._ensurePage();
         }
       }
       return this.miscRenderer.renderPre(
@@ -596,23 +621,24 @@ export class PageRenderer {
   }
 
   async _renderIllustration(element) {
-    return this.renderWithOverflow(() => {
+    return this.renderWithOverflow(async () => {
       const requiredHeight =
         this.miscRenderer.calculateIllustrationHeight(element);
       if (
         this.getAvailableHeight() < requiredHeight &&
         this.currentY > this.frameTop + 1
       ) {
-        this.nextFrame();
+        await this.nextFrame();
         // Ensure any pending page/frame is actually added now
-        this._ensurePage();
+        await this._ensurePage();
       }
-      return this.miscRenderer.renderIllustration(
+      return await this.miscRenderer.renderIllustration(
         element,
         this.frameLeft,
         this.currentY,
         this.frameWidth,
         this.context,
+        this,
       );
     });
   }
@@ -621,7 +647,7 @@ export class PageRenderer {
    * Render with overflow handling
    */
   async renderWithOverflow(renderFn) {
-    this._ensurePage();
+    await this._ensurePage();
     const height = await renderFn();
     this.currentY += height;
     if (height > 0) {
@@ -632,8 +658,8 @@ export class PageRenderer {
     if (this.currentY >= this.frameBottom) {
       // Only trigger a frame change if one wasn't already triggered inside renderFn
       if (!this._frameChanged) {
-        this.nextFrame();
-        if (this.pendingPage) this._ensurePage();
+        await this.nextFrame();
+        if (this.pendingPage) await this._ensurePage();
       }
     }
 

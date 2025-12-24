@@ -5,9 +5,9 @@
     "main": "src/index.js",
     "type": "module",
     "scripts": {
-        "example": "bun examples/run.js",
-        "example:complete": "bun examples/run.js complete",
-        "test": "bun --experimental-vm-modules node_modules/jest/bin/jest.js"
+        "example": "node examples/run.js",
+        "example:complete": "node examples/run.js complete",
+        "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
     },
     "keywords": [
         "pdf",

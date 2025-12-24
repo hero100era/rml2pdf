@@ -49,7 +49,12 @@
                     x="306"
                     y="40"
                 >Confidential Document</drawCentredString>
+
+       <place x="154" y="65">
+        <barCode code="https://github.com/hero100era/rml2pdf" type="qrcode" width="40" height="40"/>
+       </place>
       </pageGraphics>
+
     </pageTemplate>
 
     <!-- Main Content Template -->

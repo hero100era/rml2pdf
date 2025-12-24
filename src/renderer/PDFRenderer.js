@@ -49,12 +49,15 @@ export class PDFRenderer {
                 pageRenderer.setPageCount(estimatedPages);
 
                 // Start first page
-                pageRenderer.startNewPage();
+                await pageRenderer.startNewPage();
 
                 // Render all story elements
                 for (const element of this.parsedDoc.story) {
                     await pageRenderer.renderFlowable(element);
                 }
+
+                // Draw foreground graphics on the last page
+                await pageRenderer._drawForegroundGraphics();
 
                 // Update actual page count
                 pageRenderer.setPageCount(pageRenderer.pageNumber);
@@ -81,11 +84,14 @@ export class PDFRenderer {
             this.options,
         );
         pageRenderer.setPageCount(this.estimatePageCount());
-        pageRenderer.startNewPage();
+        await pageRenderer.startNewPage();
 
         for (const element of this.parsedDoc.story) {
             await pageRenderer.renderFlowable(element);
         }
+
+        // Draw foreground graphics on the last page
+        await pageRenderer._drawForegroundGraphics();
 
         doc.end();
         return doc;
