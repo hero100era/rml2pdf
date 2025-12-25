@@ -51,7 +51,7 @@
                 >Confidential Document</drawCentredString>
 
        <place x="154" y="65">
-        <barCode code="https://github.com/hero100era/rml2pdf" type="qrcode" width="40" height="40"/>
+        <barCode code="https://github.com/hero100era/rml2pdf" type="qrcode" width="30" height="30"/>
        </place>
       </pageGraphics>
 
