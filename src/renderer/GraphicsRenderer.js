@@ -317,14 +317,16 @@ export class GraphicsRenderer {
                     const absY = ty(g.y);
                     const placeWidth = g.width || 100;
 
+                    let currentPlaceY = absY;
                     for (const flowable of g.flowables) {
-                        await this._renderFlowableAtPosition(
+                        const height = await this._renderFlowableAtPosition(
                             flowable,
                             absX,
-                            absY,
+                            currentPlaceY,
                             placeWidth,
                             context
-                        );
+                        ) || 0;
+                        currentPlaceY += height;
                     }
 
                     doc.restore();
@@ -491,6 +493,73 @@ export class GraphicsRenderer {
         const doc = this.doc;
 
         switch (flowable.type) {
+            case "para":
+                if (this.pageRenderer) {
+                    return this.pageRenderer.paragraphRenderer.render(
+                        flowable,
+                        x,
+                        y,
+                        width,
+                        context
+                    );
+                }
+                break;
+
+            case "table":
+                if (this.pageRenderer) {
+                    return this.pageRenderer.tableRenderer.render(
+                        flowable,
+                        x,
+                        y,
+                        width,
+                        context
+                    );
+                }
+                break;
+
+            case "spacer":
+                if (this.pageRenderer) {
+                    return this.pageRenderer.miscRenderer.renderSpacer(flowable);
+                }
+                break;
+
+            case "hr":
+                if (this.pageRenderer) {
+                    return this.pageRenderer.miscRenderer.renderHR(
+                        flowable,
+                        x,
+                        y,
+                        width,
+                        context
+                    );
+                }
+                break;
+
+            case "pre":
+                if (this.pageRenderer) {
+                    return this.pageRenderer.miscRenderer.renderPre(
+                        flowable,
+                        x,
+                        y,
+                        width,
+                        context
+                    );
+                }
+                break;
+
+            case "illustration":
+                if (this.pageRenderer) {
+                    return await this.pageRenderer.miscRenderer.renderIllustration(
+                        flowable,
+                        x,
+                        y,
+                        width,
+                        context,
+                        this.pageRenderer
+                    );
+                }
+                break;
+
             case "barCode":
                 // Render barcode directly at position
                 const renderHeight = flowable.height || flowable.barHeight || 28;
@@ -521,6 +590,8 @@ export class GraphicsRenderer {
                         height: renderHeight,
                         align: flowable.align,
                     });
+
+                    return renderHeight;
                 } catch (error) {
                     console.error("Error rendering barcode in place element:", error);
                 }
@@ -536,6 +607,7 @@ export class GraphicsRenderer {
                             width: flowable.width,
                             height: flowable.height,
                         });
+                        return flowable.height || 0;
                     } catch (error) {
                         console.error("Error rendering image in place element:", error);
                     }
@@ -546,5 +618,6 @@ export class GraphicsRenderer {
             default:
                 console.warn(`Flowable type "${flowable.type}" not supported in place element`);
         }
+        return 0;
     }
 }
