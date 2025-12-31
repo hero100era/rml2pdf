@@ -1,6 +1,6 @@
 # RML2PDF
 
-A JavaScript library for generating PDF documents from RML (Report Markup Language).
+A JavaScript library for generating PDF documents from RML (Report Markup Language). This is a side project vibe coding by AI, use it at your own risk. 
 
 [![npm version](https://badge.fury.io/js/rml2pdf.svg)](https://badge.fury.io/js/rml2pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
