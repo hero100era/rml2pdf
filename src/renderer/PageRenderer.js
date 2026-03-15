@@ -137,7 +137,7 @@ export class PageRenderer {
   _drawFrameBoundary(frame) {
     if (!frame.showBoundary) return;
 
-    const [pageWidth, pageHeight] = this.currentTemplate.pageSize;
+    const [, pageHeight] = this.currentTemplate.pageSize;
 
     this.doc.save();
     this.doc.strokeColor("red").lineWidth(0.5);
@@ -175,7 +175,7 @@ export class PageRenderer {
     this.currentFrame = frames[index];
     this.currentFrameIndex = index;
 
-    const [pageWidth, pageHeight] = this.currentTemplate.pageSize;
+    const [, pageHeight] = this.currentTemplate.pageSize;
     const frame = this.currentFrame;
 
     // Ensure numeric padding and frame properties with sensible defaults to avoid NaN
@@ -418,7 +418,7 @@ export class PageRenderer {
       if (typeof Buffer !== "undefined" && !Buffer.isBuffer(png)) {
         try {
           png = Buffer.from(png);
-        } catch (e) {
+        } catch {
           // If conversion fails, let pdfkit produce its own error — we attempted best-effort normalization.
         }
       }

@@ -7,11 +7,11 @@ export class SpacerRenderer {
         this.options = options;
     }
 
-    render(spacer, x, y, width, context) {
+    render(spacer, _x, _y, _width, _context) {
         return spacer.length || 12;
     }
 
-    calculateHeight(spacer, width, context) {
+    calculateHeight(spacer, _width, _context) {
         return spacer.length || 12;
     }
 }

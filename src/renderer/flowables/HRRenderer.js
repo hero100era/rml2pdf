@@ -55,7 +55,7 @@ export class HRRenderer {
         return (hr.spaceBefore || 6) + (hr.thickness || 1) + (hr.spaceAfter || 6);
     }
 
-    calculateHeight(hr, width, context) {
+    calculateHeight(hr, _width, _context) {
         return (hr.spaceBefore || 6) + (hr.thickness || 1) + (hr.spaceAfter || 6);
     }
 }

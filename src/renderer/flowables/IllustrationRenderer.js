@@ -51,7 +51,7 @@ export class IllustrationRenderer {
         return spaceBefore + illustrationHeight + spaceAfter;
     }
 
-    calculateHeight(illustration, width, context) {
+    calculateHeight(illustration, _width, _context) {
         return (illustration.spaceBefore || 0) + (illustration.height || 100) + (illustration.spaceAfter || 0);
     }
 }

@@ -8,7 +8,7 @@ export class FlowableRendererRegistry {
         this.pdfDoc = pdfDoc;
         this.options = options;
         this.renderers = new Map();
-        
+
         this.registerDefaultRenderers();
     }
 

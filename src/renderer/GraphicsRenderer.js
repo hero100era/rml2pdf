@@ -357,7 +357,7 @@ export class GraphicsRenderer {
             if (g.height) options.height = g.height;
 
             this.doc.image(imagePath, g.x, imgY, options);
-        } catch (e) {
+        } catch {
             // Silently fail for missing images
         }
     }
@@ -597,7 +597,7 @@ export class GraphicsRenderer {
                     if (typeof Buffer !== "undefined" && !Buffer.isBuffer(png)) {
                         try {
                             png = Buffer.from(png);
-                        } catch (e) {
+                        } catch {
                             // Ignore conversion errors
                         }
                     }

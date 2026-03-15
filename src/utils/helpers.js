@@ -7,7 +7,7 @@
  * If the value is already an array, it returns it as is.
  * If the value is falsy, it returns an empty array.
  * Otherwise, it wraps the value in a new array.
- * 
+ *
  * @param {*} value - The value to ensure is an array
  * @returns {Array} An array containing the value or an empty array
  */
@@ -19,7 +19,7 @@ export function ensureArray(value) {
 /**
  * Parses a boolean value from various formats (string, boolean, number).
  * Supports strings like "true", "yes", "1", "on" as true.
- * 
+ *
  * @param {*} value - The value to parse
  * @param {boolean} [defaultValue=false] - The default value if input is undefined/null
  * @returns {boolean} The parsed boolean value
@@ -34,7 +34,7 @@ export function parseBool(value, defaultValue = false) {
 /**
  * Safely extracts an attribute from an element object.
  * Handles both the XML attribute object ($) and direct property access.
- * 
+ *
  * @param {Object} element - The element object to extract the attribute from
  * @param {string} name - The name of the attribute
  * @param {*} [defaultValue=null] - The value to return if the attribute is not found
@@ -50,7 +50,7 @@ export function getAttr(element, name, defaultValue = null) {
 /**
  * Recursively extracts and concatenates all text content from an element.
  * Preserves XML tags like <pageNumber/> and <pageCount/> as strings.
- * 
+ *
  * @param {Object|string} element - The element to extract text from
  * @returns {string} The concatenated text content
  */
@@ -86,7 +86,7 @@ export function getTextContent(element) {
 /**
  * Performs a deep merge of two objects.
  * Nested objects are merged recursively, while other types are overwritten.
- * 
+ *
  * @param {Object} target - The target object to merge into
  * @param {Object} source - The source object to merge from
  * @returns {Object} A new object containing the merged properties
@@ -111,7 +111,7 @@ export function deepMerge(target, source) {
 
 /**
  * Creates a logger function that only outputs to the console if enabled.
- * 
+ *
  * @param {string} prefix - The prefix to add to all log messages
  * @param {boolean} [enabled=false] - Whether logging is enabled
  * @returns {Function} A logger function
@@ -128,7 +128,7 @@ export function createLogger(prefix, enabled = false) {
  * Replaces placeholders in a string with their values from the context.
  * Supports {{pageNumber}}, {{pageCount}}, <pageNumber/>, <pageCount/>,
  * and {{aliasName}} formats.
- * 
+ *
  * @param {string} text - The string containing placeholders
  * @param {Object} [context={}] - The context containing values for placeholders
  * @returns {string} The string with placeholders replaced
@@ -148,7 +148,7 @@ export function replacePlaceholders(text, context = {}) {
 
 /**
  * Normalizes sequences of whitespace characters into a single space.
- * 
+ *
  * @param {string} text - The text to normalize
  * @returns {string} The normalized text
  */

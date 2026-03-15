@@ -177,7 +177,7 @@ export class ExpressionEvaluator {
         try {
             const fn = new Function(`return (${sanitized})`);
             return fn();
-        } catch (e) {
+        } catch {
             return NaN;
         }
     }

@@ -1,6 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
 import { fontManager } from "../../utils/fonts.js";
-import { parseWidth } from "../../utils/units.js";
 import { ParagraphRenderer } from "./ParagraphRenderer.js";
 
 /**

@@ -2,7 +2,7 @@
  * Graphics parser for page graphics and illustrations
  */
 
-import { ensureArray, getAttr, getTextContent, parseBool } from "../utils/helpers.js";
+import { ensureArray, getTextContent, parseBool } from "../utils/helpers.js";
 import { toPoints } from "../utils/units.js";
 
 export class GraphicsParser {

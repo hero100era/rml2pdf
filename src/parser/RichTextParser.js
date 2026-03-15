@@ -1,4 +1,4 @@
-import { ensureArray, getAttr, getTextContent } from "../utils/helpers.js";
+import { getTextContent } from "../utils/helpers.js";
 
 /**
  * Parser for rich text content (within paragraphs)

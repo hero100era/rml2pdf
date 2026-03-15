@@ -1,4 +1,4 @@
-import { ensureArray, parseBool, getTextContent } from "../utils/helpers.js";
+import { parseBool, getTextContent } from "../utils/helpers.js";
 import { toPoints } from "../utils/units.js";
 
 /**
