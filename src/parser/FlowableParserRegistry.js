@@ -1,0 +1,283 @@
+import { ensureArray, parseBool, getTextContent } from "../utils/helpers.js";
+import { toPoints } from "../utils/units.js";
+
+/**
+ * Registry for flowable parsers to decouple StoryParser from specific implementations
+ */
+export class FlowableParserRegistry {
+    constructor(storyParser) {
+        this.storyParser = storyParser;
+        this.parsers = new Map();
+        this.registerDefaultParsers();
+    }
+
+    registerDefaultParsers() {
+        this.register("para", (el) => this.storyParser.parsePara(el));
+        this.register("spacer", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "spacer",
+                length: toPoints(attrs.length || attrs.height || 12),
+                width: attrs.width ? toPoints(attrs.width) : null,
+            };
+        });
+        this.register("blockTable", (el) => this.storyParser.parseTable(el));
+        this.register("image", (el) => this.storyParser.parseImage(el));
+        this.register("img", (el) => this.storyParser.parseImage(el));
+        this.register("illustration", (el) => this.storyParser.parseIllustration(el));
+        this.register("hr", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "hr",
+                width: attrs.width || "100%",
+                thickness: toPoints(attrs.thickness || 1),
+                color: attrs.color || "black",
+                spaceBefore: toPoints(attrs.spaceBefore || 6),
+                spaceAfter: toPoints(attrs.spaceAfter || 6),
+                align: attrs.align || "center",
+                dash: attrs.dash,
+            };
+        });
+        this.register("nextPage", () => ({ type: "pageBreak" }));
+        this.register("pageBreak", () => ({ type: "pageBreak" }));
+        this.register("nextFrame", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "frameBreak",
+                name: attrs.name || attrs.ix,
+            };
+        });
+        this.register("frameBreak", () => ({ type: "frameBreak" }));
+        this.register("setNextFrame", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "setNextFrame",
+                name: attrs.name || attrs.ix,
+            };
+        });
+        this.register("setNextTemplate", (el) => {
+            const attrs = el.$ || {};
+            return { type: "setNextTemplate", name: attrs.name };
+        });
+        this.register("condPageBreak", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "condPageBreak",
+                height: toPoints(attrs.height || 72),
+            };
+        });
+        this.register("keepTogether", (el) => ({
+            type: "keepTogether",
+            children: this.storyParser.parseFlowablesFromElement(el),
+        }));
+        this.register("keepInFrame", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "keepInFrame",
+                maxWidth: attrs.maxWidth ? toPoints(attrs.maxWidth) : null,
+                maxHeight: attrs.maxHeight ? toPoints(attrs.maxHeight) : null,
+                mode: attrs.mode || attrs.onOverflow || "shrink",
+                frame: attrs.frame,
+                mergeSpace: parseBool(attrs.mergeSpace, false),
+                id: attrs.id || attrs.name,
+                children: this.storyParser.parseFlowablesFromElement(el),
+            };
+        });
+        this.register("pre", (el) => this.storyParser.parsePre(el));
+        this.register("xpre", (el) => this.storyParser.parsePre(el));
+        this.register("ul", (el) => this.storyParser.parseList(el, "bullet"));
+        this.register("ol", (el) => this.storyParser.parseList(el, "ordered"));
+        this.register("title", (el) => {
+            const attrs = el.$ || {};
+            return this.storyParser.parsePara({
+                ...el,
+                $: { ...attrs, style: attrs.style || "Title" },
+            });
+        });
+        this.register("h1", (el) => {
+            const attrs = el.$ || {};
+            return this.storyParser.parsePara({
+                ...el,
+                $: { ...attrs, style: attrs.style || "Heading1" },
+            });
+        });
+        this.register("h2", (el) => {
+            const attrs = el.$ || {};
+            return this.storyParser.parsePara({
+                ...el,
+                $: { ...attrs, style: attrs.style || "Heading2" },
+            });
+        });
+        this.register("h3", (el) => {
+            const attrs = el.$ || {};
+            return this.storyParser.parsePara({
+                ...el,
+                $: { ...attrs, style: attrs.style || "Heading3" },
+            });
+        });
+        this.register("h4", (el) => {
+            const attrs = el.$ || {};
+            return this.storyParser.parsePara({
+                ...el,
+                $: { ...attrs, style: attrs.style || "Heading3" },
+            });
+        });
+        this.register("h5", (el) => {
+            const attrs = el.$ || {};
+            return this.storyParser.parsePara({
+                ...el,
+                $: { ...attrs, style: attrs.style || "Heading3" },
+            });
+        });
+        this.register("h6", (el) => {
+            const attrs = el.$ || {};
+            return this.storyParser.parsePara({
+                ...el,
+                $: { ...attrs, style: attrs.style || "Heading3" },
+            });
+        });
+        this.register("indent", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "indent",
+                left: toPoints(attrs.left || 0),
+                right: toPoints(attrs.right || 0),
+                children: this.storyParser.parseFlowablesFromElement(el),
+            };
+        });
+        this.register("fixedSize", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "fixedSize",
+                width: attrs.width ? toPoints(attrs.width) : null,
+                height: attrs.height ? toPoints(attrs.height) : null,
+                children: this.storyParser.parseFlowablesFromElement(el),
+            };
+        });
+        this.register("imageAndFlowables", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "imageAndFlowables",
+                imageName: attrs.imageName,
+                imageWidth: attrs.imageWidth ? toPoints(attrs.imageWidth) : null,
+                imageHeight: attrs.imageHeight ? toPoints(attrs.imageHeight) : null,
+                imageSide: attrs.imageSide || "left",
+                imagePadding: {
+                    left: toPoints(attrs.imageLeftPadding || 0),
+                    right: toPoints(attrs.imageRightPadding || 0),
+                    top: toPoints(attrs.imageTopPadding || 0),
+                    bottom: toPoints(attrs.imageBottomPadding || 0),
+                },
+                children: this.storyParser.parseFlowablesFromElement(el),
+            };
+        });
+        this.register("namedString", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "namedString",
+                id: attrs.id,
+                value: getTextContent(el) || attrs.value || "",
+            };
+        });
+        this.register("alias", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "alias",
+                id: attrs.id,
+                value: attrs.value || "",
+            };
+        });
+        this.register("bookmark", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "bookmark",
+                title: attrs.title || attrs.name || "Untitled",
+                level: parseInt(attrs.level || "0", 10),
+                closed: parseBool(attrs.closed),
+            };
+        });
+        this.register("barCode", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "barCode",
+                code: attrs.code || attrs.value || getTextContent(el).trim(),
+                symbol: attrs.type || "code128",
+                x: attrs.x ? toPoints(attrs.x) : null,
+                y: attrs.y ? toPoints(attrs.y) : null,
+                width: attrs.width ? toPoints(attrs.width) : null,
+                height: attrs.height ? toPoints(attrs.height) : null,
+                barWidth: attrs.barWidth ? toPoints(attrs.barWidth) : null,
+                barHeight: attrs.barHeight ? toPoints(attrs.barHeight) : null,
+                text: parseBool(attrs.text, true),
+                scale: parseFloat(attrs.scale || 1),
+                rotate: parseFloat(attrs.rotate || 0),
+                align: attrs.align || "center",
+            };
+        });
+        this.register("bookmarkPage", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "bookmarkPage",
+                name: attrs.name || attrs.key,
+                fit: attrs.fit || "XYZ",
+                top: attrs.top ? toPoints(attrs.top) : null,
+                bottom: attrs.bottom ? toPoints(attrs.bottom) : null,
+                left: attrs.left ? toPoints(attrs.left) : null,
+                right: attrs.right ? toPoints(attrs.right) : null,
+                zoom: attrs.zoom ? parseFloat(attrs.zoom) : null,
+            };
+        });
+        this.register("outlineAdd", (el) => {
+            const attrs = el.$ || {};
+            let title = getTextContent(el) || attrs.title || "Untitled";
+            if (typeof title === "string") {
+                title = title.trim();
+            }
+            return {
+                type: "outlineAdd",
+                title,
+                key: attrs.key,
+                level: parseInt(attrs.level || "0", 10),
+                closed: parseBool(attrs.closed, false),
+            };
+        });
+        this.register("link", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "link",
+                destination: attrs.destination,
+                url: attrs.url || attrs.href,
+                boxStrokeWidth: attrs.boxStrokeWidth ? toPoints(attrs.boxStrokeWidth) : null,
+                boxStrokeColor: attrs.boxStrokeColor,
+                boxStrokeDashArray: attrs.boxStrokeDashArray,
+                children: this.storyParser.parseFlowablesFromElement(el),
+            };
+        });
+        this.register("pto", (el) => ({
+            type: "pto",
+            header: this.storyParser.parsePTOSection(el, "pto_header"),
+            trailer: this.storyParser.parsePTOSection(el, "pto_trailer"),
+            children: this.storyParser.parseFlowablesFromElement(el),
+        }));
+        this.register("topPadder", (el) => ({
+            type: "topPadder",
+            children: this.storyParser.parseFlowablesFromElement(el),
+        }));
+    }
+
+    register(type, parserFn) {
+        this.parsers.set(type, parserFn);
+    }
+
+    getParser(type) {
+        return this.parsers.get(type);
+    }
+
+    parse(type, element) {
+        const parser = this.getParser(type);
+        if (parser) {
+            return parser(element);
+        }
+        return null;
+    }
+}
