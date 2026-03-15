@@ -18,7 +18,7 @@ export class TableRenderer {
             return (table.spaceBefore || 0) + (table.spaceAfter || 0);
         }
 
-        const tableHeight = this.calculateTableHeight(table, width, context);
+        const tableHeight = this.calculateHeight(table, width, context);
         let currentY = y + (table.spaceBefore || 0);
 
         const numCols = this.getNumCols(table);
@@ -36,7 +36,7 @@ export class TableRenderer {
         // Get table style
         const styleCommands = context.tableStyles?.[table.style]?.commands || [];
 
-        // Calculate row heights (already done in calculateTableHeight but we need them here)
+        // Calculate row heights (already done in calculateHeight but we need them here)
         const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context);
 
         // Draw table rows
@@ -74,7 +74,7 @@ export class TableRenderer {
     /**
      * Calculate height consumed by a table
      */
-    calculateTableHeight(table, width, context) {
+    calculateHeight(table, width, context) {
         if (!table.rows || table.rows.length === 0) {
             return (table.spaceBefore || 0) + (table.spaceAfter || 0);
         }

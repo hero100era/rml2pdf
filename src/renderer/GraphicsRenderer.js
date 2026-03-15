@@ -494,68 +494,86 @@ export class GraphicsRenderer {
         switch (flowable.type) {
             case "para":
                 if (this.pageRenderer) {
-                    return this.pageRenderer.paragraphRenderer.render(
-                        flowable,
-                        x,
-                        y,
-                        width,
-                        context
-                    );
+                    const paraRenderer = this.pageRenderer.rendererRegistry.getRenderer("para");
+                    if (paraRenderer) {
+                        return paraRenderer.render(
+                            flowable,
+                            x,
+                            y,
+                            width,
+                            context
+                        );
+                    }
                 }
                 break;
 
             case "table":
                 if (this.pageRenderer) {
-                    return this.pageRenderer.tableRenderer.render(
-                        flowable,
-                        x,
-                        y,
-                        width,
-                        context
-                    );
+                    const tableRenderer = this.pageRenderer.rendererRegistry.getRenderer("table");
+                    if (tableRenderer) {
+                        return tableRenderer.render(
+                            flowable,
+                            x,
+                            y,
+                            width,
+                            context
+                        );
+                    }
                 }
                 break;
 
             case "spacer":
                 if (this.pageRenderer) {
-                    return this.pageRenderer.miscRenderer.renderSpacer(flowable);
+                    const miscRenderer = this.pageRenderer.rendererRegistry;
+                    if (miscRenderer) {
+                        return miscRenderer.getRenderer("spacer")?.render(flowable);
+                    }
                 }
                 break;
 
             case "hr":
                 if (this.pageRenderer) {
-                    return this.pageRenderer.miscRenderer.renderHR(
-                        flowable,
-                        x,
-                        y,
-                        width,
-                        context
-                    );
+                    const miscRenderer = this.pageRenderer.rendererRegistry.getRenderer("hr");
+                    if (miscRenderer) {
+                        return miscRenderer.render(
+                            flowable,
+                            x,
+                            y,
+                            width,
+                            context
+                        );
+                    }
                 }
                 break;
 
             case "pre":
                 if (this.pageRenderer) {
-                    return this.pageRenderer.miscRenderer.renderPre(
-                        flowable,
-                        x,
-                        y,
-                        width,
-                        context
-                    );
+                    const miscRenderer = this.pageRenderer.rendererRegistry.getRenderer("pre");
+                    if (miscRenderer) {
+                        return miscRenderer.render(
+                            flowable,
+                            x,
+                            y,
+                            width,
+                            context
+                        );
+                    }
                 }
                 break;
 
             case "illustration":
                 if (this.pageRenderer) {
-                    return await this.pageRenderer.miscRenderer.renderIllustration(
-                        flowable,
-                        x,
-                        y,
-                        width,
-                        context,
-                        this.pageRenderer
-                    );
+                    const miscRenderer = this.pageRenderer.rendererRegistry.getRenderer("illustration");
+                    if (miscRenderer) {
+                        return await miscRenderer.render(
+                            flowable,
+                            x,
+                            y,
+                            width,
+                            context,
+                            this.pageRenderer
+                        );
+                    }
                 }
                 break;
 
@@ -599,13 +617,16 @@ export class GraphicsRenderer {
             case "image":
                 // Render image directly at position
                 if (this.pageRenderer && flowable.file) {
-                    return this.pageRenderer.imageRenderer.render(
-                        flowable,
-                        x + (flowable.x || 0),
-                        y + (flowable.y || 0),
-                        width,
-                        context,
-                    );
+                    const imageRenderer = this.pageRenderer.rendererRegistry.getRenderer("image");
+                    if (imageRenderer) {
+                        return imageRenderer.render(
+                            flowable,
+                            x + (flowable.x || 0),
+                            y + (flowable.y || 0),
+                            width,
+                            context,
+                        );
+                    }
                 }
                 break;
 

@@ -1,11 +1,5 @@
 import { GraphicsRenderer } from "./GraphicsRenderer.js";
-import {
-  ParagraphRenderer,
-  TableRenderer,
-  ImageRenderer,
-  ListRenderer,
-  MiscRenderer,
-} from "./flowables/index.js";
+import { FlowableRendererRegistry } from "./FlowableRendererRegistry.js";
 import bwipjs from "bwip-js";
 
 /**
@@ -19,11 +13,7 @@ export class PageRenderer {
 
     // Initialize renderers
     this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
-    this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
-    this.tableRenderer = new TableRenderer(pdfDoc, options);
-    this.imageRenderer = new ImageRenderer(pdfDoc, options);
-    this.listRenderer = new ListRenderer(pdfDoc, options);
-    this.miscRenderer = new MiscRenderer(pdfDoc, options);
+    this.rendererRegistry = new FlowableRendererRegistry(pdfDoc, options);
 
     // State
     this.currentTemplate = null;
@@ -278,28 +268,35 @@ export class PageRenderer {
   async renderFlowable(element) {
     if (!element) return 0;
 
+    // Check if it's a standard flowable from the registry
+    const renderer = this.rendererRegistry.getRenderer(element.type);
+    if (renderer) {
+      return this.renderWithOverflow(async () => {
+        const requiredHeight = await renderer.calculateHeight(
+          element,
+          this.frameWidth,
+          this.context
+        );
+
+        // Move to next frame if it doesn't fit
+        if (this.getAvailableHeight() < requiredHeight && !this.isPageEmpty) {
+          await this.nextFrame();
+          if (this.pendingPage) await this._ensurePage();
+        }
+
+        return await renderer.render(
+          element,
+          this.frameLeft,
+          this.currentY,
+          this.frameWidth,
+          this.context,
+          this
+        );
+      });
+    }
+
+    // Special handling for non-registry/container flowables
     switch (element.type) {
-      case "para":
-        return this._renderParagraph(element);
-
-      case "spacer":
-        return this._renderSpacer(element);
-
-      case "table":
-        return this._renderTable(element);
-
-      case "image":
-        return this._renderImage(element);
-
-      case "hr":
-        return this._renderHR(element);
-
-      case "pre":
-        return this._renderPre(element);
-
-      case "list":
-        return this._renderList(element);
-
       case "pageBreak":
         this.startNewPage();
         return 0;
@@ -324,14 +321,11 @@ export class PageRenderer {
 
       case "setNextTemplate":
         this.nextTemplateName = element.name;
-        // If we are at the very start of a page and haven't rendered anything,
-        // or if we have a pending page transition, apply the template now.
         if (this.isPageEmpty || this.pendingPage) {
           const template = this.parsedDoc.templates[this.nextTemplateName];
           if (template) {
             this.currentTemplate = template;
             this.setCurrentFrame(0);
-            // Graphics will be drawn by _ensurePage or explicitly if not pending
             if (!this.pendingPage) {
               this.drawPageGraphics();
             }
@@ -367,9 +361,6 @@ export class PageRenderer {
       case "barCode":
         return this._renderBarcode(element);
 
-      case "illustration":
-        return this._renderIllustration(element);
-
       case "bookmarkPage":
         if (element.name) {
           this._ensurePage();
@@ -389,181 +380,6 @@ export class PageRenderer {
       default:
         return 0;
     }
-  }
-
-  async _renderParagraph(element) {
-    return this.renderWithOverflow(async () => {
-      const requiredHeight = this.paragraphRenderer.calculateHeight(
-        element,
-        this.frameWidth,
-        this.context,
-      );
-
-      // Move to next frame if it doesn't fit
-      if (this.getAvailableHeight() < requiredHeight && !this.isPageEmpty) {
-        await this.nextFrame();
-        // If nextFrame triggered a new page, ensure it is created before rendering
-        if (this.pendingPage) {
-          await this._ensurePage();
-        }
-      }
-
-      return this.paragraphRenderer.render(
-        element,
-        this.frameLeft,
-        this.currentY,
-        this.frameWidth,
-        this.context,
-      );
-    });
-  }
-
-  async _renderSpacer(element) {
-    return this.renderWithOverflow(() => {
-      const requiredHeight = this.miscRenderer.renderSpacer(element);
-      if (
-        this.getAvailableHeight() < requiredHeight &&
-        this.currentY > this.frameTop + 1
-      ) {
-        this.nextFrame();
-        // Ensure any pending page/frame is actually added now
-        if (this.pendingPage) {
-          this._ensurePage();
-        }
-      }
-      return requiredHeight;
-    });
-  }
-
-  async _renderTable(element) {
-    return this.renderWithOverflow(async () => {
-      const requiredHeight = this.tableRenderer.calculateTableHeight(
-        element,
-        this.frameWidth,
-        this.context,
-      );
-      if (
-        this.getAvailableHeight() < requiredHeight &&
-        this.currentY > this.frameTop + 1
-      ) {
-        await this.nextFrame();
-        // Ensure any pending page/frame is actually added now
-        if (this.pendingPage) {
-          await this._ensurePage();
-        }
-      }
-      return this.tableRenderer.render(
-        element,
-        this.frameLeft,
-        this.currentY,
-        this.frameWidth,
-        this.context,
-      );
-    });
-  }
-
-  async _renderImage(element) {
-    return this.renderWithOverflow(async () => {
-      const requiredHeight = this.imageRenderer.calculateHeight(
-        element,
-        this.frameWidth,
-        this.context,
-      );
-      if (
-        this.getAvailableHeight() < requiredHeight &&
-        this.currentY > this.frameTop + 1
-      ) {
-        await this.nextFrame();
-        // Ensure any pending page/frame is actually added now
-        if (this.pendingPage) {
-          await this._ensurePage();
-        }
-      }
-      return this.imageRenderer.render(
-        element,
-        this.frameLeft,
-        this.currentY,
-        this.frameWidth,
-        this.context,
-      );
-    });
-  }
-
-  async _renderHR(element) {
-    return this.renderWithOverflow(() => {
-      const requiredHeight = this.miscRenderer.calculateHRHeight(element);
-      if (
-        this.getAvailableHeight() < requiredHeight &&
-        this.currentY > this.frameTop + 1
-      ) {
-        this.nextFrame();
-        // Ensure any pending page/frame is actually added now
-        if (this.pendingPage) {
-          this._ensurePage();
-        }
-      }
-      return this.miscRenderer.renderHR(
-        element,
-        this.frameLeft,
-        this.currentY,
-        this.frameWidth,
-        this.context,
-      );
-    });
-  }
-
-  async _renderPre(element) {
-    return this.renderWithOverflow(async () => {
-      const requiredHeight = this.miscRenderer.calculatePreHeight(
-        element,
-        this.frameWidth,
-        this.context,
-      );
-      if (
-        this.getAvailableHeight() < requiredHeight &&
-        this.currentY > this.frameTop + 1
-      ) {
-        await this.nextFrame();
-        // Ensure any pending page/frame is actually added now
-        if (this.pendingPage) {
-          await this._ensurePage();
-        }
-      }
-      return this.miscRenderer.renderPre(
-        element,
-        this.frameLeft,
-        this.currentY,
-        this.frameWidth,
-        this.context,
-      );
-    });
-  }
-
-  async _renderList(element) {
-    return this.renderWithOverflow(() => {
-      const requiredHeight = this.listRenderer.calculateListHeight(
-        element,
-        this.frameWidth,
-        this.context,
-      );
-      if (
-        this.getAvailableHeight() < requiredHeight &&
-        this.currentY > this.frameTop + 1
-      ) {
-        this.nextFrame();
-        // Ensure any pending page/frame is actually added now
-        if (this.pendingPage) {
-          this._ensurePage();
-        }
-      }
-      return this.listRenderer.render(
-        element,
-        this.frameLeft,
-        this.currentY,
-        this.frameWidth,
-        this.context,
-      );
-    });
   }
 
   async _renderBookmark(element) {
@@ -620,29 +436,6 @@ export class PageRenderer {
     });
   }
 
-  async _renderIllustration(element) {
-    return this.renderWithOverflow(async () => {
-      const requiredHeight =
-        this.miscRenderer.calculateIllustrationHeight(element);
-      if (
-        this.getAvailableHeight() < requiredHeight &&
-        this.currentY > this.frameTop + 1
-      ) {
-        await this.nextFrame();
-        // Ensure any pending page/frame is actually added now
-        await this._ensurePage();
-      }
-      return await this.miscRenderer.renderIllustration(
-        element,
-        this.frameLeft,
-        this.currentY,
-        this.frameWidth,
-        this.context,
-        this,
-      );
-    });
-  }
-
   /**
    * Render with overflow handling
    */
@@ -666,21 +459,19 @@ export class PageRenderer {
     return height;
   }
 
-  /**
-   * Render keep together block
-   */
   async renderKeepTogether(element) {
-    // Estimate total height
+    // Estimate total height using registry renderers
     let totalHeight = 0;
     for (const child of element.children) {
-      if (child.type === "para") {
-        const style = this.paragraphRenderer.resolveStyle(child, this.context);
-        totalHeight +=
-          style.leading + (style.spaceBefore || 0) + (style.spaceAfter || 0);
-      } else if (child.type === "spacer") {
-        totalHeight += child.length || 12;
+      const renderer = this.rendererRegistry.getRenderer(child.type);
+      if (renderer) {
+        totalHeight += await renderer.calculateHeight(
+          child,
+          this.frameWidth,
+          this.context
+        );
       } else {
-        totalHeight += 20;
+        totalHeight += 20; // Default estimate for unknown
       }
     }
 

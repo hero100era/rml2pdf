@@ -13,7 +13,7 @@ export class ListRenderer {
     }
 
     render(list, x, y, width, context) {
-        const totalHeight = this.calculateListHeight(list, width, context);
+        const totalHeight = this.calculateHeight(list, width, context);
         let currentY = y + (list.spaceBefore || 0);
         const leftIndent = list.leftIndent || 18;
         const bulletFontName = list.bulletFontName || "Helvetica";
@@ -90,7 +90,7 @@ export class ListRenderer {
     /**
      * Calculate height consumed by a list
      */
-    calculateListHeight(list, width, context) {
+    calculateHeight(list, width, context) {
         let totalHeight = (list.spaceBefore || 0) + (list.spaceAfter || 0);
         const leftIndent = list.leftIndent || 18;
         const bulletFontSize = list.bulletFontSize || 10;

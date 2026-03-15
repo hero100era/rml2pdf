@@ -144,76 +144,73 @@ export class DocumentParser {
 
     // Parse child elements for font registration and other setup
     if (docinit.$$) {
+      const handlers = {
+        registerTTFont: (attrs) => {
+          if (attrs.faceName && attrs.fileName) {
+            doc.fontRegistrations.push({
+              type: "ttf",
+              faceName: attrs.faceName,
+              fileName: attrs.fileName,
+            });
+          }
+        },
+        registerFontFamily: (attrs) => {
+          if (attrs.name) {
+            doc.fontRegistrations.push({
+              type: "family",
+              name: attrs.name,
+              normal: attrs.normal,
+              bold: attrs.bold,
+              italic: attrs.italic,
+              boldItalic: attrs.boldItalic,
+            });
+          }
+        },
+        registerType1Face: (attrs) => {
+          doc.fontRegistrations.push({
+            type: "type1face",
+            afmFile: attrs.afmFile,
+            pfbFile: attrs.pfbFile,
+          });
+        },
+        registerFont: (attrs) => {
+          doc.fontRegistrations.push({
+            type: "font",
+            name: attrs.name,
+            faceName: attrs.faceName,
+            encName: attrs.encName,
+          });
+        },
+        registerCidFont: (attrs) => {
+          doc.fontRegistrations.push({
+            type: "cid",
+            faceName: attrs.faceName,
+          });
+        },
+        addMapping: (attrs) => {
+          doc.fontMappings.push({
+            faceName: attrs.faceName,
+            bold: parseInt(attrs.bold || "0", 10),
+            italic: parseInt(attrs.italic || "0", 10),
+            psName: attrs.psName,
+          });
+        },
+        color: (attrs) => {
+          const colorName = attrs.id || attrs.name;
+          if (colorName) {
+            doc.colors[colorName] =
+              attrs.value ||
+              (attrs.RGB ? `rgb(${attrs.RGB})` : null) ||
+              (attrs.CMYK ? `cmyk(${attrs.CMYK})` : null);
+          }
+        },
+      };
+
       for (const child of docinit.$$) {
         const tagName = child["#name"];
-        const childAttrs = child.$ || {};
-
-        switch (tagName) {
-          case "registerTTFont":
-            if (childAttrs.faceName && childAttrs.fileName) {
-              doc.fontRegistrations.push({
-                type: "ttf",
-                faceName: childAttrs.faceName,
-                fileName: childAttrs.fileName,
-              });
-            }
-            break;
-
-          case "registerFontFamily":
-            if (childAttrs.name) {
-              doc.fontRegistrations.push({
-                type: "family",
-                name: childAttrs.name,
-                normal: childAttrs.normal,
-                bold: childAttrs.bold,
-                italic: childAttrs.italic,
-                boldItalic: childAttrs.boldItalic,
-              });
-            }
-            break;
-
-          case "registerType1Face":
-            doc.fontRegistrations.push({
-              type: "type1face",
-              afmFile: childAttrs.afmFile,
-              pfbFile: childAttrs.pfbFile,
-            });
-            break;
-
-          case "registerFont":
-            doc.fontRegistrations.push({
-              type: "font",
-              name: childAttrs.name,
-              faceName: childAttrs.faceName,
-              encName: childAttrs.encName,
-            });
-            break;
-
-          case "registerCidFont":
-            doc.fontRegistrations.push({
-              type: "cid",
-              faceName: childAttrs.faceName,
-            });
-            break;
-
-          case "addMapping":
-            doc.fontMappings.push({
-              faceName: childAttrs.faceName,
-              bold: parseInt(childAttrs.bold || "0", 10),
-              italic: parseInt(childAttrs.italic || "0", 10),
-              psName: childAttrs.psName,
-            });
-            break;
-
-          case "color":
-            const colorName = childAttrs.id || childAttrs.name;
-            if (colorName) {
-              doc.colors[colorName] =
-                childAttrs.value ||
-                (childAttrs.RGB ? `rgb(${childAttrs.RGB})` : null) ||
-                (childAttrs.CMYK ? `cmyk(${childAttrs.CMYK})` : null);
-            }
-            break;
+        const handler = handlers[tagName];
+        if (handler) {
+          handler(child.$ || {});
         }
       }
     }
