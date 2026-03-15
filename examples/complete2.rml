@@ -9,7 +9,9 @@
                 <fill color="white"/>
                 <setFont name="Helvetica-Bold" size="18"/>
                 <drawString x="72" y="810">RML2PDF Comprehensive Test</drawString>
-                
+                <place x="72" y="790">
+                    <image file="example1.jpg" width="40" height="40"/>
+                </place>                
                 <fill color="gray"/>
                 <setFont name="Helvetica" size="9"/>
                 <line x1="72" y1="50" x2="523" y2="50"/>

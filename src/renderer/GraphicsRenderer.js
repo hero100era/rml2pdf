@@ -2,6 +2,8 @@ import { parseColor } from "../utils/colors.js";
 import { fontManager } from "../utils/fonts.js";
 import { replacePlaceholders } from "../utils/helpers.js";
 import bwipjs from "bwip-js";
+import fs from "fs";
+import path from "path";
 
 /**
  * Render page graphics (headers, footers, decorations)
@@ -337,9 +339,6 @@ export class GraphicsRenderer {
 
     renderImage(g, pageHeight, context) {
         try {
-            const fs = require("fs");
-            const path = require("path");
-
             let imagePath = g.file;
             if (!path.isAbsolute(imagePath) && !imagePath.startsWith("data:")) {
                 imagePath = path.join(
@@ -599,18 +598,14 @@ export class GraphicsRenderer {
 
             case "image":
                 // Render image directly at position
-                if (flowable.file) {
-                    try {
-                        const imgX = x + (flowable.x || 0);
-                        const imgY = y + (flowable.y || 0);
-                        doc.image(flowable.file, imgX, imgY, {
-                            width: flowable.width,
-                            height: flowable.height,
-                        });
-                        return flowable.height || 0;
-                    } catch (error) {
-                        console.error("Error rendering image in place element:", error);
-                    }
+                if (this.pageRenderer && flowable.file) {
+                    return this.pageRenderer.imageRenderer.render(
+                        flowable,
+                        x + (flowable.x || 0),
+                        y + (flowable.y || 0),
+                        width,
+                        context,
+                    );
                 }
                 break;
 
