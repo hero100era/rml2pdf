@@ -158,14 +158,21 @@ export class FontManager {
     }
 
     getStandardVariant(baseFontName, bold, italic) {
-        // Normalize base name
+        if (!bold && !italic) return baseFontName;
+
+        // Normalize base name to family
         let baseFamily = baseFontName;
         if (baseFontName.includes("-")) {
             baseFamily = baseFontName.split("-")[0];
-            if (baseFamily === "Times") baseFamily = "Times-Roman";
         }
+        
+        // Handle Times special case
+        if (baseFamily === "Times") baseFamily = "Times-Roman";
 
         const variants = FONT_VARIANTS[baseFamily] || FONT_VARIANTS.Helvetica;
+        
+        // If the base font already implies some variants, we should probably 
+        // combine them, but for now let's just use the requested ones.
         return variants[this.getVariantKey(bold, italic)] || variants.normal;
     }
 

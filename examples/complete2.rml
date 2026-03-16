@@ -2,16 +2,19 @@
 <document filename="comprehensive_test.pdf" pageSize="A4">
     <template>
         <!-- Page Template 1: Standard with header/footer -->
+        <docinit>
+            <registerTTFont faceName="standard" fileName="fonts/ArialMT-Regular.ttf"/><color id="my-color" CMYK=".88,.6,0,.1"/>
+        </docinit>
         <pageTemplate id="main">
             <pageGraphics>
                 <fill color="navy"/>
                 <rect x="0" y="792" width="595" height="50" fill="yes" stroke="no"/>
                 <fill color="white"/>
-                <setFont name="Helvetica-Bold" size="18"/>
+                <setFont name="Helvetica-BoldOblique" size="18"/>
                 <drawString x="72" y="810">RML2PDF Comprehensive Test</drawString>
                 <place x="72" y="790">
                     <image file="example1.jpg" width="40" height="40"/>
-                </place>                
+                </place>
                 <fill color="gray"/>
                 <setFont name="Helvetica" size="9"/>
                 <line x1="72" y1="50" x2="523" y2="50"/>
@@ -29,7 +32,7 @@
                 <fill color="white"/>
                 <setFont name="Helvetica-Bold" size="18"/>
                 <drawCenteredString x="297" y="810">Multi-Column Layout Showcase</drawCenteredString>
-                
+
                 <fill color="gray"/>
                 <setFont name="Helvetica" size="9"/>
                 <drawCenteredString x="297" y="35">Page {{pageNumber}} | Two-Column Template</drawCenteredString>
@@ -43,10 +46,10 @@
         <!-- Colors -->
         <color id="headerBlue" value="#003366"/>
         <color id="accent" RGB="0.8, 0.2, 0.2"/>
-        
+
         <!-- Fonts -->
         <!-- Standard fonts are always available -->
-        
+
         <!-- Paragraph Styles -->
         <paraStyle name="Normal" fontName="Helvetica" fontSize="11" leading="14" spaceAfter="8"/>
         <paraStyle name="Title" parent="Normal" fontName="Helvetica-Bold" fontSize="28" alignment="center" spaceBefore="50" spaceAfter="30" textColor="headerBlue"/>
@@ -54,7 +57,7 @@
         <paraStyle name="Heading2" parent="Normal" fontName="Helvetica-Bold" fontSize="16" spaceBefore="15" spaceAfter="10" textColor="#333333"/>
         <paraStyle name="Code" fontName="Courier" fontSize="10" leading="12" backColor="#eeeeee" leftIndent="20" rightIndent="20" spaceBefore="10" spaceAfter="10" borderPadding="5" borderWidth="0.5"/>
         <paraStyle name="Bullet" parent="Normal" leftIndent="20" bulletIndent="10" spaceAfter="4"/>
-        
+
         <!-- Table Styles -->
         <blockTableStyle id="standardTable">
             <lineStyle kind="GRID" colorName="black" thickness="0.5"/>
@@ -67,9 +70,9 @@
 
     <story>
         <title>RML2PDF Feature Showcase</title>
-        
+
         <para style="Normal" alignment="justify">
-            This document demonstrates the full capabilities of the <b>RML2PDF</b> library. 
+            This document demonstrates the full capabilities of the <b>RML2PDF</b> library.
             It covers text formatting, layouts, tables, graphics, and more.
         </para>
 
@@ -78,12 +81,12 @@
 
         <h1>1. Text Formatting &amp; Inline Elements</h1>
         <para>
-            Paragraphs support various <i>inline</i> styles: <b>Bold</b>, <i>Italic</i>, <u>Underline</u>, 
-            <strike>Strike</strike>, <super>Super</super>, <sub>Sub</sub>. 
-            We can change <font color="red" size="14">font color and size</font> or use 
+            Paragraphs support various <i>inline</i> styles: <b>Bold</b>, <i>Italic</i>, <u>Underline</u>,
+            <strike>Strike</strike>, <super>Super</super>, <sub>Sub</sub>.
+            We can change <font color="red" size="14">font color and size</font> or use
             <span backColor="yellow">background colors</span>.
         </para>
-        
+
         <para>
             Hyperlinks are also supported: <a href="https://github.com/hero100era/rml2pdf">Visit our GitHub repository</a>.
         </para>
@@ -123,7 +126,7 @@
         <!-- imageAndFlowables demo if supported -->
         <imageAndFlowables imageName="example1.jpg" imageWidth="100" imageSide="left">
             <para>
-                This text flows to the right of the image. It allows for more efficient use of space 
+                This text flows to the right of the image. It allows for more efficient use of space
                 when including small icons or portraits alongside descriptive text.
                 The <code>imageAndFlowables</code> tag is a powerful tool for complex layouts.
             </para>
@@ -161,20 +164,20 @@
 
         <h1>5. Vector Graphics</h1>
         <para>
-            Vector graphics can be drawn anywhere in <code>pageGraphics</code> or 
+            Vector graphics can be drawn anywhere in <code>pageGraphics</code> or
             flowing in the story using <code>illustration</code>.
         </para>
 
         <illustration width="200" height="150" align="center">
             <fill color="#eef"/>
             <rect x="0" y="0" width="200" height="150" fill="yes" stroke="yes"/>
-            
+
             <fill color="orange"/>
             <star x="100" y="100" radius="40" innerRadius="15" points="5" fill="yes"/>
-            
+
             <stroke color="navy" width="2"/>
             <circle x="50" y="40" radius="30"/>
-            
+
             <fill color="darkgreen"/>
             <path d="M 150 20 L 190 60 L 150 60 Z" fill="yes"/>
         </illustration>
@@ -191,7 +194,7 @@
         <h2>Barcodes (1D &amp; 2D)</h2>
         <para>Code 128:</para>
         <barCode code="ABC-123-XYZ" type="code128" height="40" barWidth="1.2"/>
-        
+
         <spacer length="10"/>
         <para>QR Code:</para>
         <barCode code="https://github.com/hero100era/rml2pdf" type="qrcode" width="80" height="80"/>
@@ -200,7 +203,7 @@
         <outlineAdd title="Start of Document" level="0"/>
         <outlineAdd title="Chapter 1: Formatting" level="1"/>
         <outlineAdd title="Chapter 2: Graphics" level="1"/>
-        
+
         <bookmark name="target" title="End of Test"/>
         <para>This paragraph is bookmarked.</para>
 
