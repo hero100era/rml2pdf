@@ -56,11 +56,16 @@ export class PDFRenderer {
                     await pageRenderer.renderFlowable(element);
                 }
 
-                // Draw foreground graphics on the last page
-                await pageRenderer._drawForegroundGraphics();
-
                 // Update actual page count
                 pageRenderer.setPageCount(pageRenderer.pageNumber);
+
+                // Post-process pages to fill in pageCount placeholders
+                const range = doc.bufferedPageRange();
+                for (let i = range.start; i < range.start + range.count; i++) {
+                    doc.switchToPage(i);
+                    pageRenderer.context.pageNumber = i + 1;
+                    await pageRenderer._drawForegroundGraphics();
+                }
 
                 // End document
                 doc.end();
@@ -90,8 +95,16 @@ export class PDFRenderer {
             await pageRenderer.renderFlowable(element);
         }
 
-        // Draw foreground graphics on the last page
-        await pageRenderer._drawForegroundGraphics();
+        // Update actual page count
+        pageRenderer.setPageCount(pageRenderer.pageNumber);
+
+        // Post-process pages
+        const range = doc.bufferedPageRange();
+        for (let i = range.start; i < range.start + range.count; i++) {
+            doc.switchToPage(i);
+            pageRenderer.context.pageNumber = i + 1;
+            await pageRenderer._drawForegroundGraphics();
+        }
 
         doc.end();
         return doc;

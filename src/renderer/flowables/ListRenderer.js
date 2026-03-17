@@ -12,6 +12,14 @@ export class ListRenderer {
         this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
     }
 
+    applyFillColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.fillColor(color, color.alpha);
+        } else {
+            this.doc.fillColor(color);
+        }
+    }
+
     render(list, x, y, width, context) {
         const totalHeight = this.calculateHeight(list, width, context);
         let currentY = y + (list.spaceBefore || 0);
@@ -48,7 +56,7 @@ export class ListRenderer {
             const bulletColor = parseColor(item.bulletColor || "black", context.colors);
             this.doc.save();
             this.doc.font(fontManager.resolveFont(bulletFontName)).fontSize(bulletFontSize);
-            this.doc.fillColor(bulletColor);
+            this.applyFillColor(bulletColor);
             this.doc.text(bullet, x, currentY, {
                 width: leftIndent - 4,
                 align: "right",

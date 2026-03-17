@@ -10,6 +10,22 @@ export class PreRenderer {
         this.options = options;
     }
 
+    applyFillColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.fillColor(color, color.alpha);
+        } else {
+            this.doc.fillColor(color);
+        }
+    }
+
+    applyStrokeColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.strokeColor(color, color.alpha);
+        } else {
+            this.doc.strokeColor(color);
+        }
+    }
+
     render(pre, x, y, width, context) {
         if (!this.doc.page && typeof this.doc.addPage === "function") {
             this.doc.addPage();
@@ -56,7 +72,8 @@ export class PreRenderer {
 
         if (style.backColor) {
             this.doc.save();
-            this.doc.fillColor(parseColor(style.backColor, context.colors));
+            const backColor = parseColor(style.backColor, context.colors);
+            this.applyFillColor(backColor);
             if (style.borderRadius) {
                 this.doc.roundedRect(boxX, rectTop, boxWidth, rectHeight, style.borderRadius).fill();
             } else {
@@ -67,13 +84,15 @@ export class PreRenderer {
 
         if (style.borderWidth || borderTopWidth > 0 || borderBottomWidth > 0 || borderLeftWidth > 0 || borderRightWidth > 0) {
             this.doc.save();
-            this.doc.strokeColor(parseColor(style.borderColor || "black", context.colors));
+            const borderColor = parseColor(style.borderColor || "black", context.colors);
+            this.applyStrokeColor(borderColor);
             this.doc.lineWidth(style.borderWidth || borderTopWidth || borderBottomWidth || borderLeftWidth || borderRightWidth);
             this.doc.rect(boxX, rectTop, boxWidth, rectHeight).stroke();
             this.doc.restore();
         }
 
-        this.doc.fillColor(parseColor(style.textColor || "black", context.colors));
+        const textColor = parseColor(style.textColor || "black", context.colors);
+        this.applyFillColor(textColor);
 
         let textY = rectTop + borderTopWidth + padding;
         const textX = boxX + borderLeftWidth + padding;

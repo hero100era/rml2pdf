@@ -9,6 +9,23 @@ export class ParagraphRenderer {
     constructor(pdfDoc, options = {}) {
         this.doc = pdfDoc;
         this.options = options;
+        this._heightCache = new WeakMap();
+    }
+
+    applyFillColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.fillColor(color, color.alpha);
+        } else {
+            this.doc.fillColor(color);
+        }
+    }
+
+    applyStrokeColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.strokeColor(color, color.alpha);
+        } else {
+            this.doc.strokeColor(color);
+        }
     }
 
     /**
@@ -61,6 +78,12 @@ export class ParagraphRenderer {
         const textX = x + (style.leftIndent || 0) + padding + borderLeftWidth;
         const textY = currentY + padding + borderTopWidth;
 
+        // Use pre-laid out lines if available (from split)
+        if (para._lines) {
+            this._drawLines(para._lines, textX, textY, textOptions, style, context);
+            return textHeight;
+        }
+
         // Check if we have rich formatting
         const hasFormatting = this.hasRichFormatting(para.content);
 
@@ -92,14 +115,40 @@ export class ParagraphRenderer {
      * Calculate height consumed by a paragraph
      */
     calculateHeight(para, width, context) {
+        // Simple caching
+        const cacheKey = width;
+        if (!this._heightCache.has(para)) {
+            this._heightCache.set(para, new Map());
+        }
+        const paraCache = this._heightCache.get(para);
+        if (paraCache.has(cacheKey)) {
+            return paraCache.get(cacheKey);
+        }
+
         const style = this.resolveStyle(para, context);
 
+        if (para._lines) {
+            const lineHeight = style.leading || style.fontSize * 1.2;
+            const textHeight = para._lines.length * lineHeight;
+            const padding = style.borderPadding || 0;
+            const borderWidth = style.borderWidth || 0;
+            const borderTopWidth = style.borderTopWidth !== undefined ? style.borderTopWidth : borderWidth;
+            const borderBottomWidth = style.borderBottomWidth !== undefined ? style.borderBottomWidth : borderWidth;
+            const hasAnyVisibleBorder = style.backColor || borderWidth > 0 || borderTopWidth > 0 || borderBottomWidth > 0;
+            const extraVertical = hasAnyVisibleBorder ? (padding * 2) + borderTopWidth + borderBottomWidth : 0;
+            const height = (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
+            paraCache.set(cacheKey, height);
+            return height;
+        }
+
         if ((!para.content || para.content.length === 0) && !para.bulletText) {
-            return (
+            const height = (
                 (style.spaceBefore || 0) +
                 (style.leading || style.fontSize || 12) +
                 (style.spaceAfter || 0)
             );
+            paraCache.set(cacheKey, height);
+            return height;
         }
 
         const padding = style.borderPadding || 0;
@@ -118,7 +167,9 @@ export class ParagraphRenderer {
             const textHeight = lines.length * lineHeight;
             const hasAnyVisibleBorder = style.backColor || borderWidth > 0 || borderTopWidth > 0 || borderBottomWidth > 0 || borderLeftWidth > 0 || borderRightWidth > 0;
             const extraVertical = hasAnyVisibleBorder ? (padding * 2) + borderTopWidth + borderBottomWidth : 0;
-            return (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
+            const height = (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
+            paraCache.set(cacheKey, height);
+            return height;
         } else {
             // For simple text, heightOfString is faster and sufficient
             const plainText = this.getPlainText(para.content, context).trim();
@@ -133,8 +184,69 @@ export class ParagraphRenderer {
             const textHeight = this.doc.heightOfString(plainText || " ", textOptions);
             const hasAnyVisibleBorder = style.backColor || borderWidth > 0 || borderTopWidth > 0 || borderBottomWidth > 0 || borderLeftWidth > 0 || borderRightWidth > 0;
             const extraVertical = hasAnyVisibleBorder ? (padding * 2) + borderTopWidth + borderBottomWidth : 0;
-            return (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
+            const height = (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
+            paraCache.set(cacheKey, height);
+            return height;
         }
+    }
+
+    /**
+     * Split paragraph into two parts
+     * @returns {Promise<[Object, Object]>} [fittingPart, remainingPart]
+     */
+    async split(para, width, availableHeight, context) {
+        const style = this.resolveStyle(para, context);
+        const spaceBefore = style.spaceBefore || 0;
+        const padding = style.borderPadding || 0;
+        const borderWidth = style.borderWidth || 0;
+        const borderTopWidth = style.borderTopWidth !== undefined ? style.borderTopWidth : borderWidth;
+        const borderBottomWidth = style.borderBottomWidth !== undefined ? style.borderBottomWidth : borderWidth;
+        const borderLeftWidth = style.borderLeftWidth !== undefined ? style.borderLeftWidth : borderWidth;
+        const borderRightWidth = style.borderRightWidth !== undefined ? style.borderRightWidth : borderWidth;
+
+        const netAvailableHeight = availableHeight - spaceBefore - borderTopWidth - padding;
+        const lineHeight = style.leading || style.fontSize * 1.2;
+
+        if (netAvailableHeight < lineHeight) return null;
+
+        const textWidth = width - (style.leftIndent || 0) - (style.rightIndent || 0) - (padding * 2) - borderLeftWidth - borderRightWidth;
+        const lines = this._layoutLines(para.content, textWidth, style, context);
+
+        if (lines.length <= 1) return null;
+
+        let fitLinesCount = Math.floor(netAvailableHeight / lineHeight);
+        if (fitLinesCount <= 0) return null;
+        if (fitLinesCount >= lines.length) return null;
+
+        // Create two paragraphs from split content
+        // This is complex because we need to reconstruct the rich text segments
+        // A simpler way is to just use the pre-laid out lines and render them
+        // but our system expects "flowables" to be elements.
+        
+        // For now, let's implement a "partial paragraph" type or just split the content array if possible.
+        // Actually, the most robust way is to pass the lines directly.
+        
+        const fitLines = lines.slice(0, fitLinesCount);
+        const remainingLines = lines.slice(fitLinesCount);
+
+        const fittingPara = {
+            ...para,
+            _lines: fitLines,
+            spaceAfter: 0,
+            // Disable bottom border for fitting part
+            borderBottomWidth: 0,
+        };
+
+        const remainingPara = {
+            ...para,
+            _lines: remainingLines,
+            spaceBefore: 0,
+            bulletText: null, // Don't repeat bullet
+            // Disable top border for remaining part
+            borderTopWidth: 0,
+        };
+
+        return [fittingPara, remainingPara];
     }
 
     resolveStyle(para, context) {
@@ -266,7 +378,7 @@ export class ParagraphRenderer {
         const color = parseColor(style.backColor, context.colors);
 
         this.doc.save();
-        this.doc.fillColor(color);
+        this.applyFillColor(color);
 
         if (style.borderRadius) {
             this.doc
@@ -296,7 +408,7 @@ export class ParagraphRenderer {
         const bottom = style.borderBottomWidth !== undefined ? style.borderBottomWidth : borderWidth;
 
         this.doc.save();
-        this.doc.strokeColor(color);
+        this.applyStrokeColor(color);
 
         if (style.borderRadius && (left === right && left === top && left === bottom && left > 0)) {
             this.doc.lineWidth(left);
@@ -351,7 +463,7 @@ export class ParagraphRenderer {
 
         this.doc.save();
         this.doc.font(fontManager.resolveFont(style.fontName)).fontSize(style.fontSize);
-        this.doc.fillColor(color);
+        this.applyFillColor(color);
         const processedText = normalizeWhitespace(replacePlaceholders(text, context));
         this.doc.text(processedText, x, y, options);
         this.doc.restore();
@@ -521,7 +633,7 @@ export class ParagraphRenderer {
                 );
                 this.doc.font(fontName).fontSize(segment.fontSize);
                 const color = parseColor(segment.color, context.colors);
-                this.doc.fillColor(color);
+                this.applyFillColor(color);
 
                 const baselineY = currentY + line.maxAscent;
                 const textY = baselineY - segment.ascent + (segment.rise || 0);
@@ -530,7 +642,8 @@ export class ParagraphRenderer {
                 if (segment.underline) {
                     const underlineY = baselineY + 2;
                     this.doc.save();
-                    this.doc.strokeColor(color).lineWidth(0.5);
+                    this.applyStrokeColor(color);
+                    this.doc.lineWidth(0.5);
                     this.doc.moveTo(segX, underlineY).lineTo(segX + segment.width, underlineY).stroke();
                     this.doc.restore();
                 }
@@ -538,7 +651,8 @@ export class ParagraphRenderer {
                 if (segment.strike) {
                     const strikeY = baselineY - segment.fontSize * 0.3;
                     this.doc.save();
-                    this.doc.strokeColor(color).lineWidth(0.5);
+                    this.applyStrokeColor(color);
+                    this.doc.lineWidth(0.5);
                     this.doc.moveTo(segX, strikeY).lineTo(segX + segment.width, strikeY).stroke();
                     this.doc.restore();
                 }

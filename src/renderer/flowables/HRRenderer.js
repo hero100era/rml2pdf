@@ -10,6 +10,14 @@ export class HRRenderer {
         this.options = options;
     }
 
+    applyStrokeColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.strokeColor(color, color.alpha);
+        } else {
+            this.doc.strokeColor(color);
+        }
+    }
+
     render(hr, x, y, width, context) {
         let currentY = y + (hr.spaceBefore || 6);
 
@@ -32,7 +40,8 @@ export class HRRenderer {
 
         // Draw line
         this.doc.save();
-        this.doc.strokeColor(parseColor(hr.color || "black", context.colors));
+        const hrColor = parseColor(hr.color || "black", context.colors);
+        this.applyStrokeColor(hrColor);
         this.doc.lineWidth(hr.thickness || 1);
 
         if (hr.dash) {

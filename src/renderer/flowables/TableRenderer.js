@@ -10,6 +10,23 @@ export class TableRenderer {
         this.doc = pdfDoc;
         this.options = options;
         this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
+        this._heightCache = new WeakMap();
+    }
+
+    applyFillColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.fillColor(color, color.alpha);
+        } else {
+            this.doc.fillColor(color);
+        }
+    }
+
+    applyStrokeColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.strokeColor(color, color.alpha);
+        } else {
+            this.doc.strokeColor(color);
+        }
     }
 
     render(table, x, y, width, context) {
@@ -90,6 +107,56 @@ export class TableRenderer {
         return (table.spaceBefore || 0) + tableHeight + (table.spaceAfter || 0);
     }
 
+    /**
+     * Split table into two parts
+     * @returns {Promise<[Object, Object]>} [fittingPart, remainingPart]
+     */
+    async split(table, width, availableHeight, context) {
+        if (!table.rows || table.rows.length <= 1) return null;
+
+        const spaceBefore = table.spaceBefore || 0;
+        const netAvailableHeight = availableHeight - spaceBefore;
+
+        // If even the first row doesn't fit, we can't split here
+        if (netAvailableHeight <= 20) return null; 
+
+        const numCols = this.getNumCols(table);
+        const colWidths = this.calculateColWidths(table, numCols, width);
+        const styleCommands = context.tableStyles?.[table.style]?.commands || [];
+        const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context);
+
+        let currentHeight = 0;
+        let splitIdx = 0;
+
+        for (let i = 0; i < rowHeights.length; i++) {
+            if (currentHeight + rowHeights[i] > netAvailableHeight) {
+                splitIdx = i;
+                break;
+            }
+            currentHeight += rowHeights[i];
+        }
+
+        // If even the first row doesn't fit, we can't split here
+        if (splitIdx === 0) return null;
+
+        const fittingRows = table.rows.slice(0, splitIdx);
+        const remainingRows = table.rows.slice(splitIdx);
+
+        const fittingTable = {
+            ...table,
+            rows: fittingRows,
+            spaceAfter: 0,
+        };
+
+        const remainingTable = {
+            ...table,
+            rows: remainingRows,
+            spaceBefore: 0,
+        };
+
+        return [fittingTable, remainingTable];
+    }
+
     getNumCols(table) {
         return Math.max(...table.rows.map((r) => r?.length || 0), 0);
     }
@@ -139,6 +206,16 @@ export class TableRenderer {
     }
 
     calculateRowHeights(table, colWidths, commands, context) {
+        // Simple caching based on table object and colWidths
+        const cacheKey = JSON.stringify(colWidths);
+        if (!this._heightCache.has(table)) {
+            this._heightCache.set(table, new Map());
+        }
+        const tableCache = this._heightCache.get(table);
+        if (tableCache.has(cacheKey)) {
+            return tableCache.get(cacheKey);
+        }
+
         const rowHeights = [];
         const defaultPadding = 4;
 
@@ -188,6 +265,7 @@ export class TableRenderer {
             rowHeights.push(maxHeight);
         }
 
+        tableCache.set(cacheKey, rowHeights);
         return rowHeights;
     }
 
@@ -204,7 +282,7 @@ export class TableRenderer {
             if (cellStyle.background || cell?.background) {
                 const bgColor = parseColor(cellStyle.background || cell.background, context.colors);
                 this.doc.save();
-                this.doc.fillColor(bgColor);
+                this.applyFillColor(bgColor);
                 this.doc.rect(cellX, y, cellWidth, rowHeight).fill();
                 this.doc.restore();
             }
@@ -344,7 +422,8 @@ export class TableRenderer {
         // Draw specified grids
         for (const cmd of gridCommands) {
             this.doc.save();
-            this.doc.strokeColor(parseColor(cmd.color || "black", {}));
+            const gridColor = parseColor(cmd.color || "black", {});
+            this.applyStrokeColor(gridColor);
             this.doc.lineWidth(cmd.thickness || 0.5);
 
             const startRow = cmd.start[1] < 0 ? numRows + cmd.start[1] : cmd.start[1];

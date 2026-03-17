@@ -280,6 +280,39 @@ export class PageRenderer {
 
         // Move to next frame if it doesn't fit
         if (this.getAvailableHeight() < requiredHeight && !this.isPageEmpty) {
+          // If renderer supports splitting, try to split
+          if (typeof renderer.split === "function") {
+            const splitResult = await renderer.split(
+              element,
+              this.frameWidth,
+              this.getAvailableHeight(),
+              this.context
+            );
+
+            if (splitResult && splitResult.length === 2 && splitResult[0]) {
+              const [fitPart, remainingPart] = splitResult;
+              const height = await renderer.render(
+                fitPart,
+                this.frameLeft,
+                this.currentY,
+                this.frameWidth,
+                this.context,
+                this
+              );
+              
+              // We consumed some height, but we need to render the rest in the next frame
+              this.currentY += height;
+              this.isPageEmpty = false;
+              
+              await this.nextFrame();
+              if (this.pendingPage) await this._ensurePage();
+              
+              // Render the remaining part recursively
+              return await this.renderFlowable(remainingPart);
+            }
+          }
+
+          // If no split or split failed, move to next frame as before
           await this.nextFrame();
           if (this.pendingPage) await this._ensurePage();
         }

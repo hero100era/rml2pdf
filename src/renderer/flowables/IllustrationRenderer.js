@@ -29,7 +29,8 @@ export class IllustrationRenderer {
 
         if (illustration.borderStrokeWidth) {
             this.doc.save();
-            this.doc.strokeColor(parseColor(illustration.borderStrokeColor || "black", context.colors));
+            const borderColor = parseColor(illustration.borderStrokeColor || "black", context.colors);
+            this.graphicsRenderer.applyStrokeColor(borderColor);
             this.doc.lineWidth(illustration.borderStrokeWidth);
             this.doc.rect(drawX, drawY, illustrationWidth, illustrationHeight).stroke();
             this.doc.restore();

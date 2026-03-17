@@ -3,6 +3,7 @@ import { TemplateParser } from "./TemplateParser.js";
 import { StyleParser } from "./StyleParser.js";
 import { StoryParser } from "./StoryParser.js";
 import { parsePageSize } from "../utils/units.js";
+import { cmykToHex } from "../utils/colors.js";
 /**
  * Main document parser - coordinates parsing of all sections
  */
@@ -16,18 +17,23 @@ export class DocumentParser {
 
   async parse(rmlString) {
     // Parse XML
-    const xml = await parseStringPromise(rmlString, {
-      explicitArray: false,
-      mergeAttrs: false,
-      explicitCharkey: true,
-      charkey: "_text",
-      trim: false,
-      normalize: false,
-      preserveChildrenOrder: true,
-      explicitChildren: true,
-      childkey: "$$",
-      charsAsChildren: true,
-    });
+    let xml;
+    try {
+      xml = await parseStringPromise(rmlString, {
+        explicitArray: false,
+        mergeAttrs: false,
+        explicitCharkey: true,
+        charkey: "_text",
+        trim: false,
+        normalize: false,
+        preserveChildrenOrder: true,
+        explicitChildren: true,
+        childkey: "$$",
+        charsAsChildren: true,
+      });
+    } catch (error) {
+      throw new Error(`XML Parsing Error: ${error.message}`);
+    }
 
     const docElement = xml.document;
     if (!docElement) {
@@ -103,7 +109,8 @@ export class DocumentParser {
       const styleResult = this.styleParser.parse(docElement.stylesheet);
       doc.styles = styleResult.styles;
       doc.tableStyles = styleResult.tableStyles;
-      doc.colors = styleResult.colors;
+      // Merge colors: docinit colors first, then stylesheet colors can override
+      doc.colors = { ...doc.colors, ...styleResult.colors };
       doc.fonts = styleResult.fonts;
       doc.aliases = styleResult.aliases;
     } else {
@@ -198,10 +205,27 @@ export class DocumentParser {
         color: (attrs) => {
           const colorName = attrs.id || attrs.name;
           if (colorName) {
-            doc.colors[colorName] =
-              attrs.value ||
-              (attrs.RGB ? `rgb(${attrs.RGB})` : null) ||
-              (attrs.CMYK ? `cmyk(${attrs.CMYK})` : null);
+            let colorValue = null;
+            if (attrs.value) {
+              colorValue = attrs.value;
+            } else if (attrs.RGB) {
+              const rgbParts = attrs.RGB.split(",").map((s) => parseFloat(s.trim()));
+              if (rgbParts.length >= 3 && rgbParts.every((n) => !isNaN(n))) {
+                const isNormalized = rgbParts.every((n) => n >= 0 && n <= 1);
+                const r = Math.round(isNormalized ? rgbParts[0] * 255 : rgbParts[0]);
+                const g = Math.round(isNormalized ? rgbParts[1] * 255 : rgbParts[1]);
+                const b = Math.round(isNormalized ? rgbParts[2] * 255 : rgbParts[2]);
+                colorValue = `rgb(${r}, ${g}, ${b})`;
+              }
+            } else if (attrs.CMYK) {
+              const cmykParts = attrs.CMYK.split(",").map((s) => parseFloat(s.trim()));
+              if (cmykParts.length >= 4 && cmykParts.every((n) => !isNaN(n))) {
+                colorValue = cmykToHex(cmykParts[0], cmykParts[1], cmykParts[2], cmykParts[3]);
+              }
+            }
+            if (colorValue) {
+              doc.colors[colorName] = colorValue;
+            }
           }
         },
       };

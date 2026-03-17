@@ -8,11 +8,12 @@ import path from "path";
 /**
  * Render page graphics (headers, footers, decorations)
  */
+
 export class GraphicsRenderer {
     constructor(doc, options = {}) {
         this.doc = doc;
         this.options = options;
-        this.pageRenderer = null; // Will be set when rendering with place support
+        this.pageRenderer = null;
         this.state = {
             fillColor: "black",
             strokeColor: "black",
@@ -20,6 +21,22 @@ export class GraphicsRenderer {
             fontSize: 12,
             lineWidth: 1,
         };
+    }
+
+    applyFillColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.fillColor(color, color.alpha);
+        } else {
+            this.doc.fillColor(color);
+        }
+    }
+
+    applyStrokeColor(color) {
+        if (color && typeof color === 'object' && color.alpha !== undefined) {
+            this.doc.strokeColor(color, color.alpha);
+        } else {
+            this.doc.strokeColor(color);
+        }
     }
 
     async render(graphics, pageHeight, context = {}, pageRenderer = null) {
@@ -51,13 +68,13 @@ export class GraphicsRenderer {
                 break;
 
             case "fill":
-                this.state.fillColor = this.resolveColor(g.color, context);
-                doc.fillColor(this.state.fillColor);
+                this.state.fillColor = this.resolveColor(g.color, context.colors);
+                this.applyFillColor(this.state.fillColor);
                 break;
 
             case "stroke":
-                this.state.strokeColor = this.resolveColor(g.color, context);
-                doc.strokeColor(this.state.strokeColor);
+                this.state.strokeColor = this.resolveColor(g.color, context.colors);
+                this.applyStrokeColor(this.state.strokeColor);
                 break;
 
             case "setFont":
@@ -71,7 +88,7 @@ export class GraphicsRenderer {
                 doc.font(fontManager.resolveFont(this.state.font)).fontSize(
                     this.state.fontSize,
                 );
-                doc.fillColor(this.state.fillColor);
+                this.applyFillColor(this.state.fillColor);
                 const text = replacePlaceholders(g.text, context);
                 let xPos = g.x;
                 if (g.align === "center") {
@@ -90,7 +107,7 @@ export class GraphicsRenderer {
                 doc.font(fontManager.resolveFont(this.state.font)).fontSize(
                     this.state.fontSize,
                 );
-                doc.fillColor(this.state.fillColor);
+                this.applyFillColor(this.state.fillColor);
                 const cText = replacePlaceholders(g.text, context);
                 const cWidth = doc.widthOfString(cText);
                 doc.text(
@@ -107,7 +124,7 @@ export class GraphicsRenderer {
                 doc.font(fontManager.resolveFont(this.state.font)).fontSize(
                     this.state.fontSize,
                 );
-                doc.fillColor(this.state.fillColor);
+                this.applyFillColor(this.state.fillColor);
                 const rText = replacePlaceholders(g.text, context);
                 const rWidth = doc.widthOfString(rText);
                 doc.text(rText, g.x - rWidth, ty(g.y) - this.state.fontSize, {
@@ -173,7 +190,7 @@ export class GraphicsRenderer {
 
             case "line":
                 doc.save();
-                doc.strokeColor(this.state.strokeColor);
+                this.applyStrokeColor(this.state.strokeColor);
                 doc.lineWidth(this.state.lineWidth);
                 doc.moveTo(g.x1, ty(g.y1)).lineTo(g.x2, ty(g.y2)).stroke();
                 doc.restore();
@@ -183,7 +200,7 @@ export class GraphicsRenderer {
                 // Render multiple line segments
                 if (g.segments && g.segments.length > 0) {
                     doc.save();
-                    doc.strokeColor(this.state.strokeColor);
+                    this.applyStrokeColor(this.state.strokeColor);
                     doc.lineWidth(this.state.lineWidth);
                     for (const seg of g.segments) {
                         doc.moveTo(seg.x1, ty(seg.y1)).lineTo(seg.x2, ty(seg.y2));
@@ -197,7 +214,7 @@ export class GraphicsRenderer {
                 // Render bezier curves
                 if (g.curves && g.curves.length > 0) {
                     doc.save();
-                    doc.strokeColor(this.state.strokeColor);
+                    this.applyStrokeColor(this.state.strokeColor);
                     doc.lineWidth(this.state.lineWidth);
                     for (const curve of g.curves) {
                         doc.moveTo(curve.x1, ty(curve.y1));
@@ -216,7 +233,7 @@ export class GraphicsRenderer {
                 // Render a grid from xs and ys coordinates
                 if (g.xs && g.ys && g.xs.length >= 2 && g.ys.length >= 2) {
                     doc.save();
-                    doc.strokeColor(this.state.strokeColor);
+                    this.applyStrokeColor(this.state.strokeColor);
                     doc.lineWidth(this.state.lineWidth);
 
                     const minX = Math.min(...g.xs);
@@ -295,7 +312,7 @@ export class GraphicsRenderer {
                 doc.font(fontManager.resolveFont(this.state.font)).fontSize(
                     this.state.fontSize,
                 );
-                doc.fillColor(this.state.fillColor);
+                this.applyFillColor(this.state.fillColor);
                 const aText = replacePlaceholders(g.text, context);
                 let aX = g.x;
                 if (g.align === "center") {
