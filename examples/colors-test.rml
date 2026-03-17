@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE document SYSTEM "rml.dtd">
+<document filename="complete-color-test.pdf" pageSize="A4">
+
+    <docinit>
+        <!-- ============================================== -->
+        <!-- 1. HEX RGB Colors (#RRGGBB)                   -->
+        <!-- ============================================== -->
+        <color id="hexRed" value="#FF0000" />
+        <color id="hexGreen" value="#00FF00" />
+        <color id="hexBlue" value="#0000FF" />
+        <color id="hexCoral" value="#FF5733" />
+        <color id="hexTeal" value="#008080" />
+        <color id="hexGold" value="#FFD700" />
+
+        <!-- ============================================== -->
+        <!-- 2. HEX RGB with Alpha (#RRGGBBAA)              -->
+        <!-- ============================================== -->
+        <color id="hexRedTransparent" value="#FF000080" />
+        <color id="hexBlueTransparent" value="#0000FF40" />
+        <color id="hexGreenSemi" value="#00FF00B3" />
+
+        <!-- ============================================== -->
+        <!-- 3. Named/Predefined Colors                     -->
+        <!-- ============================================== -->
+        <color id="myDarkGreen" value="darkgreen" />
+        <color id="myIndigo" value="indigo" />
+        <color id="myCrimson" value="crimson" />
+        <color id="mySlateGray" value="slategray" />
+
+        <!-- ============================================== -->
+        <!-- 4. RGB Decimal (0.0 - 1.0 float range)        -->
+        <!-- ============================================== -->
+        <color id="rgbBrightRed" value="1.0 0.0 0.0" />
+        <color id="rgbForestGreen" value="0.13 0.55 0.13" />
+        <color id="rgbRoyalBlue" value="0.25 0.41 0.88" />
+        <color id="rgbPurple" value="0.58 0.0 0.83" />
+        <color id="rgbOrange" value="1.0 0.55 0.0" />
+        <color id="rgbPink" value="1.0 0.75 0.8" />
+
+        <!-- ============================================== -->
+        <!-- 5. CMYK Colors (0.0 - 1.0 float range)        -->
+        <!--    cmyk(Cyan, Magenta, Yellow, Key/Black)      -->
+        <!-- ============================================== -->
+        <color id="cmykPureYellow" value="cmyk(0.0, 0.0, 1.0, 0.0)" />
+        <color id="cmykPureCyan" value="cmyk(1.0, 0.0, 0.0, 0.0)" />
+        <color id="cmykPureMagenta" value="cmyk(0.0, 1.0, 0.0, 0.0)" />
+        <color id="cmykRichBlack" value="cmyk(0.75, 0.68, 0.67, 0.90)" />
+        <color id="cmykNavy" value="cmyk(1.0, 0.8, 0.0, 0.2)" />
+        <color id="cmykOlive" value="cmyk(0.0, 0.0, 1.0, 0.5)" />
+        <color id="cmykBrown" value="cmyk(0.0, 0.5, 1.0, 0.5)" />
+
+        <!-- ============================================== -->
+        <!-- 6. CMYK Percentage (0 - 100 range)             -->
+        <!--    pcmyk(C%, M%, Y%, K%)                       -->
+        <!-- ============================================== -->
+        <color id="pcmykSkyBlue" value="pcmyk(40, 0, 0, 0)" />
+        <color id="pcmykBurgundy" value="pcmyk(0, 85, 60, 40)" />
+        <color id="pcmykLime" value="pcmyk(30, 0, 100, 0)" />
+        <color id="pcmykPlum" value="pcmyk(30, 90, 0, 10)" />
+        <color id="pcmykCharcoal" value="pcmyk(0, 0, 0, 80)" />
+        <color id="pcmykPeach" value="pcmyk(0, 25, 30, 0)" />
+
+        <!-- ============================================== -->
+        <!-- 7. CMYK with Alpha/Transparency                -->
+        <!--    cmyka(C, M, Y, K, Alpha) - 0.0-1.0 range   -->
+        <!-- ============================================== -->
+        <color id="cmykaCyanTrans" value="cmyka(1.0, 0.0, 0.0, 0.0, 0.5)" />
+        <color id="cmykaMagentaTrans" value="cmyka(0.0, 1.0, 0.0, 0.0, 0.7)" />
+        <color id="cmykaYellowLight" value="cmyka(0.0, 0.0, 1.0, 0.0, 0.3)" />
+
+        <!-- ============================================== -->
+        <!-- 8. CMYK Percentage with Alpha                  -->
+        <!--    pcmyka(C%, M%, Y%, K%, Alpha%) - 0-100      -->
+        <!-- ============================================== -->
+        <color id="pcmykaSemiRed" value="pcmyka(0, 100, 100, 0, 50)" />
+        <color id="pcmykaSemiBlue" value="pcmyka(100, 100, 0, 0, 60)" />
+        <color id="pcmykaSemiGreen" value="pcmyka(100, 0, 100, 0, 40)" />
+
+        <!-- ============================================== -->
+        <!-- 9. Spot Colors (for professional printing)     -->
+        <!--    Uses spotName, density, knockout attributes -->
+        <!-- ============================================== -->
+        <color id="pantoneRed"
+               value="cmyk(0.0, 0.91, 0.76, 0.06)"
+               spotName="PANTONE 185 C"
+               density="1.0" />
+
+        <color id="pantoneBlue"
+               value="cmyk(1.0, 0.56, 0.0, 0.0)"
+               spotName="PANTONE 293 C"
+               density="1.0"
+               knockout="true" />
+
+        <color id="pantoneGold"
+               value="cmyk(0.0, 0.18, 0.85, 0.02)"
+               spotName="PANTONE 116 C"
+               density="0.8" />
+
+        <color id="pantoneGreenLight"
+               value="cmyk(0.65, 0.0, 1.0, 0.0)"
+               spotName="PANTONE 361 C"
+               density="0.5"
+               knockout="false" />
+    </docinit>
+
+    <!-- ============================================== -->
+    <!-- Stylesheet                                     -->
+    <!-- ============================================== -->
+    <stylesheet>
+        <paraStyle name="h1"
+                   fontName="Helvetica-Bold"
+                   fontSize="16"
+                   spaceAfter="10"
+                   textColor="cmykRichBlack" />
+
+        <paraStyle name="h2"
+                   fontName="Helvetica-Bold"
+                   fontSize="13"
+                   spaceBefore="16"
+                   spaceAfter="8"
+                   textColor="cmykNavy" />
+
+        <paraStyle name="normal"
+                   fontName="Helvetica"
+                   fontSize="10"
+                   spaceAfter="4"
+                   leading="14" />
+
+        <paraStyle name="colorSample"
+                   fontName="Helvetica"
+                   fontSize="10"
+                   spaceAfter="3"
+                   leading="14" />
+
+        <blockTableStyle id="colorTable">
+            <blockAlignment value="LEFT" />
+            <blockFont name="Helvetica" size="9" />
+            <blockValign value="MIDDLE" />
+            <blockPadding length="6" />
+            <lineStyle kind="GRID" colorName="lightgrey" thickness="0.5" />
+            <lineStyle kind="LINEBELOW" colorName="black" thickness="1"
+                       start="0,0" stop="-1,0" />
+            <blockFont name="Helvetica-Bold" size="9" start="0,0" stop="-1,0" />
+            <blockBackground colorName="cmykRichBlack" start="0,0" stop="-1,0" />
+            <blockTextColor colorName="white" start="0,0" stop="-1,0" />
+        </blockTableStyle>
+    </stylesheet>
+
+    <!-- ============================================== -->
+    <!-- Page Template                                  -->
+    <!-- ============================================== -->
+    <template>
+        <pageTemplate id="main">
+            <frame id="first" x1="1.5cm" y1="1.5cm" width="17.5cm" height="26.5cm" />
+        </pageTemplate>
+    </template>
+
+    <!-- ============================================== -->
+    <!-- Story / Content                                -->
+    <!-- ============================================== -->
+    <story>
+        <para style="h1">Complete z3c.rml Color Registration Reference</para>
+        <para style="normal">
+            This document demonstrates all supported color formats in z3c.rml
+            using the &lt;color&gt; element within &lt;docinit&gt;.
+        </para>
+
+        <!-- ========== Section 1: HEX RGB ========== -->
+        <para style="h2">1. HEX RGB Colors (#RRGGBB)</para>
+        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>hexRed</td><td>#FF0000</td>
+                <td><para textColor="hexRed" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>hexGreen</td><td>#00FF00</td>
+                <td><para textColor="hexGreen" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>hexBlue</td><td>#0000FF</td>
+                <td><para textColor="hexBlue" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>hexCoral</td><td>#FF5733</td>
+                <td><para textColor="hexCoral" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>hexTeal</td><td>#008080</td>
+                <td><para textColor="hexTeal" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>hexGold</td><td>#FFD700</td>
+                <td><para textColor="hexGold" style="colorSample">The quick brown fox jumps</para></td></tr>
+        </blockTable>
+
+        <!-- ========== Section 2: HEX with Alpha ========== -->
+        <para style="h2">2. HEX RGB with Alpha (#RRGGBBAA)</para>
+        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>hexRedTransparent</td><td>#FF000080</td>
+                <td><para textColor="hexRedTransparent" style="colorSample">50% transparent red</para></td></tr>
+            <tr><td>hexBlueTransparent</td><td>#0000FF40</td>
+                <td><para textColor="hexBlueTransparent" style="colorSample">25% transparent blue</para></td></tr>
+            <tr><td>hexGreenSemi</td><td>#00FF00B3</td>
+                <td><para textColor="hexGreenSemi" style="colorSample">70% transparent green</para></td></tr>
+        </blockTable>
+
+        <!-- ========== Section 3: Named Colors ========== -->
+        <para style="h2">3. Named/Predefined Colors</para>
+        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>myDarkGreen</td><td>darkgreen</td>
+                <td><para textColor="myDarkGreen" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>myIndigo</td><td>indigo</td>
+                <td><para textColor="myIndigo" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>myCrimson</td><td>crimson</td>
+                <td><para textColor="myCrimson" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>mySlateGray</td><td>slategray</td>
+                <td><para textColor="mySlateGray" style="colorSample">The quick brown fox jumps</para></td></tr>
+        </blockTable>
+
+        <!-- ========== Section 4: RGB Decimal ========== -->
+        <para style="h2">4. RGB Decimal (0.0 - 1.0 float range)</para>
+        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>rgbBrightRed</td><td>1.0 0.0 0.0</td>
+                <td><para textColor="rgbBrightRed" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>rgbForestGreen</td><td>0.13 0.55 0.13</td>
+                <td><para textColor="rgbForestGreen" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>rgbRoyalBlue</td><td>0.25 0.41 0.88</td>
+                <td><para textColor="rgbRoyalBlue" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>rgbPurple</td><td>0.58 0.0 0.83</td>
+                <td><para textColor="rgbPurple" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>rgbOrange</td><td>1.0 0.55 0.0</td>
+                <td><para textColor="rgbOrange" style="colorSample">The quick brown fox jumps</para></td></tr>
+            <tr><td>rgbPink</td><td>1.0 0.75 0.8</td>
+                <td><para textColor="rgbPink" style="colorSample">The quick brown fox jumps</para></td></tr>
+        </blockTable>
+
+        <nextPage />
+
+        <!-- ========== Section 5: CMYK ========== -->
+        <para style="h2">5. CMYK Colors (0.0 - 1.0 float range)</para>
+        <blockTable style="colorTable" colWidths="4cm 6.5cm 7cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>cmykPureYellow</td><td>cmyk(0, 0, 1.0, 0)</td>
+                <td><para textColor="cmykPureYellow" backColor="cmykRichBlack" style="colorSample">Pure Yellow</para></td></tr>
+            <tr><td>cmykPureCyan</td><td>cmyk(1.0, 0, 0, 0)</td>
+                <td><para textColor="cmykPureCyan" style="colorSample">Pure Cyan</para></td></tr>
+            <tr><td>cmykPureMagenta</td><td>cmyk(0, 1.0, 0, 0)</td>
+                <td><para textColor="cmykPureMagenta" style="colorSample">Pure Magenta</para></td></tr>
+            <tr><td>cmykRichBlack</td><td>cmyk(0.75, 0.68, 0.67, 0.90)</td>
+                <td><para textColor="white" backColor="cmykRichBlack" style="colorSample">Rich Black</para></td></tr>
+            <tr><td>cmykNavy</td><td>cmyk(1.0, 0.8, 0, 0.2)</td>
+                <td><para textColor="cmykNavy" style="colorSample">Navy</para></td></tr>
+            <tr><td>cmykOlive</td><td>cmyk(0, 0, 1.0, 0.5)</td>
+                <td><para textColor="cmykOlive" style="colorSample">Olive</para></td></tr>
+            <tr><td>cmykBrown</td><td>cmyk(0, 0.5, 1.0, 0.5)</td>
+                <td><para textColor="cmykBrown" style="colorSample">Brown</para></td></tr>
+        </blockTable>
+
+        <!-- ========== Section 6: CMYK Percentage ========== -->
+        <para style="h2">6. CMYK Percentage (0 - 100 range)</para>
+        <blockTable style="colorTable" colWidths="4cm 6.5cm 7cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>pcmykSkyBlue</td><td>pcmyk(40, 0, 0, 0)</td>
+                <td><para textColor="pcmykSkyBlue" style="colorSample">Sky Blue</para></td></tr>
+            <tr><td>pcmykBurgundy</td><td>pcmyk(0, 85, 60, 40)</td>
+                <td><para textColor="pcmykBurgundy" style="colorSample">Burgundy</para></td></tr>
+            <tr><td>pcmykLime</td><td>pcmyk(30, 0, 100, 0)</td>
+                <td><para textColor="pcmykLime" style="colorSample">Lime</para></td></tr>
+            <tr><td>pcmykPlum</td><td>pcmyk(30, 90, 0, 10)</td>
+                <td><para textColor="pcmykPlum" style="colorSample">Plum</para></td></tr>
+            <tr><td>pcmykCharcoal</td><td>pcmyk(0, 0, 0, 80)</td>
+                <td><para textColor="pcmykCharcoal" style="colorSample">Charcoal</para></td></tr>
+            <tr><td>pcmykPeach</td><td>pcmyk(0, 25, 30, 0)</td>
+                <td><para textColor="pcmykPeach" style="colorSample">Peach</para></td></tr>
+        </blockTable>
+
+        <!-- ========== Section 7: CMYK with Alpha ========== -->
+        <para style="h2">7. CMYK with Alpha (cmyka - 0.0-1.0 range)</para>
+        <blockTable style="colorTable" colWidths="4cm 7.5cm 6cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>cmykaCyanTrans</td><td>cmyka(1.0, 0, 0, 0, 0.5)</td>
+                <td><para textColor="cmykaCyanTrans" style="colorSample">50% Cyan</para></td></tr>
+            <tr><td>cmykaMagentaTrans</td><td>cmyka(0, 1.0, 0, 0, 0.7)</td>
+                <td><para textColor="cmykaMagentaTrans" style="colorSample">70% Magenta</para></td></tr>
+            <tr><td>cmykaYellowLight</td><td>cmyka(0, 0, 1.0, 0, 0.3)</td>
+                <td><para textColor="cmykaYellowLight" backColor="cmykRichBlack" style="colorSample">30% Yellow</para></td></tr>
+        </blockTable>
+
+        <!-- ========== Section 8: CMYK Percentage with Alpha ========== -->
+        <para style="h2">8. CMYK Percentage with Alpha (pcmyka - 0-100)</para>
+        <blockTable style="colorTable" colWidths="4cm 7.5cm 6cm">
+            <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
+            <tr><td>pcmykaSemiRed</td><td>pcmyka(0, 100, 100, 0, 50)</td>
+                <td><para textColor="pcmykaSemiRed" style="colorSample">50% CMYK Red</para></td></tr>
+            <tr><td>pcmykaSemiBlue</td><td>pcmyka(100, 100, 0, 0, 60)</td>
+                <td><para textColor="pcmykaSemiBlue" style="colorSample">60% CMYK Blue</para></td></tr>
+            <tr><td>pcmykaSemiGreen</td><td>pcmyka(100, 0, 100, 0, 40)</td>
+                <td><para textColor="pcmykaSemiGreen" style="colorSample">40% CMYK Green</para></td></tr>
+        </blockTable>
+
+        <nextPage />
+
+        <!-- ========== Section 9: Spot Colors ========== -->
+        <para style="h2">9. Spot Colors (Professional Printing)</para>
+        <blockTable style="colorTable" colWidths="3.5cm 5cm 4cm 5cm">
+            <tr><td>Color ID</td><td>Spot Name</td><td>Density</td><td>Sample</td></tr>
+            <tr><td>pantoneRed</td><td>PANTONE 185 C</td><td>1.0</td>
+                <td><para textColor="pantoneRed" style="colorSample">Pantone Red</para></td></tr>
+            <tr><td>pantoneBlue</td><td>PANTONE 293 C</td><td>1.0 (knockout)</td>
+                <td><para textColor="pantoneBlue" style="colorSample">Pantone Blue</para></td></tr>
+            <tr><td>pantoneGold</td><td>PANTONE 116 C</td><td>0.8</td>
+                <td><para textColor="pantoneGold" style="colorSample">Pantone Gold</para></td></tr>
+            <tr><td>pantoneGreenLight</td><td>PANTONE 361 C</td><td>0.5</td>
+                <td><para textColor="pantoneGreenLight" style="colorSample">Pantone Green</para></td></tr>
+        </blockTable>
+
+        <!-- ========== Section 10: Usage in Styles ========== -->
+        <para style="h2">10. Using Custom Colors in Styles and Elements</para>
+
+        <para style="normal">
+            Custom colors can be used anywhere a color attribute is accepted:
+        </para>
+
+        <!-- Inline text coloring -->
+        <para style="normal">
+            Inline usage:
+            <font color="hexCoral">hexCoral text</font>,
+            <font color="cmykPureCyan">cmykPureCyan text</font>,
+            <font color="pcmykBurgundy">pcmykBurgundy text</font>,
+            <font color="pantoneRed">pantoneRed text</font>.
+        </para>
+
+        <!-- Background colors in tables -->
+        <blockTable colWidths="4.375cm 4.375cm 4.375cm 4.375cm">
+            <tr>
+                <td><para style="colorSample" backColor="hexCoral" textColor="white">hexCoral BG</para></td>
+                <td><para style="colorSample" backColor="cmykPureCyan" textColor="white">cmykCyan BG</para></td>
+                <td><para style="colorSample" backColor="pcmykPlum" textColor="white">pcmykPlum BG</para></td>
+                <td><para style="colorSample" backColor="pantoneBlue" textColor="white">pantoneBlue BG</para></td>
+            </tr>
+            <tr>
+                <td><para style="colorSample" backColor="rgbPink">rgbPink BG</para></td>
+                <td><para style="colorSample" backColor="cmykOlive" textColor="white">cmykOlive BG</para></td>
+                <td><para style="colorSample" backColor="pcmykPeach">pcmykPeach BG</para></td>
+                <td><para style="colorSample" backColor="pantoneGold">pantoneGold BG</para></td>
+            </tr>
+        </blockTable>
+
+        <spacer length="10" />
+
+        <!-- Horizontal rules with custom colors -->
+        <para style="normal">Horizontal rules with custom colors:</para>
+        <hr color="hexCoral" thickness="2" />
+        <hr color="cmykPureCyan" thickness="2" />
+        <hr color="pcmykBurgundy" thickness="2" />
+        <hr color="pantoneRed" thickness="2" />
+        <hr color="rgbRoyalBlue" thickness="2" />
+
+        <spacer length="10" />
+
+        <!-- ========== Quick Reference Summary ========== -->
+        <para style="h2">Quick Reference Summary</para>
+        <blockTable style="colorTable" colWidths="3.5cm 3cm 5.5cm 5.5cm">
+            <tr><td>Format</td><td>Range</td><td>Example Value</td><td>Description</td></tr>
+            <tr><td>#RRGGBB</td><td>00-FF</td><td>#FF5733</td><td>Hex RGB</td></tr>
+            <tr><td>#RRGGBBAA</td><td>00-FF</td><td>#FF573380</td><td>Hex RGB + Alpha</td></tr>
+            <tr><td>named</td><td>n/a</td><td>darkgreen</td><td>Predefined color name</td></tr>
+            <tr><td>R G B</td><td>0.0-1.0</td><td>0.13 0.55 0.13</td><td>RGB decimal floats</td></tr>
+            <tr><td>cmyk()</td><td>0.0-1.0</td><td>cmyk(1, 0, 0, 0)</td><td>CMYK floats</td></tr>
+            <tr><td>pcmyk()</td><td>0-100</td><td>pcmyk(100, 0, 0, 0)</td><td>CMYK percentage</td></tr>
+            <tr><td>cmyka()</td><td>0.0-1.0</td><td>cmyka(1, 0, 0, 0, 0.5)</td><td>CMYK + Alpha</td></tr>
+            <tr><td>pcmyka()</td><td>0-100</td><td>pcmyka(100, 0, 0, 0, 50)</td><td>CMYK % + Alpha</td></tr>
+            <tr><td>spot</td><td>n/a</td><td>spotName="PANTONE 185 C"</td><td>Spot color attrs</td></tr>
+        </blockTable>
+
+        <spacer length="10" />
+
+        <para style="normal">
+            <b>Note:</b> All custom colors registered in &lt;docinit&gt; are available
+            globally throughout the document. They can be referenced by their
+            <font color="hexCoral"><b>id</b></font> attribute value in any property
+            that accepts a color: <i>textColor</i>, <i>backColor</i>, <i>fillColor</i>,
+            <i>strokeColor</i>, <i>color</i>, <i>colorName</i>, etc.
+        </para>
+
+        <para style="normal">
+            <b>Print Production Tip:</b> Use
+            <font color="cmykPureCyan"><b>CMYK</b></font> colors for professional
+            print output. Use
+            <font color="pantoneRed"><b>Spot Colors</b></font> (with spotName)
+            when exact brand color matching via Pantone or similar color systems
+            is required. The <i>density</i> attribute controls ink coverage (0.0-1.0),
+            and <i>knockout</i> controls whether underlying colors are knocked out
+            or overprinted.
+        </para>
+    </story>
+</document>
