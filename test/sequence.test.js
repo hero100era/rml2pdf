@@ -15,7 +15,7 @@ describe("Sequence Numbering", () => {
 
         const rml2pdf = new RML2PDF();
         const parsedDoc = await rml2pdf.parse(rml);
-        
+
         // We want to inspect the context after rendering
         // But the context is internal to PageRenderer.
         // We can check the generated PDF text if we had a way to extract it,
@@ -34,7 +34,7 @@ describe("Sequence Numbering", () => {
             _font: { ascender: 800 },
         };
         const renderer = new ParagraphRenderer(pdfDoc);
-        
+
         const context = {
             sequences: new Map(),
             pageNumber: 1,

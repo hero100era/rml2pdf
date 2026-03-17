@@ -53,7 +53,7 @@ describe("ParagraphRenderer Border and Padding", () => {
     const para = { type: "para", style: "WithPadding", content: [{ type: "text", text: "Hello" }] };
     const width = 500;
 
-    // Mocking the doc.text and other methods to capture arguments would be complex, 
+    // Mocking the doc.text and other methods to capture arguments would be complex,
     // but we can check if it runs without errors and returns the correct height.
     const height = renderer.render(para, 50, 50, width, context);
     expect(height).toBeGreaterThanOrEqual(32);

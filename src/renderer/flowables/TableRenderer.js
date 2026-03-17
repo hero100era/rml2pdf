@@ -87,8 +87,8 @@ export class TableRenderer {
         }
 
         // Draw grid (needs to be aware of spans? For now, standard grid drawing)
-        // Note: Ideally grid drawing should also respect spans, but RML grid commands 
-        // usually overlay on top. 
+        // Note: Ideally grid drawing should also respect spans, but RML grid commands
+        // usually overlay on top.
         this.drawGrid(
             styleCommands,
             tableX,
@@ -157,7 +157,7 @@ export class TableRenderer {
         const repeatRows = table.repeatRows || 0;
 
         // If split happens within the repeated rows, we can't repeat them
-        // or if splitIdx is less than repeatRows, we force at least repeatRows? 
+        // or if splitIdx is less than repeatRows, we force at least repeatRows?
         // For now, if we split after repeatRows, we prepend them.
 
         const fittingRows = table.rows.slice(0, splitIdx);
@@ -326,13 +326,13 @@ export class TableRenderer {
                     }
                 }
 
-                // If rowspan > 1, the height is distributed? 
+                // If rowspan > 1, the height is distributed?
                 // Typically max height of the row is determined by cells starting in this row.
-                // If a cell spans multiple rows, it shouldn't force this single row to be huge 
-                // unless it's the only constraint. 
+                // If a cell spans multiple rows, it shouldn't force this single row to be huge
+                // unless it's the only constraint.
                 // For simplicity, we assign the height to the first row of the span.
                 // A better approach would be to check if content fits in cumulative height of rows,
-                // but that requires iterative solving. 
+                // but that requires iterative solving.
                 // We'll stick to: cell height influences the row it starts in.
 
                 maxHeight = Math.max(maxHeight, cellHeight / rowspan);
@@ -505,7 +505,7 @@ export class TableRenderer {
      *   - the font's own internal lineGap
      *   - the options.lineGap we pass (= leading - fontSize)
      *   - space reserved for descenders (ascent - descent)
-     * 
+     *
      * We return trailingGap (gaps) and descender (bottom space).
      * @private
      */

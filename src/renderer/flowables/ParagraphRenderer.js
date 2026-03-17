@@ -220,10 +220,10 @@ export class ParagraphRenderer {
         // This is complex because we need to reconstruct the rich text segments
         // A simpler way is to just use the pre-laid out lines and render them
         // but our system expects "flowables" to be elements.
-        
+
         // For now, let's implement a "partial paragraph" type or just split the content array if possible.
         // Actually, the most robust way is to pass the lines directly.
-        
+
         const fitLines = lines.slice(0, fitLinesCount);
         const remainingLines = lines.slice(fitLinesCount);
 

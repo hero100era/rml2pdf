@@ -1,0 +1,21 @@
+<document filename="test_place.pdf">
+  <template>
+    <pageTemplate id="main">
+      <pageGraphics>
+        <fill color="red"/>
+        <rect x="100" y="100" width="200" height="200" fill="1" stroke="1"/>
+        
+        <place x="100" y="100" width="200" height="200">
+           <para style="Normal">This text should be inside the red rectangle.</para>
+        </place>
+      </pageGraphics>
+      <frame id="default" x="72" y="72" width="451" height="698"/>
+    </pageTemplate>
+  </template>
+  <stylesheet>
+    <paraStyle name="Normal" fontName="Helvetica" fontSize="12" textColor="white" alignment="center"/>
+  </stylesheet>
+  <story>
+    <para>Frame content</para>
+  </story>
+</document>

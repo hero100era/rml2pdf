@@ -362,14 +362,14 @@ export class PageRenderer {
                 this.context,
                 this
               );
-              
+
               // We consumed some height, but we need to render the rest in the next frame
               this.currentY += height;
               this.isPageEmpty = false;
-              
+
               await this.nextFrame();
               if (this.pendingPage) await this._ensurePage();
-              
+
               // Render the remaining part recursively
               return await this.renderFlowable(remainingPart);
             }

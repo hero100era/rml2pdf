@@ -66,9 +66,9 @@
         <!-- Table Styles -->
         <blockTableStyle id="standardTable">
             <lineStyle kind="GRID" colorName="black" thickness="0.5"/>
-            <blockFont name="Helvetica-Bold" size="12" start="0,0" stop="-1,-1"/>
+            <blockFont name="Helvetica-Bold" size="8" start="0,0" stop="-1,-1"/>
             <blockAlignment value="LEFT" start="0,0" stop="-1,-1"/>
-            <blockValign value="BOTTOM" start="0,0" stop="-1,-1"/>
+            <blockValign value="MIDDLE" start="0,0" stop="-1,-1"/>
         </blockTableStyle>
 
     </stylesheet>
@@ -77,7 +77,7 @@
     <blockTable style="standardTable">
         <tr>
           <td>File No.{{ file_number }}</td>
-          <td>Ship's Name</td>
+          <td>Ship's Name{{ ship_name }}</td>
         </tr>
         <tr>
           <td>Place of Survey:{{ survey.place }}</td>

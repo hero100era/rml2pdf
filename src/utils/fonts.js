@@ -165,13 +165,13 @@ export class FontManager {
         if (baseFontName.includes("-")) {
             baseFamily = baseFontName.split("-")[0];
         }
-        
+
         // Handle Times special case
         if (baseFamily === "Times") baseFamily = "Times-Roman";
 
         const variants = FONT_VARIANTS[baseFamily] || FONT_VARIANTS.Helvetica;
-        
-        // If the base font already implies some variants, we should probably 
+
+        // If the base font already implies some variants, we should probably
         // combine them, but for now let's just use the requested ones.
         return variants[this.getVariantKey(bold, italic)] || variants.normal;
     }

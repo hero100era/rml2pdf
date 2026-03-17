@@ -5,7 +5,14 @@
   "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "example": "node examples/run.js"
+    "example": "node examples/run.js",
+    "example:simple": "node examples/run.js simple",
+    "example:rina": "node examples/run.js rina-hull-report",
+    "example:colors": "node examples/run.js colors-test",
+    "example:complete": "node examples/run.js complete2",
+    "example:features": "node examples/run.js features",
+    "test": "bun test",
+    "lint": "eslint src/"
   },
   "keywords": [
     "pdf",
