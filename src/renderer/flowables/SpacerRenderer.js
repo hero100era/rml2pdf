@@ -7,7 +7,7 @@ export class SpacerRenderer {
         this.options = options;
     }
 
-    render(spacer, _x, _y, _width, _context) {
+    render(spacer, _x, _y, _width, _context, _pageRenderer = null) {
         return spacer.length || 12;
     }
 

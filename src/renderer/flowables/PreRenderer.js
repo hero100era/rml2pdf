@@ -1,4 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
+import { ColorHelper } from "../../utils/ColorHelper.js";
 import { fontManager } from "../../utils/fonts.js";
 
 /**
@@ -8,27 +9,21 @@ export class PreRenderer {
     constructor(pdfDoc, options = {}) {
         this.doc = pdfDoc;
         this.options = options;
+        this.colorHelper = new ColorHelper(pdfDoc);
     }
 
     applyFillColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.fillColor(color, color.alpha);
-        } else {
-            this.doc.fillColor(color);
-        }
+        this.colorHelper.applyFillColor(color);
     }
 
     applyStrokeColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.strokeColor(color, color.alpha);
-        } else {
-            this.doc.strokeColor(color);
-        }
+        this.colorHelper.applyStrokeColor(color);
     }
 
-    render(pre, x, y, width, context) {
-        if (!this.doc.page && typeof this.doc.addPage === "function") {
-            this.doc.addPage();
+    render(pre, x, y, width, context, pageRenderer = null) {
+        const height = this.calculateHeight(pre, width, context);
+        if (pageRenderer && pageRenderer.dryRun) {
+            return height;
         }
 
         const style = context.styles?.[pre.style] || context.styles?.Code || {};
@@ -108,10 +103,6 @@ export class PreRenderer {
     }
 
     calculateHeight(pre, width, context) {
-        if (!this.doc.page && typeof this.doc.addPage === "function") {
-            this.doc.addPage();
-        }
-
         const style = context.styles?.[pre.style] || context.styles?.Code || {};
         const fontName = pre.fontName || style.fontName || "Courier";
         const fontSize = pre.fontSize || style.fontSize || 9;

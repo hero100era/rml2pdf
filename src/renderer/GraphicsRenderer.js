@@ -1,6 +1,7 @@
 import { parseColor } from "../utils/colors.js";
+import { ColorHelper } from "../utils/ColorHelper.js";
 import { fontManager } from "../utils/fonts.js";
-import { replacePlaceholders } from "../utils/helpers.js";
+import { replacePlaceholders, createLogger } from "../utils/helpers.js";
 import bwipjs from "bwip-js";
 import fs from "fs";
 import path from "path";
@@ -14,6 +15,8 @@ export class GraphicsRenderer {
         this.doc = doc;
         this.options = options;
         this.pageRenderer = null;
+        this.log = createLogger("GraphicsRenderer", this.options.debug);
+        this.colorHelper = new ColorHelper(doc);
         this.state = {
             fillColor: "black",
             strokeColor: "black",
@@ -24,19 +27,11 @@ export class GraphicsRenderer {
     }
 
     applyFillColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.fillColor(color, color.alpha);
-        } else {
-            this.doc.fillColor(color);
-        }
+        this.colorHelper.applyFillColor(color);
     }
 
     applyStrokeColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.strokeColor(color, color.alpha);
-        } else {
-            this.doc.strokeColor(color);
-        }
+        this.colorHelper.applyStrokeColor(color);
     }
 
     async render(graphics, pageHeight, context = {}, pageRenderer = null) {
@@ -84,6 +79,7 @@ export class GraphicsRenderer {
                 break;
 
             case "drawString":
+            case "drawAlignedString":
                 doc.save();
                 doc.font(fontManager.resolveFont(this.state.font)).fontSize(
                     this.state.fontSize,
@@ -91,9 +87,10 @@ export class GraphicsRenderer {
                 this.applyFillColor(this.state.fillColor);
                 const text = replacePlaceholders(g.text, context);
                 let xPos = g.x;
-                if (g.align === "center") {
+                const align = (g.align || "left").toLowerCase();
+                if (align === "center") {
                     xPos -= doc.widthOfString(text) / 2;
-                } else if (g.align === "right") {
+                } else if (align === "right") {
                     xPos -= doc.widthOfString(text);
                 }
                 doc.text(text, xPos, ty(g.y) - this.state.fontSize, {
@@ -307,25 +304,6 @@ export class GraphicsRenderer {
                 doc.scale(g.sx, g.sy);
                 break;
 
-            case "drawAlignedString":
-                doc.save();
-                doc.font(fontManager.resolveFont(this.state.font)).fontSize(
-                    this.state.fontSize,
-                );
-                this.applyFillColor(this.state.fillColor);
-                const aText = replacePlaceholders(g.text, context);
-                let aX = g.x;
-                if (g.align === "center") {
-                    aX -= doc.widthOfString(aText) / 2;
-                } else if (g.align === "right") {
-                    aX -= doc.widthOfString(aText);
-                }
-                doc.text(aText, aX, ty(g.y) - this.state.fontSize, {
-                    lineBreak: false,
-                });
-                doc.restore();
-                break;
-
             case "place":
                 // Place flowables at absolute coordinates (no story flow)
                 if (g.flowables && g.flowables.length > 0) {
@@ -365,6 +343,7 @@ export class GraphicsRenderer {
             }
 
             if (!fs.existsSync(imagePath) && !imagePath.startsWith("data:")) {
+                this.log(`Image not found: ${imagePath}`);
                 return;
             }
 
@@ -374,8 +353,8 @@ export class GraphicsRenderer {
             if (g.height) options.height = g.height;
 
             this.doc.image(imagePath, g.x, imgY, options);
-        } catch {
-            // Silently fail for missing images
+        } catch (e) {
+            this.log(`Error rendering image ${g.file}:`, e);
         }
     }
 
@@ -627,7 +606,7 @@ export class GraphicsRenderer {
 
                     return renderHeight;
                 } catch (error) {
-                    console.error("Error rendering barcode in place element:", error);
+                    this.log("Error rendering barcode in place element:", error);
                 }
                 break;
 
@@ -649,7 +628,7 @@ export class GraphicsRenderer {
 
             // Add other flowable types as needed
             default:
-                console.warn(`Flowable type "${flowable.type}" not supported in place element`);
+                this.log(`Flowable type "${flowable.type}" not supported in place element`);
         }
         return 0;
     }

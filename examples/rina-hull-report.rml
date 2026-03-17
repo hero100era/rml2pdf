@@ -15,7 +15,6 @@
                 <setFont name="TwCenMT-BoldOblique" size="18"/>
                 <drawRightString x="565" y="810">HULL STRUCTURAL REPORT</drawRightString>
                 <setFont name="TwCenMT-BoldOblique" size="10"/>
-                <fill color="blue"/>
                 <drawRightString x="565" y="800">--For BULK CARRIERS--</drawRightString>
                 <fill color="gray"/>
                 <setFont name="Helvetica" size="9"/>

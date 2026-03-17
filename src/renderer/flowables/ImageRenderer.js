@@ -76,7 +76,7 @@ export class ImageRenderer {
      * Render an image
      * @returns {number} Height consumed
      */
-    render(image, x, y, width, context) {
+    render(image, x, y, width, context, pageRenderer = null) {
         let currentY = y + (image.spaceBefore || 0);
 
         try {
@@ -103,6 +103,11 @@ export class ImageRenderer {
                 imgHeight = (imgWidth / actualWidth) * actualHeight;
             } else if (!imgWidth && imgHeight) {
                 imgWidth = (imgHeight / actualHeight) * actualWidth;
+            }
+
+            const consumedHeight = (image.spaceBefore || 0) + imgHeight + (image.spaceAfter || 0);
+            if (pageRenderer && pageRenderer.dryRun) {
+                return consumedHeight;
             }
 
             // Build options

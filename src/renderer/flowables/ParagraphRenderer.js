@@ -1,4 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
+import { ColorHelper } from "../../utils/ColorHelper.js";
 import { fontManager } from "../../utils/fonts.js";
 import { deepMerge, replacePlaceholders, normalizeWhitespace } from "../../utils/helpers.js";
 
@@ -10,32 +11,29 @@ export class ParagraphRenderer {
         this.doc = pdfDoc;
         this.options = options;
         this._heightCache = new WeakMap();
+        this.colorHelper = new ColorHelper(pdfDoc);
     }
 
     applyFillColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.fillColor(color, color.alpha);
-        } else {
-            this.doc.fillColor(color);
-        }
+        this.colorHelper.applyFillColor(color);
     }
 
     applyStrokeColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.strokeColor(color, color.alpha);
-        } else {
-            this.doc.strokeColor(color);
-        }
+        this.colorHelper.applyStrokeColor(color);
     }
 
     /**
      * Render a paragraph
      * @returns {number} Height consumed
      */
-    render(para, x, y, width, context) {
+    render(para, x, y, width, context, pageRenderer = null) {
         const style = this.resolveStyle(para, context);
         const textHeight = this.calculateHeight(para, width, context);
         const drawHeight = textHeight - (style.spaceBefore || 0) - (style.spaceAfter || 0);
+
+        if (pageRenderer && pageRenderer.dryRun) {
+            return textHeight;
+        }
 
         // Space before
         let currentY = y + (style.spaceBefore || 0);

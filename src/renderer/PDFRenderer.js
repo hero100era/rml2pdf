@@ -44,9 +44,9 @@ export class PDFRenderer {
                     this.options,
                 );
 
-                // Estimate page count
-                const estimatedPages = this.estimatePageCount();
-                pageRenderer.setPageCount(estimatedPages);
+                // Calculate exact page count
+                const pageCount = await this.calculatePageCount();
+                pageRenderer.setPageCount(pageCount);
 
                 // Start first page
                 await pageRenderer.startNewPage();
@@ -88,7 +88,8 @@ export class PDFRenderer {
             this.parsedDoc,
             this.options,
         );
-        pageRenderer.setPageCount(this.estimatePageCount());
+        const pageCount = await this.calculatePageCount();
+        pageRenderer.setPageCount(pageCount);
         await pageRenderer.startNewPage();
 
         for (const element of this.parsedDoc.story) {
@@ -108,6 +109,31 @@ export class PDFRenderer {
 
         doc.end();
         return doc;
+    }
+
+    /**
+     * Calculate exact page count by performing a dry run
+     */
+    async calculatePageCount() {
+        // Create a dummy document for layout calculation
+        const dummyDoc = this.createDocument();
+        this.registerFonts(dummyDoc);
+
+        const pageRenderer = new PageRenderer(
+            dummyDoc,
+            this.parsedDoc,
+            { ...this.options, dryRun: true },
+        );
+
+        // Start first page
+        await pageRenderer.startNewPage();
+
+        // Render all story elements in dry run mode
+        for (const element of this.parsedDoc.story) {
+            await pageRenderer.renderFlowable(element);
+        }
+
+        return pageRenderer.pageNumber;
     }
 
     createDocument() {
@@ -215,10 +241,5 @@ export class PDFRenderer {
                 }
             }
         }
-    }
-
-    estimatePageCount() {
-        // Simple estimation based on story length
-        return Math.max(1, Math.ceil(this.parsedDoc.story.length / 10));
     }
 }

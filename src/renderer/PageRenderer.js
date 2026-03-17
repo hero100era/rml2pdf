@@ -10,6 +10,7 @@ export class PageRenderer {
     this.doc = pdfDoc;
     this.parsedDoc = parsedDoc;
     this.options = options;
+    this.dryRun = options.dryRun || false;
 
     // Initialize renderers
     this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
@@ -48,6 +49,7 @@ export class PageRenderer {
 
     // Bookmark stack
     this.outlineStack = [this.doc.outline];
+    this.ptoStack = [];
   }
 
   /**
@@ -120,10 +122,8 @@ export class PageRenderer {
 
     this.pendingPage = false;
 
-    // Only attempt to draw page graphics and frame boundary if a real page exists.
-    // Some test harnesses create PDFDocument with autoFirstPage:false and expect
-    // draw calls to be guarded against missing `this.doc.page`.
-    if (this.doc.page) {
+    // Only attempt to draw page graphics and frame boundary if a real page exists and not in dryRun.
+    if (this.doc.page && !this.dryRun) {
       // Draw background page graphics (first pageGraphics)
       await this._drawBackgroundGraphics();
 
@@ -135,7 +135,7 @@ export class PageRenderer {
   }
 
   _drawFrameBoundary(frame) {
-    if (!frame.showBoundary) return;
+    if (!frame.showBoundary || this.dryRun) return;
 
     const [, pageHeight] = this.currentTemplate.pageSize;
 
@@ -209,18 +209,81 @@ export class PageRenderer {
   /**
    * Move to next frame
    */
-  nextFrame() {
+  async nextFrame() {
+    if (this.ptoStack.length > 0) {
+      const pto = this.ptoStack[this.ptoStack.length - 1];
+      if (pto.trailer) {
+         const savedStack = this.ptoStack;
+         this.ptoStack = []; // Prevent infinite loop and double reservation
+         for (const el of pto.trailer) {
+             await this.renderFlowable(el);
+         }
+         this.ptoStack = savedStack;
+      }
+    }
+
     // Mark that a frame transition was requested during rendering.
     // This flag is used to avoid materializing the same pending page twice.
     this._frameChanged = true;
     this.setCurrentFrame(this.currentFrameIndex + 1);
+
+    if (this.ptoStack.length > 0) {
+        const pto = this.ptoStack[this.ptoStack.length - 1];
+        if (pto.header) {
+             const savedStack = this.ptoStack;
+             this.ptoStack = [];
+             for (const el of pto.header) {
+                 await this.renderFlowable(el);
+             }
+             this.ptoStack = savedStack;
+        }
+    }
   }
 
   /**
    * Get available height in current frame
    */
   getAvailableHeight() {
-    return this.frameBottom - this.currentY;
+    return this.frameBottom - this.currentY - this._getReservedHeight();
+  }
+
+  _getReservedHeight() {
+    if (this.ptoStack.length > 0) {
+      return this.ptoStack[this.ptoStack.length - 1].trailerHeight || 0;
+    }
+    return 0;
+  }
+
+  async renderPTO(element) {
+    // Calculate trailer height to reserve space
+    const trailerHeight = await this.calculateBlockHeight(element.trailer);
+
+    this.ptoStack.push({ ...element, trailerHeight });
+
+    for (const child of element.children) {
+      await this.renderFlowable(child);
+    }
+
+    this.ptoStack.pop();
+    return 0;
+  }
+
+  async calculateBlockHeight(elements) {
+    if (!elements) return 0;
+    let total = 0;
+    for (const el of elements) {
+      const renderer = this.rendererRegistry.getRenderer(el.type);
+      if (renderer) {
+        total += await renderer.calculateHeight(
+          el,
+          this.frameWidth,
+          this.context
+        );
+      } else {
+        total += 12; // Fallback estimate
+      }
+    }
+    return total;
   }
 
   /**
@@ -331,14 +394,14 @@ export class PageRenderer {
     // Special handling for non-registry/container flowables
     switch (element.type) {
       case "pageBreak":
-        this.startNewPage();
+        await this.startNewPage();
         return 0;
 
       case "frameBreak":
         if (element.name) {
           this.setCurrentFrame(element.name);
         } else {
-          this.nextFrame();
+          await this.nextFrame();
         }
         return 0;
 
@@ -360,7 +423,7 @@ export class PageRenderer {
             this.currentTemplate = template;
             this.setCurrentFrame(0);
             if (!this.pendingPage) {
-              this.drawPageGraphics();
+              await this._ensurePage();
             }
           }
           this.nextTemplateName = null;
@@ -369,12 +432,15 @@ export class PageRenderer {
 
       case "condPageBreak":
         if (this.getAvailableHeight() < element.height) {
-          this.startNewPage();
+          await this.startNewPage();
         }
         return 0;
 
       case "keepTogether":
         return this.renderKeepTogether(element);
+
+      case "pto":
+        return this.renderPTO(element);
 
       case "keepInFrame":
         return this.renderKeepInFrame(element);
@@ -396,7 +462,7 @@ export class PageRenderer {
 
       case "bookmarkPage":
         if (element.name) {
-          this._ensurePage();
+          await this._ensurePage();
           this.doc.addNamedDestination(element.name);
         }
         return 0;
@@ -435,7 +501,7 @@ export class PageRenderer {
         this.getAvailableHeight() < renderHeight &&
         this.currentY > this.frameTop + 1
       ) {
-        this.nextFrame();
+        await this.nextFrame();
       }
       const heightInMm = (element.barHeight || 28) * 0.3528;
       let png = await bwipjs.toBuffer({
@@ -480,8 +546,8 @@ export class PageRenderer {
       this.isPageEmpty = false;
     }
 
-    // Check if we've exceeded frame
-    if (this.currentY >= this.frameBottom) {
+    // Check if we've exceeded frame (respecting reserved space)
+    if (this.currentY >= this.frameBottom - this._getReservedHeight()) {
       // Only trigger a frame change if one wasn't already triggered inside renderFn
       if (!this._frameChanged) {
         await this.nextFrame();
@@ -513,7 +579,7 @@ export class PageRenderer {
       this.getAvailableHeight() < totalHeight &&
       this.currentY > this.frameTop + 20
     ) {
-      this.nextFrame();
+      await this.nextFrame();
     }
 
     // Render children

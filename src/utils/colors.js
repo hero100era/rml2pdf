@@ -153,7 +153,7 @@ const NAMED_COLORS = {
  * Parse color string to format usable by PDFKit
  * @param {string} color - Color string
  * @param {Object} customColors - Custom color definitions
- * @returns {string} Color value for PDFKit
+ * @returns {string|Object} Color value for PDFKit
  */
 export function parseColor(color, customColors = {}) {
     if (!color) return null;
@@ -223,6 +223,14 @@ export function parseColor(color, customColors = {}) {
             const rVal = isNormalized ? Math.round(r * 255) : r;
             const gVal = isNormalized ? Math.round(g * 255) : g;
             const bVal = isNormalized ? Math.round(b * 255) : b;
+            // Check for alpha in rgba
+            if (str.startsWith("rgba")) {
+                const alphaMatch = str.match(/rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)/);
+                if (alphaMatch) {
+                    const alpha = parseFloat(alphaMatch[1]);
+                    return { r: rVal / 255, g: gVal / 255, b: bVal / 255, alpha };
+                }
+            }
             return `#${rVal.toString(16).padStart(2, "0")}${gVal.toString(16).padStart(2, "0")}${bVal.toString(16).padStart(2, "0")}`;
         }
         return color;

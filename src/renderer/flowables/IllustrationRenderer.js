@@ -14,8 +14,14 @@ export class IllustrationRenderer {
     async render(illustration, x, y, width, context, pageRenderer = null) {
         const spaceBefore = illustration.spaceBefore || 0;
         const spaceAfter = illustration.spaceAfter || 0;
-        const illustrationWidth = illustration.width || 100;
         const illustrationHeight = illustration.height || 100;
+        const totalHeight = spaceBefore + illustrationHeight + spaceAfter;
+
+        if (pageRenderer && pageRenderer.dryRun) {
+            return totalHeight;
+        }
+
+        const illustrationWidth = illustration.width || 100;
 
         let drawX = x;
         const align = (illustration.align || "left").toLowerCase();

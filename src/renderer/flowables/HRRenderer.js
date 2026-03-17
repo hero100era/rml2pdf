@@ -1,4 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
+import { ColorHelper } from "../../utils/ColorHelper.js";
 import { parseWidth } from "../../utils/units.js";
 
 /**
@@ -8,17 +9,20 @@ export class HRRenderer {
     constructor(pdfDoc, options = {}) {
         this.doc = pdfDoc;
         this.options = options;
+        this.colorHelper = new ColorHelper(pdfDoc);
     }
 
     applyStrokeColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.strokeColor(color, color.alpha);
-        } else {
-            this.doc.strokeColor(color);
-        }
+        this.colorHelper.applyStrokeColor(color);
     }
 
-    render(hr, x, y, width, context) {
+    render(hr, x, y, width, context, pageRenderer = null) {
+        const height = (hr.spaceBefore || 6) + (hr.thickness || 1) + (hr.spaceAfter || 6);
+
+        if (pageRenderer && pageRenderer.dryRun) {
+            return height;
+        }
+
         let currentY = y + (hr.spaceBefore || 6);
 
         // Calculate line width

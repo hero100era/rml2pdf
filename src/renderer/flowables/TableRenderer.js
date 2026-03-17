@@ -1,4 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
+import { ColorHelper } from "../../utils/ColorHelper.js";
 import { fontManager } from "../../utils/fonts.js";
 import { ParagraphRenderer } from "./ParagraphRenderer.js";
 
@@ -11,30 +12,28 @@ export class TableRenderer {
         this.options = options;
         this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
         this._heightCache = new WeakMap();
+        this.colorHelper = new ColorHelper(pdfDoc);
     }
 
     applyFillColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.fillColor(color, color.alpha);
-        } else {
-            this.doc.fillColor(color);
-        }
+        this.colorHelper.applyFillColor(color);
     }
 
     applyStrokeColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.strokeColor(color, color.alpha);
-        } else {
-            this.doc.strokeColor(color);
-        }
+        this.colorHelper.applyStrokeColor(color);
     }
 
-    render(table, x, y, width, context) {
+    render(table, x, y, width, context, pageRenderer = null) {
         if (!table.rows || table.rows.length === 0) {
             return (table.spaceBefore || 0) + (table.spaceAfter || 0);
         }
 
         const tableHeight = this.calculateHeight(table, width, context);
+
+        if (pageRenderer && pageRenderer.dryRun) {
+            return tableHeight;
+        }
+
         let currentY = y + (table.spaceBefore || 0);
 
         const numCols = this.getNumCols(table);
@@ -52,29 +51,44 @@ export class TableRenderer {
         // Get table style
         const styleCommands = context.tableStyles?.[table.style]?.commands || [];
 
-        // Calculate row heights (already done in calculateHeight but we need them here)
+        // Calculate row heights
         const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context);
+
+        // Grid occupancy for rendering
+        const occupancy = new Set();
+        const isOccupied = (r, c) => occupancy.has(`${r},${c}`);
+        const markOccupied = (r, c, rs, cs) => {
+            for (let i = 0; i < rs; i++) {
+                for (let j = 0; j < cs; j++) {
+                    occupancy.add(`${r + i},${c + j}`);
+                }
+            }
+        };
 
         // Draw table rows
         for (let rowIdx = 0; rowIdx < table.rows.length; rowIdx++) {
             const row = table.rows[rowIdx];
-            const rowHeight = rowHeights[rowIdx];
-
+            
+            // Pass the occupancy tracker and full rowHeights to drawRow
             this.drawRow(
                 row,
                 rowIdx,
                 tableX,
                 currentY,
                 colWidths,
-                rowHeight,
+                rowHeights,
                 styleCommands,
                 table.rows.length,
-                context
+                context,
+                isOccupied,
+                markOccupied
             );
-            currentY += rowHeight;
+            currentY += rowHeights[rowIdx];
         }
 
-        // Draw grid
+        // Draw grid (needs to be aware of spans? For now, standard grid drawing)
+        // Note: Ideally grid drawing should also respect spans, but RML grid commands 
+        // usually overlay on top. 
         this.drawGrid(
             styleCommands,
             tableX,
@@ -139,8 +153,20 @@ export class TableRenderer {
         // If even the first row doesn't fit, we can't split here
         if (splitIdx === 0) return null;
 
+        // Handle repeatRows
+        const repeatRows = table.repeatRows || 0;
+        
+        // If split happens within the repeated rows, we can't repeat them
+        // or if splitIdx is less than repeatRows, we force at least repeatRows? 
+        // For now, if we split after repeatRows, we prepend them.
+        
         const fittingRows = table.rows.slice(0, splitIdx);
-        const remainingRows = table.rows.slice(splitIdx);
+        let remainingRows = table.rows.slice(splitIdx);
+
+        if (repeatRows > 0 && splitIdx >= repeatRows) {
+            const headerRows = table.rows.slice(0, repeatRows);
+            remainingRows = [...headerRows, ...remainingRows];
+        }
 
         const fittingTable = {
             ...table,
@@ -158,9 +184,17 @@ export class TableRenderer {
     }
 
     getNumCols(table) {
-        return Math.max(...table.rows.map((r) => r?.length || 0), 0);
+        // We need to account for colspans in the first row(s) to guess numCols if not explicit?
+        // But RML usually implies a grid.
+        // A simple max length is usually enough unless using heavy spans.
+        // We'll stick to max length of rows for now, assuming rows define cells.
+        return Math.max(...table.rows.map((r) => {
+             // Calculate visual length (sum of colspans)
+             return r.reduce((acc, cell) => acc + (cell.colspan || 1), 0);
+        }), 0);
     }
 
+    // ... (calculateColWidths remains unchanged) ...
     calculateColWidths(table, numCols, availableWidth) {
         let colWidths = [];
 
@@ -218,14 +252,35 @@ export class TableRenderer {
 
         const rowHeights = [];
         const defaultPadding = 4;
+        const occupancy = new Set();
+        const isOccupied = (r, c) => occupancy.has(`${r},${c}`);
+        const markOccupied = (r, c, rs, cs) => {
+            for (let i = 0; i < rs; i++) {
+                for (let j = 0; j < cs; j++) {
+                    occupancy.add(`${r + i},${c + j}`);
+                }
+            }
+        };
 
         for (let rowIdx = 0; rowIdx < table.rows.length; rowIdx++) {
             const row = table.rows[rowIdx];
             let maxHeight = 20; // Minimum row height
+            let visualColIdx = 0;
 
-            for (let colIdx = 0; colIdx < (row?.length || 0); colIdx++) {
-                const cell = row[colIdx];
-                const cellStyle = this.getCellStyle(commands, rowIdx, colIdx, table.rows.length, row.length);
+            for (let cellIdx = 0; cellIdx < row.length; cellIdx++) {
+                // Skip occupied cells
+                while (isOccupied(rowIdx, visualColIdx)) {
+                    visualColIdx++;
+                }
+
+                const cell = row[cellIdx];
+                const colspan = cell.colspan || 1;
+                const rowspan = cell.rowspan || 1;
+                
+                // Mark occupancy
+                markOccupied(rowIdx, visualColIdx, rowspan, colspan);
+
+                const cellStyle = this.getCellStyle(commands, rowIdx, visualColIdx, table.rows.length, colWidths.length);
 
                 const padding = {
                     left: cellStyle.leftPadding ?? defaultPadding,
@@ -234,7 +289,15 @@ export class TableRenderer {
                     bottom: cellStyle.bottomPadding ?? defaultPadding,
                 };
 
-                const cellWidth = colWidths[colIdx] - padding.left - padding.right;
+                // Calculate width spanning multiple columns
+                let cellWidth = 0;
+                for (let k = 0; k < colspan; k++) {
+                    if (visualColIdx + k < colWidths.length) {
+                        cellWidth += colWidths[visualColIdx + k];
+                    }
+                }
+                cellWidth = cellWidth - padding.left - padding.right;
+                
                 let cellHeight = padding.top + padding.bottom;
 
                 if (cell?.content) {
@@ -253,8 +316,21 @@ export class TableRenderer {
                         }
                     }
                 }
+                
+                // If rowspan > 1, the height is distributed? 
+                // Typically max height of the row is determined by cells starting in this row.
+                // If a cell spans multiple rows, it shouldn't force this single row to be huge 
+                // unless it's the only constraint. 
+                // For simplicity, we assign the height to the first row of the span.
+                // A better approach would be to check if content fits in cumulative height of rows,
+                // but that requires iterative solving. 
+                // We'll stick to: cell height influences the row it starts in.
+                
+                maxHeight = Math.max(maxHeight, cellHeight / rowspan); 
+                // Dividing by rowspan is a heuristic; technically it could be larger if other rows are small.
+                // But this prevents a huge spanned cell from expanding just the first row.
 
-                maxHeight = Math.max(maxHeight, cellHeight);
+                visualColIdx += colspan;
             }
 
             // Check for specified row height
@@ -269,21 +345,54 @@ export class TableRenderer {
         return rowHeights;
     }
 
-    drawRow(row, rowIdx, tableX, y, colWidths, rowHeight, commands, numRows, context) {
-        let cellX = tableX;
-        const numCols = row?.length || 0;
+    drawRow(row, rowIdx, tableX, y, colWidths, rowHeights, commands, numRows, context, isOccupied, markOccupied) {
+        let visualColIdx = 0;
+        const rowHeight = rowHeights[rowIdx];
+        
+        for (let cellIdx = 0; cellIdx < row.length; cellIdx++) {
+            // Skip occupied columns
+            while (isOccupied(rowIdx, visualColIdx)) {
+                // We advance visualColIdx, effectively "skipping" the drawing for this slot
+                // (it was drawn by a previous row's rowspan)
+                visualColIdx++;
+            }
 
-        for (let colIdx = 0; colIdx < numCols; colIdx++) {
-            const cell = row[colIdx];
-            const cellWidth = colWidths[colIdx];
-            const cellStyle = this.getCellStyle(commands, rowIdx, colIdx, numRows, numCols);
+            const cell = row[cellIdx];
+            const colspan = cell.colspan || 1;
+            const rowspan = cell.rowspan || 1;
+            
+            // Mark occupancy for future rows
+            markOccupied(rowIdx, visualColIdx, rowspan, colspan);
+
+            const cellStyle = this.getCellStyle(commands, rowIdx, visualColIdx, numRows, colWidths.length);
+            
+            // Calculate total width and X position
+            let currentCellX = tableX;
+            for (let i = 0; i < visualColIdx; i++) {
+                currentCellX += colWidths[i] || 0;
+            }
+            
+            let cellWidth = 0;
+            for (let k = 0; k < colspan; k++) {
+                if (visualColIdx + k < colWidths.length) {
+                    cellWidth += colWidths[visualColIdx + k] || 0;
+                }
+            }
+
+            // Calculate total height spanned by this cell
+            let totalCellHeight = 0;
+            for (let r = 0; r < rowspan; r++) {
+                if (rowIdx + r < rowHeights.length) {
+                    totalCellHeight += rowHeights[rowIdx + r];
+                }
+            }
 
             // Draw cell background
             if (cellStyle.background || cell?.background) {
                 const bgColor = parseColor(cellStyle.background || cell.background, context.colors);
                 this.doc.save();
                 this.applyFillColor(bgColor);
-                this.doc.rect(cellX, y, cellWidth, rowHeight).fill();
+                this.doc.rect(currentCellX, y, cellWidth, totalCellHeight).fill();
                 this.doc.restore();
             }
 
@@ -296,7 +405,7 @@ export class TableRenderer {
                     bottom: cellStyle.bottomPadding ?? 4,
                 };
 
-                const contentX = cellX + padding.left;
+                const contentX = currentCellX + padding.left;
                 const contentY = y + padding.top;
                 const contentWidth = cellWidth - padding.left - padding.right;
 
@@ -325,7 +434,7 @@ export class TableRenderer {
                 }
             }
 
-            cellX += cellWidth;
+            visualColIdx += colspan;
         }
     }
 

@@ -1,4 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
+import { ColorHelper } from "../../utils/ColorHelper.js";
 import { fontManager } from "../../utils/fonts.js";
 import { ParagraphRenderer } from "./ParagraphRenderer.js";
 
@@ -10,18 +11,19 @@ export class ListRenderer {
         this.doc = pdfDoc;
         this.options = options;
         this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
+        this.colorHelper = new ColorHelper(pdfDoc);
     }
 
     applyFillColor(color) {
-        if (color && typeof color === 'object' && color.alpha !== undefined) {
-            this.doc.fillColor(color, color.alpha);
-        } else {
-            this.doc.fillColor(color);
-        }
+        this.colorHelper.applyFillColor(color);
     }
 
-    render(list, x, y, width, context) {
+    render(list, x, y, width, context, pageRenderer = null) {
         const totalHeight = this.calculateHeight(list, width, context);
+        if (pageRenderer && pageRenderer.dryRun) {
+            return totalHeight;
+        }
+
         let currentY = y + (list.spaceBefore || 0);
         const leftIndent = list.leftIndent || 18;
         const bulletFontName = list.bulletFontName || "Helvetica";
@@ -76,7 +78,8 @@ export class ListRenderer {
                         contentX,
                         currentY + itemHeight,
                         contentWidth,
-                        context
+                        context,
+                        pageRenderer
                     );
                     itemHeight += height;
                 } else if (flowable.type === "spacer") {
