@@ -37,9 +37,10 @@ RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is a
 
 - ✅ **Declarative PDF Generation** - Define layouts using XML
 - ✅ **Rich Text Support** - Bold, italic, underline, strike, sub/super, colors, fonts
+- ✅ **Accurate Page Counting** - Two-pass rendering ensures `pageCount` placeholders are correct even within story paragraphs
 - ✅ **Page Templates** - Headers, footers, multi-column, and named frame layouts
 - ✅ **Advanced PageGraphics** - Support for 0-2 pageGraphics elements (background/foreground) with proper rendering order
-- ✅ **Tables** - Full styling, alternating backgrounds, cell merging (span)
+- ✅ **Improved Tables** - Full styling, alternating backgrounds, precise cell merging (span), and refined row height calculation
 - ✅ **Lists** - Nested ordered and unordered lists with custom bullets
 - ✅ **Images** - PNG, JPEG, GIF with alignment and scaling
 - ✅ **Vector Graphics** - Paths, shapes (star, wedge, etc.), transformations, and clipping
@@ -251,23 +252,33 @@ console.log(JSON.stringify(parsed, null, 2));
 
 ### Overview
 
-RML documents have three main sections:
+RML documents are composed of several sections:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <document filename="output.pdf">
   
-  <!-- 1. Template Section (optional) -->
+  <!-- 1. Initialization (optional) -->
+  <docinit>
+    <!-- Metadata and font registrations -->
+  </docinit>
+
+  <!-- 2. Security (optional) -->
+  <encrypt>
+    <!-- Password and permissions -->
+  </encrypt>
+
+  <!-- 3. Template Section (optional) -->
   <template>
     <!-- Page templates, frames, headers/footers -->
   </template>
   
-  <!-- 2. Stylesheet Section (optional) -->
+  <!-- 4. Stylesheet Section (optional) -->
   <stylesheet>
     <!-- Paragraph styles, table styles, colors, fonts -->
   </stylesheet>
   
-  <!-- 3. Story Section (required) -->
+  <!-- 5. Story Section (required) -->
   <story>
     <!-- Document content -->
   </story>
@@ -300,6 +311,73 @@ Custom sizes:
 <document pageSize="210mm,297mm">
 <document pageSize="612,792">
 ```
+
+---
+
+## Initialization & Security
+
+### Initialization (docinit)
+
+The `<docinit>` section is used for document-wide settings that must be processed before the stylesheet or story.
+
+#### Metadata
+
+Set PDF document information via attributes:
+
+```xml
+<docinit 
+  title="Annual Report" 
+  author="Acme Corp" 
+  subject="Financials" 
+  keywords="report, finance, 2024"
+/>
+```
+
+#### Font Registration
+
+Register custom TrueType fonts or font families:
+
+```xml
+<docinit>
+  <!-- Single font -->
+  <registerTTFont faceName="Roboto" fileName="fonts/Roboto-Regular.ttf"/>
+  
+  <!-- Font family with variants -->
+  <registerFontFamily 
+    name="Roboto"
+    normal="fonts/Roboto-Regular.ttf"
+    bold="fonts/Roboto-Bold.ttf"
+    italic="fonts/Roboto-Italic.ttf"
+    boldItalic="fonts/Roboto-BoldItalic.ttf"
+  />
+
+  <!-- Font style mapping -->
+  <addMapping faceName="Roboto" bold="1" italic="0" psName="Roboto-Bold"/>
+</docinit>
+```
+
+### Security (encrypt)
+
+The `<encrypt>` section defines PDF security and permissions:
+
+```xml
+<encrypt 
+  userPassword="password123" 
+  ownerPassword="admin" 
+  canPrint="false" 
+  canModify="false" 
+  canCopy="true"
+/>
+```
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `userPassword` | Password required to open | None |
+| `ownerPassword` | Password required to change permissions | None |
+| `canPrint` | Allow printing | `true` |
+| `canModify` | Allow modification | `true` |
+| `canCopy` | Allow content copying | `true` |
+| `canAnnotate` | Allow annotations | `true` |
 
 ---
 
@@ -782,6 +860,10 @@ Provides headers and trailers when a flowable (like a long table) spans multiple
 <!-- Template syntax -->
 <para>Page {{pageNumber}} of {{pageCount}}</para>
 ```
+
+#### Two-Pass Rendering (Accurate PageCount)
+
+Unlike simple one-pass renderers, RML2PDF performs an internal layout pass (dry run) before the final rendering. This ensures that `<pageCount/>` or `{{pageCount}}` placeholders are accurately filled throughout the entire document, including within the flowable story content and tables, not just in headers and footers.
 
 ### Named Strings & Variables
 

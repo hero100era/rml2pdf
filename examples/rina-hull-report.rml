@@ -2,6 +2,7 @@
 <document filename="rina-hull-report.pdf" pageSize="A4">
     <docinit>
       <registerTTFont faceName="TwCenMT-BoldOblique" fileName="fonts/TwCenMT-BoldItalic.ttf"/>
+      <registerTTFont faceName="TrebuchetMS" fileName="fonts/TrebuchetMS.ttf"/>
       <color name="my-blue" RGB="0.0, 0.4, 0.6"/>
     </docinit>
     <template>
@@ -13,9 +14,12 @@
                 </place>
                 <fill color="my-blue"/>
                 <setFont name="TwCenMT-BoldOblique" size="18"/>
-                <drawRightString x="565" y="810">HULL STRUCTURAL REPORT</drawRightString>
+                <drawRightString x="565" y="820">HULL STRUCTURAL REPORT</drawRightString>
                 <setFont name="TwCenMT-BoldOblique" size="10"/>
-                <drawRightString x="565" y="800">--For BULK CARRIERS--</drawRightString>
+                <drawRightString x="565" y="810">--For BULK CARRIERS--</drawRightString>
+                <setFont name="TrebuchetMS" size="8"/>
+                <drawRightString x="565" y="800">to meet the provisions of the IACS UR Z10.2, IACS PR 20, SOLAS 1974 as amended</drawRightString>
+                <drawRightString x="565" y="790">Reg. XI/2 and IMO Resolution MCS 461(101), as amended</drawRightString>
                 <fill color="gray"/>
                 <setFont name="Helvetica" size="9"/>
                 <line x1="72" y1="50" x2="523" y2="50"/>

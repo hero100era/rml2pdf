@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { createLogger } from "../../utils/helpers.js";
 
 /**
  * Render image flowables
@@ -8,6 +9,7 @@ export class ImageRenderer {
     constructor(pdfDoc, options = {}) {
         this.doc = pdfDoc;
         this.options = options;
+        this.log = createLogger("ImageRenderer", options.debug);
     }
 
     /**
@@ -66,7 +68,7 @@ export class ImageRenderer {
 
             height = (image.spaceBefore || 0) + (imgHeight || 20) + (image.spaceAfter || 0);
         } catch (e) {
-            console.warn(`Failed to calculate image height: ${image.file}`, e.message);
+            this.log(`Failed to calculate image height: ${image.file}`, e.message);
             height = (image.spaceBefore || 0) + 20 + (image.spaceAfter || 0);
         }
         return height;
@@ -84,7 +86,7 @@ export class ImageRenderer {
 
             // Check if file exists
             if (!fs.existsSync(imagePath) && !imagePath.startsWith("data:")) {
-                console.warn(`Image not found: ${imagePath}`);
+                this.log(`Image not found: ${imagePath}`);
                 return (image.spaceBefore || 0) + 20 + (image.spaceAfter || 0);
             }
 
@@ -141,7 +143,7 @@ export class ImageRenderer {
 
             return (image.spaceBefore || 0) + imgHeight + (image.spaceAfter || 0);
         } catch (e) {
-            console.warn(`Failed to render image: ${image.file}`, e.message);
+            this.log(`Failed to render image: ${image.file}`, e.message);
             return (image.spaceBefore || 0) + 20 + (image.spaceAfter || 0);
         }
     }
