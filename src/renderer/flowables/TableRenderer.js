@@ -1,7 +1,7 @@
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
-import { fontManager } from "../../utils/fonts.js";
 import { ParagraphRenderer } from "./ParagraphRenderer.js";
+import { fontManager } from "../../utils/fonts.js";
 
 /**
  * Render table flowables
@@ -68,7 +68,7 @@ export class TableRenderer {
         // Draw table rows
         for (let rowIdx = 0; rowIdx < table.rows.length; rowIdx++) {
             const row = table.rows[rowIdx];
-            
+
             // Pass the occupancy tracker and full rowHeights to drawRow
             this.drawRow(
                 row,
@@ -132,7 +132,7 @@ export class TableRenderer {
         const netAvailableHeight = availableHeight - spaceBefore;
 
         // If even the first row doesn't fit, we can't split here
-        if (netAvailableHeight <= 20) return null; 
+        if (netAvailableHeight <= 20) return null;
 
         const numCols = this.getNumCols(table);
         const colWidths = this.calculateColWidths(table, numCols, width);
@@ -155,11 +155,11 @@ export class TableRenderer {
 
         // Handle repeatRows
         const repeatRows = table.repeatRows || 0;
-        
+
         // If split happens within the repeated rows, we can't repeat them
         // or if splitIdx is less than repeatRows, we force at least repeatRows? 
         // For now, if we split after repeatRows, we prepend them.
-        
+
         const fittingRows = table.rows.slice(0, splitIdx);
         let remainingRows = table.rows.slice(splitIdx);
 
@@ -189,8 +189,8 @@ export class TableRenderer {
         // A simple max length is usually enough unless using heavy spans.
         // We'll stick to max length of rows for now, assuming rows define cells.
         return Math.max(...table.rows.map((r) => {
-             // Calculate visual length (sum of colspans)
-             return r.reduce((acc, cell) => acc + (cell.colspan || 1), 0);
+            // Calculate visual length (sum of colspans)
+            return r.reduce((acc, cell) => acc + (cell.colspan || 1), 0);
         }), 0);
     }
 
@@ -251,7 +251,7 @@ export class TableRenderer {
         }
 
         const rowHeights = [];
-        const defaultPadding = 4;
+        const defaultPadding = 2; // Reduced from 4 for tighter RML-like layout
         const occupancy = new Set();
         const isOccupied = (r, c) => occupancy.has(`${r},${c}`);
         const markOccupied = (r, c, rs, cs) => {
@@ -276,7 +276,7 @@ export class TableRenderer {
                 const cell = row[cellIdx];
                 const colspan = cell.colspan || 1;
                 const rowspan = cell.rowspan || 1;
-                
+
                 // Mark occupancy
                 markOccupied(rowIdx, visualColIdx, rowspan, colspan);
 
@@ -297,18 +297,27 @@ export class TableRenderer {
                     }
                 }
                 cellWidth = cellWidth - padding.left - padding.right;
-                
+
                 let cellHeight = padding.top + padding.bottom;
 
                 if (cell?.content) {
                     for (const flowable of cell.content) {
                         if (flowable.type === "para") {
-                            const style = this.paragraphRenderer.resolveStyle(flowable, context);
-                            const text = this.paragraphRenderer.getPlainText(flowable.content, context);
-
-                            this.doc.font(fontManager.resolveFont(style.fontName)).fontSize(style.fontSize);
-                            const textHeight = this.doc.heightOfString(text || " ", { width: cellWidth });
-                            cellHeight += textHeight + (style.spaceBefore || 0) + (style.spaceAfter || 0);
+                            // Apply cell-level style overrides (blockFont, etc.) before measuring
+                            // so that height calculation matches what will actually be rendered.
+                            const styledFlowable = { ...flowable };
+                            if (cellStyle.font) styledFlowable.fontName = cellStyle.font;
+                            if (cellStyle.fontSize) styledFlowable.fontSize = cellStyle.fontSize;
+                            if (cellStyle.textColor) styledFlowable.textColor = cellStyle.textColor;
+                            if (cellStyle.align) styledFlowable.alignment = cellStyle.align.toLowerCase();
+                            // spaceBefore/spaceAfter are document-flow gaps between story paragraphs.
+                            // Inside a cell the cell padding controls spacing — zero them out so
+                            // they don't inflate the measured height.
+                            styledFlowable.spaceBefore = 0;
+                            styledFlowable.spaceAfter = 0;
+                            // Use calculateHeight which respects leading / lineGap correctly
+                            const paraHeight = this.paragraphRenderer.calculateHeight(styledFlowable, cellWidth, context);
+                            cellHeight += paraHeight;
                         } else if (flowable.type === "spacer") {
                             cellHeight += flowable.length || 12;
                         } else {
@@ -316,7 +325,7 @@ export class TableRenderer {
                         }
                     }
                 }
-                
+
                 // If rowspan > 1, the height is distributed? 
                 // Typically max height of the row is determined by cells starting in this row.
                 // If a cell spans multiple rows, it shouldn't force this single row to be huge 
@@ -325,8 +334,8 @@ export class TableRenderer {
                 // A better approach would be to check if content fits in cumulative height of rows,
                 // but that requires iterative solving. 
                 // We'll stick to: cell height influences the row it starts in.
-                
-                maxHeight = Math.max(maxHeight, cellHeight / rowspan); 
+
+                maxHeight = Math.max(maxHeight, cellHeight / rowspan);
                 // Dividing by rowspan is a heuristic; technically it could be larger if other rows are small.
                 // But this prevents a huge spanned cell from expanding just the first row.
 
@@ -348,7 +357,7 @@ export class TableRenderer {
     drawRow(row, rowIdx, tableX, y, colWidths, rowHeights, commands, numRows, context, isOccupied, markOccupied) {
         let visualColIdx = 0;
         const rowHeight = rowHeights[rowIdx];
-        
+
         for (let cellIdx = 0; cellIdx < row.length; cellIdx++) {
             // Skip occupied columns
             while (isOccupied(rowIdx, visualColIdx)) {
@@ -360,18 +369,18 @@ export class TableRenderer {
             const cell = row[cellIdx];
             const colspan = cell.colspan || 1;
             const rowspan = cell.rowspan || 1;
-            
+
             // Mark occupancy for future rows
             markOccupied(rowIdx, visualColIdx, rowspan, colspan);
 
             const cellStyle = this.getCellStyle(commands, rowIdx, visualColIdx, numRows, colWidths.length);
-            
+
             // Calculate total width and X position
             let currentCellX = tableX;
             for (let i = 0; i < visualColIdx; i++) {
                 currentCellX += colWidths[i] || 0;
             }
-            
+
             let cellWidth = 0;
             for (let k = 0; k < colspan; k++) {
                 if (visualColIdx + k < colWidths.length) {
@@ -406,22 +415,74 @@ export class TableRenderer {
                 };
 
                 const contentX = currentCellX + padding.left;
-                const contentY = y + padding.top;
                 const contentWidth = cellWidth - padding.left - padding.right;
+                const availableContentHeight = totalCellHeight - padding.top - padding.bottom;
+
+                // Apply cell-level style overrides and compute total content height
+                // so we can implement vertical alignment.
+                const styledFlowables = cell.content.map((flowable) => {
+                    if (flowable.type !== "para") return flowable;
+                    const styledFlowable = { ...flowable };
+                    if (cellStyle.font) styledFlowable.fontName = cellStyle.font;
+                    if (cellStyle.fontSize) styledFlowable.fontSize = cellStyle.fontSize;
+                    if (cellStyle.textColor) styledFlowable.textColor = cellStyle.textColor;
+                    if (cellStyle.align) styledFlowable.alignment = cellStyle.align.toLowerCase();
+                    // Strip document-flow spacing — cell padding governs spacing inside cells.
+                    styledFlowable.spaceBefore = 0;
+                    styledFlowable.spaceAfter = 0;
+                    return styledFlowable;
+                });
+
+                let totalContentHeight = 0;
+                for (const flowable of styledFlowables) {
+                    if (flowable.type === "para") {
+                        totalContentHeight += this.paragraphRenderer.calculateHeight(flowable, contentWidth, context);
+                    } else if (flowable.type === "spacer") {
+                        totalContentHeight += flowable.length || 12;
+                    } else {
+                        totalContentHeight += 14;
+                    }
+                }
+
+                // Determine vertical start position based on valign.
+                //
+                // PDFKit's heightOfString (and therefore paragraphRenderer.calculateHeight)
+                // includes fontInternalLineGap + options.lineGap as trailing whitespace
+                // AFTER the very last glyph. Additionally, a font's "lineHeight" includes
+                // space for descenders.
+                //
+                // For MIDDLE/BOTTOM we want the VISUAL alignment to feel correct.
+                // We subtract the trailing gap AND the descender space of the last line
+                // so that for BOTTOM, the baseline sits on the padding line, and for
+                // MIDDLE, the "meat" of the text is centered.
+                const valign = (cellStyle.valign || "TOP").toUpperCase();
+                let contentY;
+                if (valign === "MIDDLE" || valign === "BOTTOM") {
+                    // Find the last para flowable to measure its trailing metrics.
+                    const lastPara = [...styledFlowables].reverse().find(f => f.type === "para");
+                    const metrics = lastPara
+                        ? this._getParaTrailingMetrics(lastPara, context)
+                        : { trailingGap: 0, descender: 0 };
+
+                    const visualContentHeight = totalContentHeight - metrics.trailingGap - metrics.descender;
+
+                    if (valign === "MIDDLE") {
+                        contentY = y + padding.top + Math.max(0, (availableContentHeight - visualContentHeight) / 2);
+                    } else {
+                        // BOTTOM
+                        contentY = y + totalCellHeight - padding.bottom - visualContentHeight;
+                    }
+                } else {
+                    // TOP (default)
+                    contentY = y + padding.top;
+                }
 
                 let flowableY = contentY;
 
-                for (const flowable of cell.content) {
+                for (const flowable of styledFlowables) {
                     if (flowable.type === "para") {
-                        // Apply cell-specific styles
-                        const styledFlowable = { ...flowable };
-                        if (cellStyle.font) styledFlowable.fontName = cellStyle.font;
-                        if (cellStyle.fontSize) styledFlowable.fontSize = cellStyle.fontSize;
-                        if (cellStyle.textColor) styledFlowable.textColor = cellStyle.textColor;
-                        if (cellStyle.align) styledFlowable.alignment = cellStyle.align.toLowerCase();
-
                         const height = this.paragraphRenderer.render(
-                            styledFlowable,
+                            flowable,
                             contentX,
                             flowableY,
                             contentWidth,
@@ -438,12 +499,49 @@ export class TableRenderer {
         }
     }
 
+    /**
+     * Return metrics for trailing dead space in a paragraph.
+     * heightOfString includes:
+     *   - the font's own internal lineGap
+     *   - the options.lineGap we pass (= leading - fontSize)
+     *   - space reserved for descenders (ascent - descent)
+     * 
+     * We return trailingGap (gaps) and descender (bottom space).
+     * @private
+     */
+    _getParaTrailingMetrics(styledFlowable, context) {
+        const style = this.paragraphRenderer.resolveStyle(styledFlowable, context);
+        const fontSize = style.fontSize || 10;
+        const leading = style.leading || fontSize * 1.2;
+        const optionsLineGap = Math.max(0, leading - fontSize);
+
+        // Access font metrics via the PDFKit doc directly.
+        try {
+            this.doc.font(
+                fontManager.resolveFont(style.fontName)
+            ).fontSize(fontSize);
+        } catch (_) {
+            return { trailingGap: optionsLineGap, descender: 0 };
+        }
+
+        const font = this.doc._font;
+        const descender = font ? (font.descender / 1000) * fontSize : 0;
+        const fontInternalLineGap = font
+            ? font.lineHeight(fontSize, true) - font.lineHeight(fontSize, false)
+            : 0;
+
+        return {
+            trailingGap: fontInternalLineGap + optionsLineGap,
+            descender: Math.abs(descender)
+        };
+    }
+
     getCellStyle(commands, row, col, numRows, numCols) {
         const style = {
-            leftPadding: 4,
-            rightPadding: 4,
-            topPadding: 4,
-            bottomPadding: 4,
+            leftPadding: 2,
+            rightPadding: 2,
+            topPadding: 2,
+            bottomPadding: 2,
             align: "LEFT",
             valign: "TOP",
         };

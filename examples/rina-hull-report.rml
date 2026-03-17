@@ -66,14 +66,24 @@
         <!-- Table Styles -->
         <blockTableStyle id="standardTable">
             <lineStyle kind="GRID" colorName="black" thickness="0.5"/>
-            <blockBackground colorName="#dddddd" start="0,0" stop="-1,0"/>
-            <blockFont name="Helvetica-Bold" size="12" start="0,0" stop="-1,0"/>
+            <blockFont name="Helvetica-Bold" size="12" start="0,0" stop="-1,-1"/>
             <blockAlignment value="LEFT" start="0,0" stop="-1,-1"/>
-            <blockPadding length="6"/>
+            <blockValign value="BOTTOM" start="0,0" stop="-1,-1"/>
         </blockTableStyle>
+
     </stylesheet>
 
     <story>
+    <blockTable style="standardTable">
+        <tr>
+          <td>File No.{{ file_number }}</td>
+          <td>Ship's Name</td>
+        </tr>
+        <tr>
+          <td>Place of Survey:{{ survey.place }}</td>
+          <td>Last Date of Survey{{ survey.date }}</td>
+        </tr>
+    </blockTable>
         <title>RML2PDF Feature Showcase</title>
 
         <para style="Normal" alignment="justify">
