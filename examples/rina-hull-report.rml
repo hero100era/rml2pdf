@@ -62,13 +62,14 @@
         <paraStyle name="Heading2" parent="Normal" fontName="Helvetica-Bold" fontSize="16" spaceBefore="15" spaceAfter="10" textColor="#333333"/>
         <paraStyle name="Code" fontName="Courier" fontSize="10" leading="12" backColor="#eeeeee" leftIndent="20" rightIndent="20" spaceBefore="10" spaceAfter="10" borderPadding="5" borderWidth="0.5"/>
         <paraStyle name="Bullet" parent="Normal" leftIndent="20" bulletIndent="10" spaceAfter="4"/>
+        <paraStyle name="body" fontName="TrebuchetMS" fontSize="8" leftIndent="2" spaceBefore="5" spaceAfter="3"/>
 
         <!-- Table Styles -->
         <blockTableStyle id="standardTable">
             <lineStyle kind="GRID" colorName="black" thickness="0.5"/>
-            <blockFont name="Helvetica-Bold" size="8" start="0,0" stop="-1,-1"/>
-            <blockAlignment value="LEFT" start="0,0" stop="-1,-1"/>
-            <blockValign value="MIDDLE" start="0,0" stop="-1,-1"/>
+            <blockFont name="TrebuchetMS" size="8" start="0,0" stop="-1,-1"/>
+            <blockAlignment value="left" start="0,0" stop="-1,-1"/>
+            <blockValign value="middle" start="0,0" stop="-1,-1"/>
         </blockTableStyle>
 
     </stylesheet>
@@ -76,22 +77,30 @@
     <story>
     <blockTable style="standardTable">
         <tr>
-          <td>File No.{{ file_number }}</td>
-          <td>Ship's Name{{ ship_name }}</td>
+          <td>File No.: <b>{{ file_number }}</b></td>
+          <td>Ship's Name: <b>{{ ship_name }}</b></td>
         </tr>
         <tr>
-          <td>Place of Survey:{{ survey.place }}</td>
-          <td>Last Date of Survey{{ survey.date }}</td>
+          <td>Flag: <b>{{ ship.flag }}</b></td>
+          <td>IMO/RINA No.: <b>{{ ship.imo_number }}/{{ ship.rina_number }}</b></td>
+        </tr>
+        <tr>
+          <td>Job No.: <b>{{ job_number }}</b></td>
+          <td>First Date of survey: <b>{{ survey.start_date }}</b></td>
+        </tr>
+        <tr>
+          <td>Place of Survey: <b>{{ survey.place }}</b></td>
+          <td>Last Date of survey: <b>{{ survey.end_date }}</b></td>
         </tr>
     </blockTable>
-        <title>RML2PDF Feature Showcase</title>
+    <para style="body">Date of issue: <b>{{ survey.date_of_issue }}</b></para>
+
 
         <para style="Normal" alignment="justify">
             This document demonstrates the full capabilities of the <b>RML2PDF</b> library.
             It covers text formatting, layouts, tables, graphics, and more.
         </para>
 
-        <spacer length="20"/>
         <hr color="headerBlue" thickness="2" width="100%"/>
 
         <h1>1. Text Formatting &amp; Inline Elements</h1>

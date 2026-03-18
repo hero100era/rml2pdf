@@ -141,7 +141,7 @@
             <lineStyle kind="GRID" colorName="lightgrey" thickness="0.5" />
             <lineStyle kind="LINEBELOW" colorName="black" thickness="1"
                        start="0,0" stop="-1,0" />
-            <blockFont name="Helvetica-Bold" size="9" start="0,0" stop="-1,0" />
+            <blockFont name="Helvetica" size="9" start="0,0" stop="-1,0" />
             <blockBackground colorName="cmykRichBlack" start="0,0" stop="-1,0" />
             <blockTextColor colorName="white" start="0,0" stop="-1,0" />
         </blockTableStyle>
@@ -168,7 +168,7 @@
 
         <!-- ========== Section 1: HEX RGB ========== -->
         <para style="h2">1. HEX RGB Colors (#RRGGBB)</para>
-        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>hexRed</td><td>#FF0000</td>
                 <td><para textColor="hexRed" style="colorSample">The quick brown fox jumps</para></td></tr>
@@ -186,7 +186,7 @@
 
         <!-- ========== Section 2: HEX with Alpha ========== -->
         <para style="h2">2. HEX RGB with Alpha (#RRGGBBAA)</para>
-        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>hexRedTransparent</td><td>#FF000080</td>
                 <td><para textColor="hexRedTransparent" style="colorSample">50% transparent red</para></td></tr>
@@ -198,7 +198,7 @@
 
         <!-- ========== Section 3: Named Colors ========== -->
         <para style="h2">3. Named/Predefined Colors</para>
-        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>myDarkGreen</td><td>darkgreen</td>
                 <td><para textColor="myDarkGreen" style="colorSample">The quick brown fox jumps</para></td></tr>
@@ -212,7 +212,7 @@
 
         <!-- ========== Section 4: RGB Decimal ========== -->
         <para style="h2">4. RGB Decimal (0.0 - 1.0 float range)</para>
-        <blockTable style="colorTable" colWidths="4cm 5cm 8.5cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>rgbBrightRed</td><td>1.0 0.0 0.0</td>
                 <td><para textColor="rgbBrightRed" style="colorSample">The quick brown fox jumps</para></td></tr>
@@ -232,7 +232,7 @@
 
         <!-- ========== Section 5: CMYK ========== -->
         <para style="h2">5. CMYK Colors (0.0 - 1.0 float range)</para>
-        <blockTable style="colorTable" colWidths="4cm 6.5cm 7cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>cmykPureYellow</td><td>cmyk(0, 0, 1.0, 0)</td>
                 <td><para textColor="cmykPureYellow" backColor="cmykRichBlack" style="colorSample">Pure Yellow</para></td></tr>
@@ -252,7 +252,7 @@
 
         <!-- ========== Section 6: CMYK Percentage ========== -->
         <para style="h2">6. CMYK Percentage (0 - 100 range)</para>
-        <blockTable style="colorTable" colWidths="4cm 6.5cm 7cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>pcmykSkyBlue</td><td>pcmyk(40, 0, 0, 0)</td>
                 <td><para textColor="pcmykSkyBlue" style="colorSample">Sky Blue</para></td></tr>
@@ -270,7 +270,7 @@
 
         <!-- ========== Section 7: CMYK with Alpha ========== -->
         <para style="h2">7. CMYK with Alpha (cmyka - 0.0-1.0 range)</para>
-        <blockTable style="colorTable" colWidths="4cm 7.5cm 6cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>cmykaCyanTrans</td><td>cmyka(1.0, 0, 0, 0, 0.5)</td>
                 <td><para textColor="cmykaCyanTrans" style="colorSample">50% Cyan</para></td></tr>
@@ -282,7 +282,7 @@
 
         <!-- ========== Section 8: CMYK Percentage with Alpha ========== -->
         <para style="h2">8. CMYK Percentage with Alpha (pcmyka - 0-100)</para>
-        <blockTable style="colorTable" colWidths="4cm 7.5cm 6cm">
+        <blockTable style="colorTable" colWidths="30% 30% 40%">
             <tr><td>Color ID</td><td>Value</td><td>Sample</td></tr>
             <tr><td>pcmykaSemiRed</td><td>pcmyka(0, 100, 100, 0, 50)</td>
                 <td><para textColor="pcmykaSemiRed" style="colorSample">50% CMYK Red</para></td></tr>
@@ -296,7 +296,7 @@
 
         <!-- ========== Section 9: Spot Colors ========== -->
         <para style="h2">9. Spot Colors (Professional Printing)</para>
-        <blockTable style="colorTable" colWidths="3.5cm 5cm 4cm 5cm">
+        <blockTable style="colorTable" colWidths="25% 25% 25% 25%">
             <tr><td>Color ID</td><td>Spot Name</td><td>Density</td><td>Sample</td></tr>
             <tr><td>pantoneRed</td><td>PANTONE 185 C</td><td>1.0</td>
                 <td><para textColor="pantoneRed" style="colorSample">Pantone Red</para></td></tr>
@@ -325,7 +325,7 @@
         </para>
 
         <!-- Background colors in tables -->
-        <blockTable colWidths="4.375cm 4.375cm 4.375cm 4.375cm">
+        <blockTable colWidths="25% 25% 25% 25%">
             <tr>
                 <td><para style="colorSample" backColor="hexCoral" textColor="white">hexCoral BG</para></td>
                 <td><para style="colorSample" backColor="cmykPureCyan" textColor="white">cmykCyan BG</para></td>
@@ -354,7 +354,7 @@
 
         <!-- ========== Quick Reference Summary ========== -->
         <para style="h2">Quick Reference Summary</para>
-        <blockTable style="colorTable" colWidths="3.5cm 3cm 5.5cm 5.5cm">
+        <blockTable style="colorTable" colWidths="25% 25% 25% 25%">
             <tr><td>Format</td><td>Range</td><td>Example Value</td><td>Description</td></tr>
             <tr><td>#RRGGBB</td><td>00-FF</td><td>#FF5733</td><td>Hex RGB</td></tr>
             <tr><td>#RRGGBBAA</td><td>00-FF</td><td>#FF573380</td><td>Hex RGB + Alpha</td></tr>

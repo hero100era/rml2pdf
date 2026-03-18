@@ -1,5 +1,7 @@
 import { GraphicsRenderer } from "./GraphicsRenderer.js";
 import { FlowableRendererRegistry } from "./FlowableRendererRegistry.js";
+import { rmlToPdfY, POINTS_TO_MM } from "../utils/coordinates.js";
+import { DEFAULT_BARCODE_HEIGHT, DEFAULT_SPACER_LENGTH, MIN_CONTENT_SPACE } from "../utils/constants.js";
 import bwipjs from "bwip-js";
 
 /**
@@ -139,12 +141,15 @@ export class PageRenderer {
 
     const [, pageHeight] = this.currentTemplate.pageSize;
 
+    // Use centralized coordinate transformation
+    const rectY = rmlToPdfY(frame.y + frame.height, pageHeight);
+
     this.doc.save();
     this.doc.strokeColor("red").lineWidth(0.5);
     this.doc
       .rect(
         frame.x,
-        pageHeight - frame.y - frame.height,
+        rectY,
         frame.width,
         frame.height,
       )
@@ -194,9 +199,9 @@ export class PageRenderer {
     // Ensure frameWidth is non-negative
     this.frameWidth = Math.max(0, frameWidthVal - leftPadding - rightPadding);
 
-    // RML y is from bottom, PDF y is from top
-    this.frameTop = pageHeight - frameY - frameHeightVal + topPadding;
-    this.frameBottom = pageHeight - frameY - bottomPadding;
+    // RML y is from bottom, PDF y is from top - use centralized transformation
+    this.frameTop = rmlToPdfY(frameY + frameHeightVal, pageHeight) + topPadding;
+    this.frameBottom = rmlToPdfY(frameY, pageHeight) - bottomPadding;
 
     this.currentY = this.frameTop;
 
@@ -280,7 +285,7 @@ export class PageRenderer {
           this.context
         );
       } else {
-        total += 12; // Fallback estimate
+        total += DEFAULT_SPACER_LENGTH; // Fallback estimate
       }
     }
     return total;
@@ -496,14 +501,14 @@ export class PageRenderer {
 
   async _renderBarcode(element) {
     return this.renderWithOverflow(async () => {
-      const renderHeight = element.height || element.barHeight || 28;
+      const renderHeight = element.height || element.barHeight || DEFAULT_BARCODE_HEIGHT;
       if (
         this.getAvailableHeight() < renderHeight &&
         this.currentY > this.frameTop + 1
       ) {
         await this.nextFrame();
       }
-      const heightInMm = (element.barHeight || 28) * 0.3528;
+      const heightInMm = (element.barHeight || DEFAULT_BARCODE_HEIGHT) * POINTS_TO_MM;
       let png = await bwipjs.toBuffer({
         bcid: element.symbol,
         text: element.code,
@@ -570,14 +575,14 @@ export class PageRenderer {
           this.context
         );
       } else {
-        totalHeight += 20; // Default estimate for unknown
+        totalHeight += MIN_CONTENT_SPACE; // Default estimate for unknown
       }
     }
 
     // Check if we need new page/frame
     if (
       this.getAvailableHeight() < totalHeight &&
-      this.currentY > this.frameTop + 20
+      this.currentY > this.frameTop + MIN_CONTENT_SPACE
     ) {
       await this.nextFrame();
     }
@@ -658,7 +663,7 @@ export class PageRenderer {
         this.frameLeft,
         startY,
         this.frameWidth,
-        Math.max(height, 12),
+        Math.max(height, DEFAULT_SPACER_LENGTH),
         element.url,
       );
     } else if (element.destination) {
@@ -667,7 +672,7 @@ export class PageRenderer {
         this.frameLeft,
         startY,
         this.frameWidth,
-        Math.max(height, 12),
+        Math.max(height, DEFAULT_SPACER_LENGTH),
         element.destination,
       );
     }
