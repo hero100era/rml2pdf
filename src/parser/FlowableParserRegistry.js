@@ -1,5 +1,11 @@
 import { parseBool, getTextContent } from "../utils/helpers.js";
 import { toPoints } from "../utils/units.js";
+import { ParagraphParser } from "./flowables/ParagraphParser.js";
+import { TableParser } from "./flowables/TableParser.js";
+import { ImageParser } from "./flowables/ImageParser.js";
+import { PreParser } from "./flowables/PreParser.js";
+import { IllustrationParser } from "./flowables/IllustrationParser.js";
+import { ListParser } from "./flowables/ListParser.js";
 
 /**
  * Registry for flowable parsers to decouple StoryParser from specific implementations
@@ -8,11 +14,20 @@ export class FlowableParserRegistry {
     constructor(storyParser) {
         this.storyParser = storyParser;
         this.parsers = new Map();
+
+        // Initialize sub-parsers
+        this.paraParser = new ParagraphParser(storyParser.richTextParser);
+        this.tableParser = new TableParser(storyParser, storyParser.richTextParser);
+        this.imageParser = new ImageParser();
+        this.preParser = new PreParser();
+        this.illustrationParser = new IllustrationParser(storyParser.graphicsParser);
+        this.listParser = new ListParser(storyParser, storyParser.richTextParser);
+
         this.registerDefaultParsers();
     }
 
     registerDefaultParsers() {
-        this.register("para", (el) => this.storyParser.parsePara(el));
+        this.register("para", (el) => this.paraParser.parse(el));
         this.register("spacer", (el) => {
             const attrs = el.$ || {};
             return {
@@ -21,10 +36,10 @@ export class FlowableParserRegistry {
                 width: attrs.width ? toPoints(attrs.width) : null,
             };
         });
-        this.register("blockTable", (el) => this.storyParser.parseTable(el));
-        this.register("image", (el) => this.storyParser.parseImage(el));
-        this.register("img", (el) => this.storyParser.parseImage(el));
-        this.register("illustration", (el) => this.storyParser.parseIllustration(el));
+        this.register("blockTable", (el) => this.tableParser.parse(el));
+        this.register("image", (el) => this.imageParser.parse(el));
+        this.register("img", (el) => this.imageParser.parse(el));
+        this.register("illustration", (el) => this.illustrationParser.parse(el));
         this.register("hr", (el) => {
             const attrs = el.$ || {};
             return {
@@ -83,55 +98,55 @@ export class FlowableParserRegistry {
                 children: this.storyParser.parseFlowablesFromElement(el),
             };
         });
-        this.register("pre", (el) => this.storyParser.parsePre(el));
-        this.register("xpre", (el) => this.storyParser.parsePre(el));
-        this.register("ul", (el) => this.storyParser.parseList(el, "bullet"));
-        this.register("ol", (el) => this.storyParser.parseList(el, "ordered"));
+        this.register("pre", (el) => this.preParser.parse(el));
+        this.register("xpre", (el) => this.preParser.parse(el));
+        this.register("ul", (el) => this.listParser.parse(el, "bullet"));
+        this.register("ol", (el) => this.listParser.parse(el, "ordered"));
         this.register("title", (el) => {
             const attrs = el.$ || {};
-            return this.storyParser.parsePara({
+            return this.paraParser.parse({
                 ...el,
                 $: { ...attrs, style: attrs.style || "Title" },
             });
         });
         this.register("h1", (el) => {
             const attrs = el.$ || {};
-            return this.storyParser.parsePara({
+            return this.paraParser.parse({
                 ...el,
                 $: { ...attrs, style: attrs.style || "Heading1" },
             });
         });
         this.register("h2", (el) => {
             const attrs = el.$ || {};
-            return this.storyParser.parsePara({
+            return this.paraParser.parse({
                 ...el,
                 $: { ...attrs, style: attrs.style || "Heading2" },
             });
         });
         this.register("h3", (el) => {
             const attrs = el.$ || {};
-            return this.storyParser.parsePara({
+            return this.paraParser.parse({
                 ...el,
                 $: { ...attrs, style: attrs.style || "Heading3" },
             });
         });
         this.register("h4", (el) => {
             const attrs = el.$ || {};
-            return this.storyParser.parsePara({
+            return this.paraParser.parse({
                 ...el,
                 $: { ...attrs, style: attrs.style || "Heading3" },
             });
         });
         this.register("h5", (el) => {
             const attrs = el.$ || {};
-            return this.storyParser.parsePara({
+            return this.paraParser.parse({
                 ...el,
                 $: { ...attrs, style: attrs.style || "Heading3" },
             });
         });
         this.register("h6", (el) => {
             const attrs = el.$ || {};
-            return this.storyParser.parsePara({
+            return this.paraParser.parse({
                 ...el,
                 $: { ...attrs, style: attrs.style || "Heading3" },
             });

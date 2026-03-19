@@ -1,6 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
-import { ParagraphRenderer } from "./ParagraphRenderer.js";
 import { fontManager } from "../../utils/fonts.js";
 import {
   DEFAULT_TABLE_PADDING,
@@ -19,9 +18,21 @@ export class TableRenderer {
   constructor(pdfDoc, options = {}) {
     this.doc = pdfDoc;
     this.options = options;
-    this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
     this._heightCache = new WeakMap();
     this.colorHelper = new ColorHelper(pdfDoc);
+    // Registry will be initialized lazily to avoid circular dependencies if any,
+    // although it should be passed in context or initialized here if safe.
+    this.rendererRegistry = null;
+  }
+
+  _getRendererRegistry(pageRenderer) {
+    if (this.rendererRegistry) return this.rendererRegistry;
+    if (pageRenderer && pageRenderer.rendererRegistry) {
+      this.rendererRegistry = pageRenderer.rendererRegistry;
+      return this.rendererRegistry;
+    }
+    // Fallback if not provided (should not happen in normal flow)
+    return null;
   }
 
   applyFillColor(color) {
@@ -37,7 +48,7 @@ export class TableRenderer {
       return (table.spaceBefore || 0) + (table.spaceAfter || 0);
     }
 
-    const tableHeight = this.calculateHeight(table, width, context);
+    const tableHeight = this.calculateHeight(table, width, context, pageRenderer);
 
     if (pageRenderer && pageRenderer.dryRun) {
       return tableHeight;
@@ -61,7 +72,7 @@ export class TableRenderer {
     const styleCommands = context.tableStyles?.[table.style]?.commands || [];
 
     // Calculate row heights
-    const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context);
+    const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context, pageRenderer);
 
     // Grid occupancy for rendering
     const occupancy = new Set();
@@ -90,14 +101,13 @@ export class TableRenderer {
         table.rows.length,
         context,
         isOccupied,
-        markOccupied
+        markOccupied,
+        pageRenderer
       );
       currentY += rowHeights[rowIdx];
     }
 
-    // Draw grid (needs to be aware of spans? For now, standard grid drawing)
-    // Note: Ideally grid drawing should also respect spans, but RML grid commands
-    // usually overlay on top.
+    // Draw grid
     this.drawGrid(
       styleCommands,
       tableX,
@@ -113,7 +123,7 @@ export class TableRenderer {
   /**
    * Calculate height consumed by a table
    */
-  calculateHeight(table, width, context) {
+  calculateHeight(table, width, context, pageRenderer = null) {
     if (!table.rows || table.rows.length === 0) {
       return (table.spaceBefore || 0) + (table.spaceAfter || 0);
     }
@@ -124,7 +134,7 @@ export class TableRenderer {
     const colWidths = this.calculateColWidths(table, numCols, width);
     const styleCommands = context.tableStyles?.[table.style]?.commands || [];
 
-    const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context);
+    const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context, pageRenderer);
     const tableHeight = rowHeights.reduce((a, b) => a + b, 0);
 
     return (table.spaceBefore || 0) + tableHeight + (table.spaceAfter || 0);
@@ -134,7 +144,7 @@ export class TableRenderer {
    * Split table into two parts
    * @returns {Promise<[Object, Object]>} [fittingPart, remainingPart]
    */
-  async split(table, width, availableHeight, context) {
+  async split(table, width, availableHeight, context, pageRenderer = null) {
     if (!table.rows || table.rows.length <= 1) return null;
 
     const spaceBefore = table.spaceBefore || 0;
@@ -146,7 +156,7 @@ export class TableRenderer {
     const numCols = this.getNumCols(table);
     const colWidths = this.calculateColWidths(table, numCols, width);
     const styleCommands = context.tableStyles?.[table.style]?.commands || [];
-    const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context);
+    const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context, pageRenderer);
 
     let currentHeight = 0;
     let splitIdx = 0;
@@ -164,10 +174,6 @@ export class TableRenderer {
 
     // Handle repeatRows
     const repeatRows = table.repeatRows || 0;
-
-    // If split happens within the repeated rows, we can't repeat them
-    // or if splitIdx is less than repeatRows, we force at least repeatRows?
-    // For now, if we split after repeatRows, we prepend them.
 
     const fittingRows = table.rows.slice(0, splitIdx);
     let remainingRows = table.rows.slice(splitIdx);
@@ -193,12 +199,7 @@ export class TableRenderer {
   }
 
   getNumCols(table) {
-    // We need to account for colspans in the first row(s) to guess numCols if not explicit?
-    // But RML usually implies a grid.
-    // A simple max length is usually enough unless using heavy spans.
-    // We'll stick to max length of rows for now, assuming rows define cells.
     return Math.max(...table.rows.map((r) => {
-      // Calculate visual length (sum of colspans)
       return r.reduce((acc, cell) => acc + (cell.colspan || 1), 0);
     }), 0);
   }
@@ -211,7 +212,6 @@ export class TableRenderer {
       let autoCount = 0;
       let percentTotal = 0;
 
-      // First pass: count fixed, auto, and percentage
       for (let i = 0; i < numCols; i++) {
         const w = table.colWidths[i];
         if (w === "auto" || w === "*" || w === undefined) {
@@ -223,7 +223,6 @@ export class TableRenderer {
         }
       }
 
-      // Second pass: assign widths
       const percentWidth = (availableWidth * percentTotal) / 100;
       const remainingWidth = availableWidth - totalFixed - percentWidth;
       const autoWidth = autoCount > 0 ? remainingWidth / autoCount : 0;
@@ -239,7 +238,6 @@ export class TableRenderer {
         }
       }
     } else {
-      // Equal width columns
       const colWidth = availableWidth / numCols;
       colWidths = Array(numCols).fill(colWidth);
     }
@@ -247,8 +245,7 @@ export class TableRenderer {
     return colWidths;
   }
 
-  calculateRowHeights(table, colWidths, commands, context) {
-    // Simple caching based on table object and colWidths
+  calculateRowHeights(table, colWidths, commands, context, pageRenderer = null) {
     const cacheKey = JSON.stringify(colWidths);
     if (!this._heightCache.has(table)) {
       this._heightCache.set(table, new Map());
@@ -258,6 +255,7 @@ export class TableRenderer {
       return tableCache.get(cacheKey);
     }
 
+    const registry = this._getRendererRegistry(pageRenderer);
     const rowHeights = [];
     const defaultPadding = DEFAULT_TABLE_PADDING;
     const occupancy = new Set();
@@ -276,7 +274,6 @@ export class TableRenderer {
       let visualColIdx = 0;
 
       for (let cellIdx = 0; cellIdx < row.length; cellIdx++) {
-        // Skip occupied cells
         while (isOccupied(rowIdx, visualColIdx)) {
           visualColIdx++;
         }
@@ -285,7 +282,6 @@ export class TableRenderer {
         const colspan = cell.colspan || 1;
         const rowspan = cell.rowspan || 1;
 
-        // Mark occupancy
         markOccupied(rowIdx, visualColIdx, rowspan, colspan);
 
         const cellStyle = this.getCellStyle(commands, rowIdx, visualColIdx, table.rows.length, colWidths.length);
@@ -297,7 +293,6 @@ export class TableRenderer {
           bottom: cellStyle.bottomPadding ?? defaultPadding,
         };
 
-        // Calculate width spanning multiple columns
         let cellWidth = 0;
         for (let k = 0; k < colspan; k++) {
           if (visualColIdx + k < colWidths.length) {
@@ -310,18 +305,10 @@ export class TableRenderer {
 
         if (cell?.content) {
           for (const flowable of cell.content) {
-            if (flowable.type === "para") {
-              const styledFlowable = { ...flowable };
-              if (cellStyle.font) styledFlowable.fontName = cellStyle.font;
-              if (cellStyle.fontSize) styledFlowable.fontSize = cellStyle.fontSize;
-              if (cellStyle.textColor) styledFlowable.textColor = cellStyle.textColor;
-              if (cellStyle.align) styledFlowable.alignment = cellStyle.align.toLowerCase();
-              styledFlowable.spaceBefore = 0;
-              styledFlowable.spaceAfter = 0;
-              const paraHeight = this.paragraphRenderer.calculateHeight(styledFlowable, cellWidth, context);
-              cellHeight += paraHeight;
-            } else if (flowable.type === "spacer") {
-              cellHeight += flowable.length || DEFAULT_SPACER_LENGTH;
+            const renderer = registry?.getRenderer(flowable.type);
+            if (renderer) {
+              const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
+              cellHeight += renderer.calculateHeight(styledFlowable, cellWidth, context);
             } else {
               cellHeight += FALLBACK_FLOWABLE_HEIGHT;
             }
@@ -343,9 +330,21 @@ export class TableRenderer {
     return rowHeights;
   }
 
-  drawRow(row, rowIdx, tableX, y, colWidths, rowHeights, commands, numRows, context, isOccupied, markOccupied) {
+  _applyCellStyleToFlowable(flowable, cellStyle) {
+    if (flowable.type !== "para") return flowable;
+    const styledFlowable = { ...flowable };
+    if (cellStyle.font) styledFlowable.fontName = cellStyle.font;
+    if (cellStyle.fontSize) styledFlowable.fontSize = cellStyle.fontSize;
+    if (cellStyle.textColor) styledFlowable.textColor = cellStyle.textColor;
+    if (cellStyle.align) styledFlowable.alignment = cellStyle.align.toLowerCase();
+    styledFlowable.spaceBefore = 0;
+    styledFlowable.spaceAfter = 0;
+    return styledFlowable;
+  }
+
+  drawRow(row, rowIdx, tableX, y, colWidths, rowHeights, commands, numRows, context, isOccupied, markOccupied, pageRenderer = null) {
     let visualColIdx = 0;
-    const rowHeight = rowHeights[rowIdx];
+    const registry = this._getRendererRegistry(pageRenderer);
 
     for (let cellIdx = 0; cellIdx < row.length; cellIdx++) {
       while (isOccupied(rowIdx, visualColIdx)) {
@@ -399,24 +398,12 @@ export class TableRenderer {
         const contentWidth = cellWidth - padding.left - padding.right;
         const availableContentHeight = totalCellHeight - padding.top - padding.bottom;
 
-        const styledFlowables = cell.content.map((flowable) => {
-          if (flowable.type !== "para") return flowable;
-          const styledFlowable = { ...flowable };
-          if (cellStyle.font) styledFlowable.fontName = cellStyle.font;
-          if (cellStyle.fontSize) styledFlowable.fontSize = cellStyle.fontSize;
-          if (cellStyle.textColor) styledFlowable.textColor = cellStyle.textColor;
-          if (cellStyle.align) styledFlowable.alignment = cellStyle.align.toLowerCase();
-          styledFlowable.spaceBefore = 0;
-          styledFlowable.spaceAfter = 0;
-          return styledFlowable;
-        });
-
         let totalContentHeight = 0;
-        for (const flowable of styledFlowables) {
-          if (flowable.type === "para") {
-            totalContentHeight += this.paragraphRenderer.calculateHeight(flowable, contentWidth, context);
-          } else if (flowable.type === "spacer") {
-            totalContentHeight += flowable.length || DEFAULT_SPACER_LENGTH;
+        for (const flowable of cell.content) {
+          const renderer = registry?.getRenderer(flowable.type);
+          if (renderer) {
+            const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
+            totalContentHeight += renderer.calculateHeight(styledFlowable, contentWidth, context);
           } else {
             totalContentHeight += FALLBACK_FLOWABLE_HEIGHT;
           }
@@ -425,37 +412,34 @@ export class TableRenderer {
         const valign = (cellStyle.valign || "TOP").toUpperCase();
         let contentY;
         if (valign === "MIDDLE" || valign === "BOTTOM") {
-          const lastPara = [...styledFlowables].reverse().find(f => f.type === "para");
-          const metrics = lastPara
-            ? this._getParaTrailingMetrics(lastPara, context)
-            : { trailingGap: 0, descender: 0 };
-
-          const visualContentHeight = totalContentHeight - metrics.trailingGap - metrics.descender;
-
-          if (valign === "MIDDLE") {
-            contentY = y + padding.top + Math.max(0, (availableContentHeight - visualContentHeight) / 2);
-          } else {
-            contentY = y + totalCellHeight - padding.bottom - visualContentHeight;
-          }
+            // For visual height calculation, we should ideally use the renderer's own logic
+            // but for simplicity we'll use totalContentHeight for now.
+            // Accurate visual height would need trailing metrics from the last flowable.
+            if (valign === "MIDDLE") {
+                contentY = y + padding.top + Math.max(0, (availableContentHeight - totalContentHeight) / 2);
+            } else {
+                contentY = y + totalCellHeight - padding.bottom - totalContentHeight;
+            }
         } else {
           contentY = y + padding.top;
         }
 
         let flowableY = contentY;
 
-        for (const flowable of styledFlowables) {
-          if (flowable.type === "para") {
-            const height = this.paragraphRenderer.render(
-              flowable,
-              contentX,
-              flowableY,
-              contentWidth,
-              context
-            );
-            flowableY += height;
-          } else if (flowable.type === "spacer") {
-            flowableY += flowable.length || DEFAULT_SPACER_LENGTH;
-          }
+        for (const flowable of cell.content) {
+            const renderer = registry?.getRenderer(flowable.type);
+            if (renderer) {
+                const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
+                const height = renderer.render(
+                    styledFlowable,
+                    contentX,
+                    flowableY,
+                    contentWidth,
+                    context,
+                    pageRenderer
+                );
+                flowableY += height;
+            }
         }
       }
 

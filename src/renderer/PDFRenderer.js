@@ -22,76 +22,55 @@ export class PDFRenderer {
     /**
      * Render to PDF buffer
      */
-    render() {
-        return new Promise(async (resolve, reject) => {
-            try {
-                const chunks = [];
+    async render() {
+        try {
+            const chunks = [];
+            const doc = await this._renderDocument();
 
-                // Create PDF document
-                const doc = this.createDocument();
-
-                // Register custom fonts
-                this.registerFonts(doc);
-
+            return new Promise((resolve, reject) => {
                 doc.on("data", (chunk) => chunks.push(chunk));
                 doc.on("end", () => resolve(Buffer.concat(chunks)));
                 doc.on("error", reject);
-
-                // Create page renderer
-                const pageRenderer = new PageRenderer(
-                    doc,
-                    this.parsedDoc,
-                    this.options,
-                );
-
-                // Calculate exact page count
-                const pageCount = await this.calculatePageCount();
-                pageRenderer.setPageCount(pageCount);
-
-                // Start first page
-                await pageRenderer.startNewPage();
-
-                // Render all story elements
-                for (const element of this.parsedDoc.story) {
-                    await pageRenderer.renderFlowable(element);
-                }
-
-                // Update actual page count
-                pageRenderer.setPageCount(pageRenderer.pageNumber);
-
-                // Post-process pages to fill in pageCount placeholders
-                const range = doc.bufferedPageRange();
-                for (let i = range.start; i < range.start + range.count; i++) {
-                    doc.switchToPage(i);
-                    pageRenderer.context.pageNumber = i + 1;
-                    await pageRenderer._drawForegroundGraphics();
-                }
-
-                // End document
-                doc.end();
-            } catch (error) {
-                this.log("Render error:", error);
-                reject(error);
-            }
-        });
+            });
+        } catch (error) {
+            this.log("Render error:", error);
+            throw error;
+        }
     }
 
     /**
      * Render to stream
      */
     async renderStream() {
+        return this._renderDocument();
+    }
+
+    /**
+     * Common rendering logic for buffer and stream
+     * @private
+     */
+    async _renderDocument() {
+        // Create PDF document
         const doc = this.createDocument();
+
+        // Register custom fonts
         this.registerFonts(doc);
 
+        // Create page renderer
         const pageRenderer = new PageRenderer(
             doc,
             this.parsedDoc,
             this.options,
         );
+
+        // Calculate exact page count
         const pageCount = await this.calculatePageCount();
         pageRenderer.setPageCount(pageCount);
+
+        // Start first page
         await pageRenderer.startNewPage();
 
+        // Render all story elements
         for (const element of this.parsedDoc.story) {
             await pageRenderer.renderFlowable(element);
         }
@@ -99,7 +78,7 @@ export class PDFRenderer {
         // Update actual page count
         pageRenderer.setPageCount(pageRenderer.pageNumber);
 
-        // Post-process pages
+        // Post-process pages to fill in pageCount placeholders
         const range = doc.bufferedPageRange();
         for (let i = range.start; i < range.start + range.count; i++) {
             doc.switchToPage(i);
@@ -107,7 +86,9 @@ export class PDFRenderer {
             await pageRenderer._drawForegroundGraphics();
         }
 
+        // End document
         doc.end();
+
         return doc;
     }
 
@@ -166,6 +147,8 @@ export class PDFRenderer {
     }
 
     registerFonts(doc) {
+        const missingFonts = [];
+
         // Register fonts from stylesheet
         for (const [name, fontInfo] of Object.entries(this.parsedDoc.fonts)) {
             try {
@@ -177,7 +160,7 @@ export class PDFRenderer {
                     doc.registerFont(name, fontPath);
                     fontManager.registerFont(name, fontPath);
                 } else {
-                    this.log(`Font file not found: ${fontPath}`);
+                    missingFonts.push({ name, path: fontPath, source: "stylesheet" });
                 }
             } catch (e) {
                 this.log(`Error registering font ${name}:`, e);
@@ -197,7 +180,7 @@ export class PDFRenderer {
                             doc.registerFont(reg.faceName, fontPath);
                             fontManager.registerFont(reg.faceName, fontPath);
                         } else {
-                            this.log(`TTF font file not found: ${fontPath}`);
+                            missingFonts.push({ name: reg.faceName, path: fontPath, source: "docinit" });
                         }
                     } else if (reg.type === "family" && reg.name) {
                         // Register font family with variants
@@ -214,7 +197,7 @@ export class PDFRenderer {
                                     doc.registerFont(variantName, variantPath);
                                     variants[variant] = variantPath;
                                 } else {
-                                    this.log(`Font variant file not found: ${variantPath}`);
+                                    missingFonts.push({ name: `${reg.name} (${variant})`, path: variantPath, source: "docinit family" });
                                 }
                             }
                         }
@@ -240,6 +223,12 @@ export class PDFRenderer {
                     this.log("Error in font mapping:", e);
                 }
             }
+        }
+
+        // Log missing fonts as a group if any
+        if (missingFonts.length > 0) {
+            const fontList = missingFonts.map(f => `  - ${f.name}: ${f.path} (from ${f.source})`).join("\n");
+            console.warn(`[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`);
         }
     }
 }
