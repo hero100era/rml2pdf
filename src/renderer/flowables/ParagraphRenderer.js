@@ -101,10 +101,10 @@ export class ParagraphRenderer {
     const borderBoxX = x + (style.leftIndent || 0);
     const borderBoxWidth = width - (style.leftIndent || 0) - (style.rightIndent || 0);
 
-    // Calculate visual height for background (excluding trailing whitespace/descender)
-    // This ensures background aligns properly with text when using vertical alignment
+    // Calculate visual height for background (excluding trailing whitespace only)
+    // Note: we do NOT exclude descenders - background must cover entire text including descenders (p, g, q, y, etc.)
     const metrics = this._getTrailingMetrics(style);
-    const visualHeight = drawHeight - metrics.trailingGap - metrics.descender;
+    const visualHeight = drawHeight - metrics.trailingGap;
     const borderBoxHeight = style.backColor ? visualHeight : drawHeight;
 
     // Draw background

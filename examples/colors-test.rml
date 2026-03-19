@@ -139,8 +139,6 @@
             <blockValign value="MIDDLE" />
             <blockPadding length="6" />
             <lineStyle kind="GRID" colorName="lightgrey" thickness="0.5" />
-            <lineStyle kind="LINEBELOW" colorName="black" thickness="1"
-                       start="0,0" stop="-1,0" />
             <blockFont name="Helvetica" size="9" start="0,0" stop="-1,0" />
             <blockBackground colorName="cmykRichBlack" start="0,0" stop="-1,0" />
             <blockTextColor colorName="white" start="0,0" stop="-1,0" />
