@@ -128,6 +128,10 @@ export class PDFRenderer {
             this.parsedDoc.templates[defaultTemplateName];
         const pageSize = template?.pageSize || [595, 842];
 
+        if (template?.rotation) {
+            console.warn(`[PDFRenderer] Warning: pageTemplate rotation=${template.rotation} is parsed but not applied by this renderer.`);
+        }
+
         const options = {
             size: pageSize,
             margins: { top: 0, bottom: 0, left: 0, right: 0 },
@@ -148,6 +152,7 @@ export class PDFRenderer {
 
     registerFonts(doc) {
         const missingFonts = [];
+        const unsupportedRegistrations = [];
 
         // Register fonts from stylesheet
         for (const [name, fontInfo] of Object.entries(this.parsedDoc.fonts)) {
@@ -204,6 +209,8 @@ export class PDFRenderer {
                         if (Object.keys(variants).length > 0) {
                             fontManager.registerFontFamily(reg.name, variants);
                         }
+                    } else if (reg.type) {
+                        unsupportedRegistrations.push(reg);
                     }
                 } catch (e) {
                     this.log("Error in font registration loop:", e);
@@ -229,6 +236,13 @@ export class PDFRenderer {
         if (missingFonts.length > 0) {
             const fontList = missingFonts.map(f => `  - ${f.name}: ${f.path} (from ${f.source})`).join("\n");
             console.warn(`[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`);
+        }
+
+        if (unsupportedRegistrations.length > 0) {
+            const registrationList = unsupportedRegistrations
+                .map((reg) => `  - ${reg.type}: ${JSON.stringify(reg)}`)
+                .join("\n");
+            console.warn(`[PDFRenderer] Warning: The following font registrations are parsed but not supported by this renderer:\n${registrationList}`);
         }
     }
 }

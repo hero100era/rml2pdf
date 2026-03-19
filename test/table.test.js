@@ -1,4 +1,5 @@
 import { RML2PDF } from "../src/index.js";
+import { TableRenderer } from "../src/renderer/flowables/TableRenderer.js";
 
 describe("Table Rendering", () => {
     test("renders table with automatic and fixed column widths", async () => {
@@ -145,5 +146,94 @@ describe("Table Rendering", () => {
         const rml2pdf = new RML2PDF();
         const buffer = await rml2pdf.fromString(rml);
         expect(buffer).toBeInstanceOf(Buffer);
+    });
+
+    test("applies alternating row and column backgrounds", async () => {
+        const rml = `
+        <document>
+          <stylesheet>
+            <blockTableStyle id="striped">
+              <blockRowBackground start="0,0" stop="-1,-1" colorNames="lightgrey white"/>
+              <blockColBackground start="0,0" stop="-1,-1" colorNames="white smoke"/>
+            </blockTableStyle>
+          </stylesheet>
+          <story>
+            <blockTable style="striped" colWidths="100,100">
+              <tr><td>R1C1</td><td>R1C2</td></tr>
+              <tr><td>R2C1</td><td>R2C2</td></tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF();
+        const buffer = await rml2pdf.fromString(rml);
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(buffer.length).toBeGreaterThan(0);
+    });
+
+    test("applies blockSpan commands to the table model", () => {
+        const renderer = new TableRenderer({});
+        const table = {
+            rows: [
+                [
+                    { content: [{ type: "para", content: [{ type: "text", text: "A" }], style: "Normal" }], colspan: 1, rowspan: 1 },
+                    { content: [], colspan: 1, rowspan: 1 },
+                    { content: [{ type: "para", content: [{ type: "text", text: "B" }], style: "Normal" }], colspan: 1, rowspan: 1 },
+                ],
+                [
+                    { content: [{ type: "para", content: [{ type: "text", text: "C" }], style: "Normal" }], colspan: 1, rowspan: 1 },
+                    { content: [{ type: "para", content: [{ type: "text", text: "D" }], style: "Normal" }], colspan: 1, rowspan: 1 },
+                    { content: [{ type: "para", content: [{ type: "text", text: "E" }], style: "Normal" }], colspan: 1, rowspan: 1 },
+                ],
+            ],
+        };
+        const commands = [{ type: "SPAN", start: [0, 0], stop: [1, 0] }];
+
+        const processed = renderer._getProcessedTable(table, commands);
+
+        expect(processed.rows[0]).toHaveLength(2);
+        expect(processed.rows[0][0].colspan).toBe(2);
+        expect(processed.rows[0][0].rowspan).toBe(1);
+        expect(processed.rows[1]).toHaveLength(3);
+    });
+
+    test("renders tables with blockSpan styling", async () => {
+        const rml = `
+        <document>
+          <stylesheet>
+            <blockTableStyle id="spanStyle">
+              <lineStyle kind="GRID" colorName="black" thickness="0.5" start="0,0" stop="-1,-1"/>
+              <blockAlignment value="CENTER" start="0,0" stop="-1,-1"/>
+              <blockSpan start="0,0" stop="1,0"/>
+              <blockSpan start="0,2" stop="2,2"/>
+            </blockTableStyle>
+          </stylesheet>
+          <story>
+            <blockTable style="spanStyle" colWidths="100,100,100">
+              <tr>
+                <td>Header A</td>
+                <td></td>
+                <td>Header B</td>
+              </tr>
+              <tr>
+                <td>A1</td>
+                <td>A2</td>
+                <td>B1</td>
+              </tr>
+              <tr>
+                <td>Footer</td>
+                <td></td>
+                <td></td>
+              </tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF();
+        const buffer = await rml2pdf.fromString(rml);
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(buffer.length).toBeGreaterThan(0);
     });
 });

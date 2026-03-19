@@ -424,6 +424,20 @@
       <blockTopPadding length="2" />
       <blockBottomPadding length="2" />
     </blockTableStyle>
+    <blockTableStyle id="spanTable">
+      <lineStyle kind="GRID" colorName="darkGray" thickness="0.5" />
+      <blockFont name="Helvetica-Bold" size="9" start="0,0" stop="-1,0" />
+      <blockBackground colorName="lightGray" start="0,0" stop="-1,0" />
+      <blockAlignment value="CENTER" />
+      <blockValign value="MIDDLE" />
+      <blockSpan start="0,0" stop="1,0" />
+      <blockSpan start="2,0" stop="3,0" />
+      <blockSpan start="0,3" stop="3,3" />
+      <blockLeftPadding length="6" />
+      <blockRightPadding length="6" />
+      <blockTopPadding length="6" />
+      <blockBottomPadding length="6" />
+    </blockTableStyle>
 
     <!-- List Styles -->
     <listStyle
@@ -769,20 +783,6 @@
     <para style="heading2">Table with Cell Spanning</para>
 
     <blockTable colWidths="120,120,120,120">
-      <blockTableStyle id="spanTable">
-        <lineStyle kind="GRID" colorName="darkGray" thickness="0.5" />
-        <blockFont name="Helvetica-Bold" size="9" start="0,0" stop="-1,0" />
-        <blockBackground colorName="lightGray" start="0,0" stop="-1,0" />
-        <blockAlignment value="CENTER" />
-        <blockValign value="MIDDLE" />
-        <blockSpan start="0,0" stop="1,0" />
-        <blockSpan start="2,0" stop="3,0" />
-        <blockSpan start="0,3" stop="3,3" />
-        <blockLeftPadding length="6" />
-        <blockRightPadding length="6" />
-        <blockTopPadding length="6" />
-        <blockBottomPadding length="6" />
-      </blockTableStyle>
       <tr>
         <td>Group A</td>
         <td />

@@ -206,9 +206,12 @@ export class FlowableParserRegistry {
             const attrs = el.$ || {};
             return {
                 type: "bookmark",
+                name: attrs.name || attrs.key,
                 title: attrs.title || attrs.name || "Untitled",
                 level: parseInt(attrs.level || "0", 10),
                 closed: parseBool(attrs.closed),
+                x: attrs.x ? toPoints(attrs.x) : null,
+                y: attrs.y ? toPoints(attrs.y) : null,
             };
         });
         this.register("barCode", (el) => {

@@ -13,6 +13,16 @@ export class ListRenderer {
     this.options = options;
     this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
     this.colorHelper = new ColorHelper(pdfDoc);
+    this.rendererRegistry = null;
+  }
+
+  _getRendererRegistry(pageRenderer) {
+    if (this.rendererRegistry) return this.rendererRegistry;
+    if (pageRenderer && pageRenderer.rendererRegistry) {
+      this.rendererRegistry = pageRenderer.rendererRegistry;
+      return this.rendererRegistry;
+    }
+    return null;
   }
 
   applyFillColor(color) {
@@ -20,7 +30,7 @@ export class ListRenderer {
   }
 
   render(list, x, y, width, context, pageRenderer = null) {
-    const totalHeight = this.calculateHeight(list, width, context);
+    const totalHeight = this.calculateHeight(list, width, context, pageRenderer);
     if (pageRenderer && pageRenderer.dryRun) {
       return totalHeight;
     }
@@ -29,6 +39,7 @@ export class ListRenderer {
     const leftIndent = list.leftIndent || DEFAULT_LIST_LEFT_INDENT;
     const bulletFontName = list.bulletFontName || "Helvetica";
     const bulletFontSize = list.bulletFontSize || 10;
+    const registry = this._getRendererRegistry(pageRenderer);
 
     for (let i = 0; i < list.items.length; i++) {
       const item = list.items[i];
@@ -73,8 +84,12 @@ export class ListRenderer {
       let itemHeight = 0;
 
       for (const flowable of item.content) {
-        if (flowable.type === "para") {
-          const height = this.paragraphRenderer.render(
+        const renderer =
+          flowable.type === "para"
+            ? this.paragraphRenderer
+            : registry?.getRenderer(flowable.type);
+        if (renderer) {
+          const height = renderer.render(
             flowable,
             contentX,
             currentY + itemHeight,
@@ -102,10 +117,11 @@ export class ListRenderer {
   /**
    * Calculate height consumed by a list
    */
-  calculateHeight(list, width, context) {
+  calculateHeight(list, width, context, pageRenderer = null) {
     let totalHeight = (list.spaceBefore || 0) + (list.spaceAfter || 0);
     const leftIndent = list.leftIndent || DEFAULT_LIST_LEFT_INDENT;
     const bulletFontSize = list.bulletFontSize || 10;
+    const registry = this._getRendererRegistry(pageRenderer);
 
     for (let i = 0; i < list.items.length; i++) {
       const item = list.items[i];
@@ -113,8 +129,17 @@ export class ListRenderer {
       let itemHeight = 0;
 
       for (const flowable of item.content) {
-        if (flowable.type === "para") {
-          itemHeight += this.paragraphRenderer.calculateHeight(flowable, contentWidth, context);
+        const renderer =
+          flowable.type === "para"
+            ? this.paragraphRenderer
+            : registry?.getRenderer(flowable.type);
+        if (renderer) {
+          itemHeight += renderer.calculateHeight(
+            flowable,
+            contentWidth,
+            context,
+            pageRenderer
+          );
         } else if (flowable.type === "spacer") {
           itemHeight += flowable.length || DEFAULT_SPACER_LENGTH;
         }

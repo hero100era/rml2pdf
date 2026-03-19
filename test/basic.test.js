@@ -2,6 +2,7 @@ import { RML2PDF } from "../src/index.js";
 import { toPoints, parsePageSize } from "../src/utils/units.js";
 import { parseColor } from "../src/utils/colors.js";
 import { fontManager } from "../src/utils/fonts.js";
+import PDFDocument from "pdfkit";
 
 describe("RML2PDF", () => {
     describe("Unit Conversion", () => {
@@ -192,6 +193,96 @@ describe("RML2PDF", () => {
             const buffer = await rml2pdf.fromString(rml);
 
             expect(buffer).toBeInstanceOf(Buffer);
+        });
+
+        test("generates PDF with nested flowables inside list items", async () => {
+            const rml = `
+        <document>
+          <story>
+            <ul>
+              <li>
+                <para>Parent item</para>
+                <ul>
+                  <li>Nested item</li>
+                </ul>
+                <pre>code sample</pre>
+              </li>
+            </ul>
+          </story>
+        </document>
+      `;
+
+            const rml2pdf = new RML2PDF();
+            const buffer = await rml2pdf.fromString(rml);
+
+            expect(buffer).toBeInstanceOf(Buffer);
+            expect(buffer.length).toBeGreaterThan(0);
+        });
+
+        test("warns when docinit font registrations are unsupported", async () => {
+            const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+            try {
+                const rml = `
+            <document>
+              <docinit>
+                <registerCidFont faceName="HeiseiMin-W3"/>
+              </docinit>
+              <story>
+                <para>Hello</para>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const buffer = await rml2pdf.fromString(rml);
+
+                expect(buffer).toBeInstanceOf(Buffer);
+                expect(warnSpy).toHaveBeenCalledWith(
+                    expect.stringContaining("font registrations are parsed but not supported")
+                );
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test("creates named destinations for bookmarks and bookmarkPage", async () => {
+            const destinationSpy = jest
+                .spyOn(PDFDocument.prototype, "addNamedDestination")
+                .mockImplementation(() => {});
+
+            try {
+                const rml = `
+            <document>
+              <story>
+                <bookmark name="section1" title="Section 1"/>
+                <para>Section body</para>
+                <bookmarkPage name="section2" fit="XYZ" top="120" zoom="1.5"/>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const buffer = await rml2pdf.fromString(rml);
+
+                expect(buffer).toBeInstanceOf(Buffer);
+                expect(destinationSpy).toHaveBeenCalledWith(
+                    "section1",
+                    "XYZ",
+                    expect.any(Number),
+                    expect.any(Number),
+                    null,
+                );
+                expect(destinationSpy).toHaveBeenCalledWith(
+                    "section2",
+                    "XYZ",
+                    expect.any(Number),
+                    120,
+                    1.5,
+                );
+            } finally {
+                destinationSpy.mockRestore();
+            }
         });
     });
 
