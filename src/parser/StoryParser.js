@@ -13,6 +13,19 @@ export class StoryParser {
     this.graphicsParser = new GraphicsParser(options);
     this.parserRegistry = new FlowableParserRegistry(this, options);
     this._warnedUnsupportedFlowables = new Set();
+    this.styleContext = {
+      styles: {},
+      listStyles: {},
+      aliases: {},
+    };
+  }
+
+  setStyleContext(styleContext = {}) {
+    this.styleContext = {
+      styles: styleContext.styles || {},
+      listStyles: styleContext.listStyles || {},
+      aliases: styleContext.aliases || {},
+    };
   }
 
   parse(storyElement) {

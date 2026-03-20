@@ -29,6 +29,90 @@ export class ListRenderer {
     this.colorHelper.applyFillColor(color);
   }
 
+  _toAlpha(value, upper = false) {
+    let n = Number.parseInt(value, 10);
+    if (!Number.isFinite(n) || n < 1) n = 1;
+
+    let result = "";
+    while (n > 0) {
+      n -= 1;
+      result = String.fromCharCode(97 + (n % 26)) + result;
+      n = Math.floor(n / 26);
+    }
+
+    return upper ? result.toUpperCase() : result;
+  }
+
+  _toRoman(value, upper = false) {
+    let n = Number.parseInt(value, 10);
+    if (!Number.isFinite(n) || n < 1) n = 1;
+
+    const numerals = [
+      [1000, "M"],
+      [900, "CM"],
+      [500, "D"],
+      [400, "CD"],
+      [100, "C"],
+      [90, "XC"],
+      [50, "L"],
+      [40, "XL"],
+      [10, "X"],
+      [9, "IX"],
+      [5, "V"],
+      [4, "IV"],
+      [1, "I"],
+    ];
+
+    let result = "";
+    for (const [amount, symbol] of numerals) {
+      while (n >= amount) {
+        result += symbol;
+        n -= amount;
+      }
+    }
+
+    return upper ? result : result.toLowerCase();
+  }
+
+  _resolveBulletValue(list, item, index) {
+    if (item.value !== undefined && item.value !== null && item.value !== "") {
+      return item.value;
+    }
+    return list.start + index;
+  }
+
+  _resolveBulletText(list, item, index) {
+    const bulletType = item.bulletType || list.bulletType || "bullet";
+    const value = this._resolveBulletValue(list, item, index);
+
+    switch (bulletType) {
+      case "ordered":
+      case "1":
+        return `${value}.`;
+      case "A":
+        return `${this._toAlpha(value, true)}.`;
+      case "a":
+        return `${this._toAlpha(value, false)}.`;
+      case "I":
+        return `${this._toRoman(value, true)}.`;
+      case "i":
+        return `${this._toRoman(value, false)}.`;
+      case "circle":
+        return "○";
+      case "square":
+        return "■";
+      case "dash":
+        return "–";
+      case "disc":
+      case "bullet":
+        return "•";
+      default:
+        return typeof bulletType === "string" && bulletType.trim()
+          ? bulletType
+          : "•";
+    }
+  }
+
   render(list, x, y, width, context, pageRenderer = null) {
     const totalHeight = this.calculateHeight(list, width, context, pageRenderer);
     if (pageRenderer && pageRenderer.dryRun) {
@@ -37,37 +121,19 @@ export class ListRenderer {
 
     let currentY = y + (list.spaceBefore || 0);
     const leftIndent = list.leftIndent || DEFAULT_LIST_LEFT_INDENT;
-    const bulletFontName = list.bulletFontName || "Helvetica";
-    const bulletFontSize = list.bulletFontSize || 10;
     const registry = this._getRendererRegistry(pageRenderer);
 
     for (let i = 0; i < list.items.length; i++) {
       const item = list.items[i];
-
-      // Determine bullet
-      let bullet;
-      if (list.bulletType === "ordered") {
-        const num = item.value || list.start + i;
-        bullet = `${num}.`;
-      } else {
-        switch (list.bulletType) {
-          case "circle":
-            bullet = "○";
-            break;
-          case "square":
-            bullet = "■";
-            break;
-          case "dash":
-            bullet = "–";
-            break;
-          case "bullet":
-          default:
-            bullet = "•";
-        }
-      }
+      const bullet = this._resolveBulletText(list, item, i);
+      const bulletFontName = item.bulletFontName || list.bulletFontName || "Helvetica";
+      const bulletFontSize = item.bulletFontSize || list.bulletFontSize || 10;
 
       // Draw bullet
-      const bulletColor = parseColor(item.bulletColor || "black", context.colors);
+      const bulletColor = parseColor(
+        item.bulletColor || list.bulletColor || "black",
+        context.colors
+      );
       this.doc.save();
       this.doc.font(fontManager.resolveFont(bulletFontName)).fontSize(bulletFontSize);
       this.applyFillColor(bulletColor);
@@ -120,13 +186,13 @@ export class ListRenderer {
   calculateHeight(list, width, context, pageRenderer = null) {
     let totalHeight = (list.spaceBefore || 0) + (list.spaceAfter || 0);
     const leftIndent = list.leftIndent || DEFAULT_LIST_LEFT_INDENT;
-    const bulletFontSize = list.bulletFontSize || 10;
     const registry = this._getRendererRegistry(pageRenderer);
 
     for (let i = 0; i < list.items.length; i++) {
       const item = list.items[i];
       const contentWidth = width - leftIndent;
       let itemHeight = 0;
+      const bulletFontSize = item.bulletFontSize || list.bulletFontSize || 10;
 
       for (const flowable of item.content) {
         const renderer =

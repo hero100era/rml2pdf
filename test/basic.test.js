@@ -220,6 +220,58 @@ describe("RML2PDF", () => {
             expect(buffer.length).toBeGreaterThan(0);
         });
 
+        test("parses stylesheet listStyle definitions and applies them to lists", async () => {
+            const rml = `
+        <document>
+          <stylesheet>
+            <listStyle
+              name="romanList"
+              bulletType="i"
+              bulletFontName="Helvetica"
+              bulletFontSize="11"
+              leftIndent="24"
+              bulletColor="red"
+              spaceBefore="6"
+              spaceAfter="8"
+            />
+          </stylesheet>
+          <story>
+            <ol style="romanList">
+              <li>First</li>
+              <li bulletColor="blue">Second</li>
+            </ol>
+          </story>
+        </document>
+      `;
+
+            const rml2pdf = new RML2PDF();
+            const parsed = await rml2pdf.parse(rml);
+            const [list] = parsed.story;
+
+            expect(parsed.listStyles.romanList).toMatchObject({
+                bulletType: "i",
+                bulletFontName: "Helvetica",
+                bulletFontSize: 11,
+                leftIndent: 24,
+                bulletColor: "red",
+                spaceBefore: 6,
+                spaceAfter: 8,
+            });
+            expect(list).toMatchObject({
+                type: "list",
+                bulletType: "i",
+                bulletFontName: "Helvetica",
+                bulletFontSize: 11,
+                leftIndent: 24,
+                bulletColor: "red",
+                spaceBefore: 6,
+                spaceAfter: 8,
+            });
+            expect(list.items[1]).toMatchObject({
+                bulletColor: "blue",
+            });
+        });
+
         test("warns when docinit font registrations are unsupported", async () => {
             const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
 

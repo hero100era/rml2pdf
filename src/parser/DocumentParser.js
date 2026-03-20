@@ -58,6 +58,7 @@ export class DocumentParser {
       defaultTemplate: null,
       styles: {},
       tableStyles: {},
+      listStyles: {},
       colors: {},
       fonts: {},
       fontRegistrations: [], // New: for TTFont and font family registrations
@@ -109,6 +110,7 @@ export class DocumentParser {
       const styleResult = this.styleParser.parse(docElement.stylesheet);
       doc.styles = styleResult.styles;
       doc.tableStyles = styleResult.tableStyles;
+      doc.listStyles = styleResult.listStyles;
       // Merge colors: docinit colors first, then stylesheet colors can override
       doc.colors = { ...doc.colors, ...styleResult.colors };
       doc.fonts = styleResult.fonts;
@@ -116,6 +118,12 @@ export class DocumentParser {
     } else {
       doc.styles = this.styleParser.getDefaultStyles();
     }
+
+    this.storyParser.setStyleContext({
+      styles: doc.styles,
+      listStyles: doc.listStyles,
+      aliases: doc.aliases,
+    });
 
     // Parse story section
     if (docElement.story) {

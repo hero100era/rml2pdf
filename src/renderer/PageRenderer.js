@@ -46,6 +46,7 @@ export class PageRenderer {
     this.context = {
       styles: parsedDoc?.styles || {},
       tableStyles: parsedDoc?.tableStyles || {},
+      listStyles: parsedDoc?.listStyles || {},
       colors: parsedDoc?.colors || {},
       aliases: { ...(parsedDoc?.aliases || {}) },
       sequences: new Map(),

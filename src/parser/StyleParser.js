@@ -99,6 +99,7 @@ export class StyleParser {
         const result = {
             styles: this.getDefaultStyles(),
             tableStyles: {},
+            listStyles: {},
             colors: {},
             fonts: {},
             aliases: {},
@@ -146,6 +147,13 @@ export class StyleParser {
                 stylesheetElement.blockTableStyle,
             )) {
                 this.parseTableStyle(style, result);
+            }
+        }
+
+        // Parse list styles
+        if (stylesheetElement.listStyle) {
+            for (const style of ensureArray(stylesheetElement.listStyle)) {
+                this.parseListStyle(style, result);
             }
         }
 
@@ -324,6 +332,35 @@ export class StyleParser {
         }
 
         result.tableStyles[id] = { commands };
+    }
+
+    parseListStyle(styleElement, result) {
+        const attrs = styleElement.$ || styleElement;
+        const name = attrs.name;
+        if (!name) return;
+
+        const style = {};
+
+        if (attrs.parent) style.parent = attrs.parent;
+        if (attrs.start !== undefined) style.start = attrs.start;
+        if (attrs.leftIndent) style.leftIndent = toPoints(attrs.leftIndent);
+        if (attrs.rightIndent) style.rightIndent = toPoints(attrs.rightIndent);
+        if (attrs.spaceBefore) style.spaceBefore = toPoints(attrs.spaceBefore);
+        if (attrs.spaceAfter) style.spaceAfter = toPoints(attrs.spaceAfter);
+        if (attrs.bulletAlign) style.bulletAlign = attrs.bulletAlign;
+        if (attrs.bulletType) style.bulletType = attrs.bulletType;
+        if (attrs.bulletColor) style.bulletColor = attrs.bulletColor;
+        if (attrs.bulletFontName) style.bulletFontName = attrs.bulletFontName;
+        if (attrs.bulletFontSize)
+            style.bulletFontSize = toPoints(attrs.bulletFontSize);
+        if (attrs.bulletOffsetY)
+            style.bulletOffsetY = toPoints(attrs.bulletOffsetY);
+        if (attrs.bulletDedent)
+            style.bulletDedent = toPoints(attrs.bulletDedent);
+        if (attrs.bulletDir) style.bulletDir = attrs.bulletDir;
+        if (attrs.bulletFormat) style.bulletFormat = attrs.bulletFormat;
+
+        result.listStyles[name] = style;
     }
 
     parseTableCommand(child) {
