@@ -2,6 +2,18 @@ import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
 import { fontManager } from "../../utils/fonts.js";
 import { deepMerge, replacePlaceholders, normalizeWhitespace } from "../../utils/helpers.js";
+import { expressionEvaluator } from "../../utils/expressions.js";
+
+const NAMED_UNICHARS = {
+  nbsp: "\u00A0",
+  ndash: "\u2013",
+  mdash: "\u2014",
+  emdash: "\u2014",
+  alpha: "\u03B1",
+  beta: "\u03B2",
+  gamma: "\u03B3",
+  delta: "\u03B4",
+};
 
 /**
  * Render paragraph flowables with rich text support
@@ -11,6 +23,7 @@ export class ParagraphRenderer {
     this.doc = pdfDoc;
     this.options = options;
     this._heightCache = new WeakMap();
+    this._warnedUnsupportedInline = new Set();
     this.colorHelper = new ColorHelper(pdfDoc);
   }
 
@@ -334,6 +347,7 @@ export class ParagraphRenderer {
     if (para.firstLineIndent !== null && para.firstLineIndent !== undefined) style.firstLineIndent = para.firstLineIndent;
     if (para.spaceBefore !== null && para.spaceBefore !== undefined) style.spaceBefore = para.spaceBefore;
     if (para.spaceAfter !== null && para.spaceAfter !== undefined) style.spaceAfter = para.spaceAfter;
+    if (para.keepWithNext !== null && para.keepWithNext !== undefined) style.keepWithNext = para.keepWithNext;
     if (para.borderWidth !== undefined) style.borderWidth = para.borderWidth;
     if (para.borderLeftWidth !== undefined) style.borderLeftWidth = para.borderLeftWidth;
     if (para.borderRightWidth !== undefined) style.borderRightWidth = para.borderRightWidth;
@@ -367,13 +381,29 @@ export class ParagraphRenderer {
           text += String(context.pageCount || 1);
           break;
         case "getName":
-          text += context.aliases?.[item.id] || "";
+          text += this._resolveAliasValue(context, item.id, item.indexName, item.default);
           break;
-        case "seq":
+        case "seq": {
           const seqId = item.id || "default";
           const current = (context.sequences?.get(seqId) || 0) + 1;
           context.sequences?.set(seqId, current);
-          text += item.template?.replace("%(seq)s", current) || String(current);
+          this._applySequenceChain(seqId, context);
+          text += this._formatSequenceValue(seqId, current, item.template, context);
+          break;
+        }
+        case "seqDefault":
+          if (!context.sequences?.has(item.id || "default")) {
+            context.sequences?.set(item.id || "default", 0);
+          }
+          break;
+        case "seqReset":
+          context.sequences?.set(item.id || "default", 0);
+          break;
+        case "seqFormat":
+          this._setSequenceFormat(item.id || "default", item.value || "1", context);
+          break;
+        case "seqChain":
+          this._setSequenceChain(item.order || [], context);
           break;
         default:
           if (item.content) {
@@ -395,6 +425,14 @@ export class ParagraphRenderer {
           item.type === "underline" ||
           item.type === "strike" ||
           item.type === "font" ||
+          item.type === "span" ||
+          item.type === "color" ||
+          item.type === "bullet" ||
+          item.type === "greek" ||
+          item.type === "nobr" ||
+          item.type === "onDraw" ||
+          item.type === "img" ||
+          item.type === "index" ||
           item.type === "link" ||
           item.type === "superscript" ||
           item.type === "subscript" ||
@@ -402,8 +440,13 @@ export class ParagraphRenderer {
           item.type === "pageCount" ||
           item.type === "setName" ||
           item.type === "getName" ||
+          item.type === "evalString" ||
+          item.type === "unichar" ||
           item.type === "seq" ||
-          item.type === "seqReset"
+          item.type === "seqDefault" ||
+          item.type === "seqReset" ||
+          item.type === "seqFormat" ||
+          item.type === "seqChain"
         ) {
           return true;
         }
@@ -526,9 +569,13 @@ export class ParagraphRenderer {
         fontName: baseStyle.fontName,
         fontSize: baseStyle.fontSize,
         color: baseStyle.textColor || "black",
+        backColor: null,
         bold: false,
         italic: false,
         underline: false,
+        underlineColor: null,
+        underlineOffset: null,
+        underlineWidth: null,
         strike: false,
         link: null,
         rise: 0,
@@ -570,7 +617,7 @@ export class ParagraphRenderer {
         ? ((font.ascender || font.ascent || 800) / 1000) * segment.fontSize
         : segment.fontSize * 0.8;
 
-      const words = segment.text.split(/(\s+)/);
+      const words = segment.noBreak ? [segment.text] : segment.text.split(/(\s+)/);
 
       for (const word of words) {
         if (!word) continue;
@@ -634,12 +681,17 @@ export class ParagraphRenderer {
       s1.fontName === s2.fontName &&
       s1.fontSize === s2.fontSize &&
       s1.color === s2.color &&
+      s1.backColor === s2.backColor &&
       s1.bold === s2.bold &&
       s1.italic === s2.italic &&
       s1.underline === s2.underline &&
+      s1.underlineColor === s2.underlineColor &&
+      s1.underlineOffset === s2.underlineOffset &&
+      s1.underlineWidth === s2.underlineWidth &&
       s1.strike === s2.strike &&
       s1.link === s2.link &&
-      s1.rise === s2.rise
+      s1.rise === s2.rise &&
+      s1.noBreak === s2.noBreak
     );
   }
 
@@ -674,17 +726,26 @@ export class ParagraphRenderer {
         );
         this.doc.font(fontName).fontSize(segment.fontSize);
         const color = parseColor(segment.color, context.colors);
-        this.applyFillColor(color);
 
         const baselineY = currentY + line.maxAscent;
         const textY = baselineY - segment.ascent + (segment.rise || 0);
+        if (segment.backColor) {
+          const backgroundColor = parseColor(segment.backColor, context.colors);
+          this.doc.save();
+          this.applyFillColor(backgroundColor);
+          this.doc.rect(segX, textY, segment.width, segment.fontSize).fill();
+          this.doc.restore();
+        }
+        this.applyFillColor(color);
         this.doc.text(segment.text, segX, textY, { lineBreak: false });
 
         if (segment.underline) {
-          const underlineY = baselineY + 2;
+          const underlineY = baselineY + (segment.underlineOffset ?? 2);
           this.doc.save();
-          this.applyStrokeColor(color);
-          this.doc.lineWidth(0.5);
+          this.applyStrokeColor(
+            parseColor(segment.underlineColor || segment.color, context.colors)
+          );
+          this.doc.lineWidth(segment.underlineWidth || 0.5);
           this.doc.moveTo(segX, underlineY).lineTo(segX + segment.width, underlineY).stroke();
           this.doc.restore();
         }
@@ -742,7 +803,19 @@ export class ParagraphRenderer {
           segments.push(
             ...this.flattenContent(
               item.content || [],
-              { ...inheritedStyle, underline: true },
+              {
+                ...inheritedStyle,
+                underline: true,
+                underlineColor: item.color || inheritedStyle.underlineColor,
+                underlineOffset:
+                  item.offset !== undefined && item.offset !== null
+                    ? item.offset
+                    : inheritedStyle.underlineOffset,
+                underlineWidth:
+                  item.width !== undefined && item.width !== null
+                    ? item.width
+                    : inheritedStyle.underlineWidth,
+              },
               context
             )
           );
@@ -763,9 +836,81 @@ export class ParagraphRenderer {
                 fontName: item.fontName || item.face || item.name || inheritedStyle.fontName,
                 fontSize: item.fontSize || item.size || inheritedStyle.fontSize,
                 color: item.color || inheritedStyle.color,
+                backColor: item.backColor || inheritedStyle.backColor,
               },
               context
             )
+          );
+          break;
+
+        case "color":
+          segments.push(
+            ...this.flattenContent(
+              item.content || [],
+              {
+                ...inheritedStyle,
+                color: item.value || inheritedStyle.color,
+              },
+              context
+            )
+          );
+          break;
+
+        case "greek":
+          segments.push(
+            ...this.flattenContent(
+              item.content || [],
+              {
+                ...inheritedStyle,
+                fontName: "Symbol",
+              },
+              context
+            )
+          );
+          break;
+
+        case "nobr":
+          segments.push(
+            ...this.flattenContent(
+              item.content || [],
+              {
+                ...inheritedStyle,
+                noBreak: true,
+              },
+              context
+            )
+          );
+          break;
+
+        case "onDraw": {
+          const warningKey = `onDraw:${item.name || ""}:${item.label || ""}`;
+          if (!this._warnedUnsupportedInline.has(warningKey)) {
+            this._warnedUnsupportedInline.add(warningKey);
+            console.warn(
+              `[ParagraphRenderer] Warning: inline onDraw(name=${item.name || ""}, label=${item.label || ""}) is parsed but not implemented.`
+            );
+          }
+          break;
+        }
+
+        case "bullet":
+          this._warnUnsupportedInline(
+            `bullet:${item.bulletFontName || ""}:${item.bulletFontSize || ""}:${item.bulletColor || ""}`,
+            `[ParagraphRenderer] Warning: inline bullet is parsed but not implemented.`
+          );
+          break;
+
+        case "img":
+          this._warnUnsupportedInline(
+            `img:${item.src || ""}:${item.width || ""}:${item.height || ""}`,
+            `[ParagraphRenderer] Warning: inline img(src=${item.src || ""}) is parsed but not implemented.`
+          );
+          break;
+
+        case "index":
+          this._warnUnsupportedInline(
+            `index:${item.name || ""}:${item.format || ""}:${item.offset || ""}`,
+            `[ParagraphRenderer] Warning: inline index(name=${item.name || ""}) is parsed but not implemented.`
           );
           break;
 
@@ -791,8 +936,14 @@ export class ParagraphRenderer {
               item.content || [],
               {
                 ...inheritedStyle,
-                fontSize: inheritedStyle.fontSize * 0.7,
-                rise: -inheritedStyle.fontSize * 0.3,
+                fontSize:
+                  item.size !== undefined && item.size !== null
+                    ? item.size
+                    : inheritedStyle.fontSize * 0.7,
+                rise:
+                  item.rise !== undefined && item.rise !== null
+                    ? -item.rise
+                    : -inheritedStyle.fontSize * 0.3,
               },
               context
             )
@@ -805,8 +956,14 @@ export class ParagraphRenderer {
               item.content || [],
               {
                 ...inheritedStyle,
-                fontSize: inheritedStyle.fontSize * 0.7,
-                rise: inheritedStyle.fontSize * 0.2,
+                fontSize:
+                  item.size !== undefined && item.size !== null
+                    ? item.size
+                    : inheritedStyle.fontSize * 0.7,
+                rise:
+                  item.rise !== undefined && item.rise !== null
+                    ? item.rise
+                    : inheritedStyle.fontSize * 0.2,
               },
               context
             )
@@ -819,8 +976,14 @@ export class ParagraphRenderer {
               item.content || [],
               {
                 ...inheritedStyle,
-                color: item.color || "blue",
-                underline: true,
+                color: item.color || inheritedStyle.color || "blue",
+                fontName: item.fontName || inheritedStyle.fontName,
+                fontSize: item.fontSize || inheritedStyle.fontSize,
+                backColor: item.backColor || inheritedStyle.backColor,
+                underline:
+                  item.underline !== undefined && item.underline !== null
+                    ? !["no", "0", "false", "none"].includes(String(item.underline).toLowerCase())
+                    : true,
                 link: item.url,
               },
               context
@@ -851,20 +1014,69 @@ export class ParagraphRenderer {
         case "getName":
           segments.push({
             type: "text",
-            text: context.aliases?.[item.id] || "",
+            text: this._resolveAliasValue(context, item.id, item.indexName, item.default),
             ...inheritedStyle,
           });
           break;
+
+        case "evalString": {
+          const expression = this.flattenContent(
+            item.content || [],
+            inheritedStyle,
+            context
+          )
+            .filter((segment) => segment.type === "text")
+            .map((segment) => segment.text)
+            .join("");
+          const evaluated = expressionEvaluator.evaluate(expression, {
+            ...context.aliases,
+            pageNumber: context.pageNumber || 1,
+            pageCount: context.pageCount || 1,
+          });
+          segments.push({
+            type: "text",
+            text:
+              evaluated === undefined ||
+              evaluated === null ||
+              (typeof evaluated === "number" && Number.isNaN(evaluated)) ||
+              evaluated === ""
+                ? (item.default ?? "")
+                : String(evaluated),
+            ...inheritedStyle,
+          });
+          break;
+        }
+
+        case "unichar": {
+          const char = this._resolveUnichar(item);
+          if (char) {
+            segments.push({
+              type: "text",
+              text: char,
+              ...inheritedStyle,
+            });
+          }
+          break;
+        }
 
         case "seq": {
           const seqId = item.id || "default";
           const current = (context.sequences?.get(seqId) || 0) + 1;
           context.sequences?.set(seqId, current);
+          this._applySequenceChain(seqId, context);
           segments.push({
             type: "text",
-            text: item.template?.replace("%(seq)s", current) || String(current),
+            text: this._formatSequenceValue(seqId, current, item.template, context),
             ...inheritedStyle,
           });
+          break;
+        }
+
+        case "seqDefault": {
+          const seqId = item.id || "default";
+          if (!context.sequences?.has(seqId)) {
+            context.sequences?.set(seqId, 0);
+          }
           break;
         }
 
@@ -872,9 +1084,24 @@ export class ParagraphRenderer {
           context.sequences?.set(item.id || "default", 0);
           break;
 
+        case "seqFormat":
+          this._setSequenceFormat(item.id || "default", item.value || "1", context);
+          break;
+
+        case "seqChain":
+          this._setSequenceChain(item.order || [], context);
+          break;
+
         case "setName":
           if (context.aliases) {
-            context.aliases[item.id] = item.value;
+            const resolvedValue =
+              item.value !== undefined && item.value !== null
+                ? item.value
+                : this.flattenContent(item.content || [], inheritedStyle, context)
+                  .filter((segment) => segment.type === "text")
+                  .map((segment) => segment.text)
+                  .join("");
+            context.aliases[item.id] = resolvedValue;
           }
           break;
 
@@ -908,5 +1135,177 @@ export class ParagraphRenderer {
     }
 
     return segments.filter((s) => s.type !== "text" || s.text.length > 0);
+  }
+
+  _resolveUnichar(item) {
+    if (item.code) {
+      const normalizedCode = String(item.code).trim();
+      let codePoint = null;
+
+      if (/^&#x[0-9a-f]+;?$/i.test(normalizedCode)) {
+        codePoint = parseInt(normalizedCode.replace(/^&#x/i, "").replace(/;$/, ""), 16);
+      } else if (/^&#\d+;?$/.test(normalizedCode)) {
+        codePoint = parseInt(normalizedCode.replace(/^&#/, "").replace(/;$/, ""), 10);
+      } else if (/^0x[0-9a-f]+$/i.test(normalizedCode)) {
+        codePoint = parseInt(normalizedCode, 16);
+      } else if (/^[0-9a-f]+$/i.test(normalizedCode) && /[a-f]/i.test(normalizedCode)) {
+        codePoint = parseInt(normalizedCode, 16);
+      } else if (/^\d+$/.test(normalizedCode)) {
+        codePoint = parseInt(normalizedCode, 10);
+      }
+
+      if (Number.isInteger(codePoint) && codePoint >= 0) {
+        try {
+          return String.fromCodePoint(codePoint);
+        } catch (_) {
+          return "";
+        }
+      }
+    }
+
+    return item.name ? (NAMED_UNICHARS[item.name] || "") : "";
+  }
+
+  _warnUnsupportedInline(key, message) {
+    if (this._warnedUnsupportedInline.has(key)) {
+      return;
+    }
+    this._warnedUnsupportedInline.add(key);
+    console.warn(message);
+  }
+
+  _resolveAliasValue(context, id, indexName = null, defaultValue = "") {
+    const baseValue = context.aliases?.[id];
+
+    if (!indexName) {
+      return baseValue ?? defaultValue ?? "";
+    }
+
+    const indexValue = context.aliases?.[indexName];
+    const indexKey =
+      indexValue !== undefined && indexValue !== null ? String(indexValue) : "";
+
+    if (
+      baseValue &&
+      typeof baseValue === "object" &&
+      !Array.isArray(baseValue)
+    ) {
+      return baseValue[indexKey] ?? defaultValue ?? "";
+    }
+
+    return defaultValue ?? "";
+  }
+
+  _sequenceFormats(context) {
+    if (!context.sequenceFormats) {
+      context.sequenceFormats = new Map();
+    }
+    return context.sequenceFormats;
+  }
+
+  _sequenceChains(context) {
+    if (!context.sequenceChains) {
+      context.sequenceChains = new Map();
+    }
+    return context.sequenceChains;
+  }
+
+  _setSequenceFormat(seqId, format, context) {
+    this._sequenceFormats(context).set(seqId, format || "1");
+  }
+
+  _setSequenceChain(order, context) {
+    if (!Array.isArray(order) || order.length === 0) return;
+    const chains = this._sequenceChains(context);
+    for (let i = 0; i < order.length - 1; i++) {
+      const current = order[i];
+      const next = order[i + 1];
+      if (!chains.has(current)) {
+        chains.set(current, []);
+      }
+      chains.get(current).push(next);
+    }
+  }
+
+  _applySequenceChain(seqId, context, visited = new Set()) {
+    if (visited.has(seqId)) return;
+    visited.add(seqId);
+
+    const dependents = this._sequenceChains(context).get(seqId) || [];
+    for (const dependentId of dependents) {
+      context.sequences?.set(dependentId, 0);
+      this._applySequenceChain(dependentId, context, visited);
+    }
+  }
+
+  _formatSequenceValue(seqId, value, template, context) {
+    const format = this._sequenceFormats(context).get(seqId) || "1";
+    const formatted = this._formatSequenceNumber(value, format);
+    return template?.replace("%(seq)s", formatted) || formatted;
+  }
+
+  _formatSequenceNumber(value, format) {
+    switch (format) {
+      case "i":
+        return this._toRoman(value).toLowerCase();
+      case "I":
+        return this._toRoman(value);
+      case "a":
+        return this._toAlpha(value).toLowerCase();
+      case "A":
+        return this._toAlpha(value);
+      case "1":
+      default:
+        return String(value);
+    }
+  }
+
+  _toRoman(value) {
+    const number = Number(value);
+    if (!Number.isInteger(number) || number <= 0) {
+      return String(value);
+    }
+
+    const numerals = [
+      [1000, "M"],
+      [900, "CM"],
+      [500, "D"],
+      [400, "CD"],
+      [100, "C"],
+      [90, "XC"],
+      [50, "L"],
+      [40, "XL"],
+      [10, "X"],
+      [9, "IX"],
+      [5, "V"],
+      [4, "IV"],
+      [1, "I"],
+    ];
+
+    let remainder = number;
+    let result = "";
+    for (const [amount, symbol] of numerals) {
+      while (remainder >= amount) {
+        result += symbol;
+        remainder -= amount;
+      }
+    }
+    return result;
+  }
+
+  _toAlpha(value) {
+    const number = Number(value);
+    if (!Number.isInteger(number) || number <= 0) {
+      return String(value);
+    }
+
+    let current = number;
+    let result = "";
+    while (current > 0) {
+      current -= 1;
+      result = String.fromCharCode(65 + (current % 26)) + result;
+      current = Math.floor(current / 26);
+    }
+    return result;
   }
 }

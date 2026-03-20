@@ -45,4 +45,27 @@ describe("Page Size and Template Switching", () => {
     expect(doc.page.width).toBe(842);
     expect(doc.page.height).toBe(595);
   });
+
+  test("PageRenderer applies pageTemplate rotation to the page dictionary", async () => {
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const parsedDoc = {
+      templates: {
+        rotated: {
+          id: "rotated",
+          pageSize: [595, 842],
+          rotation: 270,
+          frames: [{ id: "f1", x: 0, y: 0, width: 500, height: 700 }],
+        },
+      },
+      defaultTemplate: "rotated",
+      styles: {},
+      colors: {},
+    };
+
+    const renderer = new PageRenderer(doc, parsedDoc);
+    await renderer.startNewPage();
+    await renderer._ensurePage();
+
+    expect(doc.page.dictionary.data.Rotate).toBe(270);
+  });
 });

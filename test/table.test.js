@@ -1,5 +1,6 @@
 import { RML2PDF } from "../src/index.js";
 import { TableRenderer } from "../src/renderer/flowables/TableRenderer.js";
+import PDFDocument from "pdfkit";
 
 describe("Table Rendering", () => {
     test("renders table with automatic and fixed column widths", async () => {
@@ -235,5 +236,141 @@ describe("Table Rendering", () => {
         const buffer = await rml2pdf.fromString(rml);
         expect(buffer).toBeInstanceOf(Buffer);
         expect(buffer.length).toBeGreaterThan(0);
+    });
+
+    test("renders tables with inline blockTableStyle commands", async () => {
+        const rml = `
+        <document>
+          <story>
+            <blockTable colWidths="100,100,100">
+              <blockTableStyle id="inlineStyle">
+                <lineStyle kind="GRID" colorName="black" thickness="0.5" start="0,0" stop="-1,-1"/>
+                <blockBackground start="0,0" stop="-1,0" colorName="lightgrey"/>
+                <blockSpan start="0,1" stop="1,1"/>
+              </blockTableStyle>
+              <tr>
+                <td>Header 1</td>
+                <td>Header 2</td>
+                <td>Header 3</td>
+              </tr>
+              <tr>
+                <td>Merged</td>
+                <td></td>
+                <td>Tail</td>
+              </tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF();
+        const buffer = await rml2pdf.fromString(rml);
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(buffer.length).toBeGreaterThan(0);
+    });
+
+    test("blockNosplit prevents splitting inside protected row ranges", async () => {
+        const renderer = new TableRenderer({});
+        const table = {
+            rows: [
+                [{ content: [{ type: "para", content: [{ type: "text", text: "R1" }], style: "Normal" }], colspan: 1, rowspan: 1 }],
+                [{ content: [{ type: "para", content: [{ type: "text", text: "R2" }], style: "Normal" }], colspan: 1, rowspan: 1 }],
+                [{ content: [{ type: "para", content: [{ type: "text", text: "R3" }], style: "Normal" }], colspan: 1, rowspan: 1 }],
+                [{ content: [{ type: "para", content: [{ type: "text", text: "R4" }], style: "Normal" }], colspan: 1, rowspan: 1 }],
+            ],
+            style: "nosplitStyle",
+            repeatRows: 0,
+            spaceBefore: 0,
+            spaceAfter: 0,
+        };
+        const context = {
+            styles: {
+                Normal: { fontName: "Helvetica", fontSize: 10, leading: 12, spaceBefore: 0, spaceAfter: 0 },
+            },
+            tableStyles: {
+                nosplitStyle: {
+                    commands: [{ type: "NOSPLIT", start: [0, 1], stop: [0, 2] }],
+                },
+            },
+        };
+
+        const split = await renderer.split(table, 200, 30, context, null);
+
+        expect(split).not.toBeNull();
+        expect(split[0].rows).toHaveLength(1);
+        expect(split[1].rows).toHaveLength(3);
+    });
+
+    test("roundedCorners uses rounded outer table borders", async () => {
+        const roundedRectSpy = jest
+            .spyOn(PDFDocument.prototype, "roundedRect");
+
+        try {
+            const rml = `
+        <document>
+          <stylesheet>
+            <blockTableStyle id="roundedStyle">
+              <lineStyle kind="BOX" colorName="black" thickness="1" start="0,0" stop="-1,-1"/>
+              <roundedCorners radii="8,8,8,8"/>
+            </blockTableStyle>
+          </stylesheet>
+          <story>
+            <blockTable style="roundedStyle" colWidths="100,100">
+              <tr><td>A</td><td>B</td></tr>
+              <tr><td>C</td><td>D</td></tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+            const rml2pdf = new RML2PDF();
+            const buffer = await rml2pdf.fromString(rml);
+
+            expect(buffer).toBeInstanceOf(Buffer);
+            expect(roundedRectSpy).toHaveBeenCalledWith(
+                expect.any(Number),
+                expect.any(Number),
+                expect.any(Number),
+                expect.any(Number),
+                8,
+            );
+        } finally {
+            roundedRectSpy.mockRestore();
+        }
+    });
+
+    test("warns when blockDirection and blockShaping are parsed but unsupported", async () => {
+        const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+        try {
+            const rml = `
+        <document>
+          <stylesheet>
+            <blockTableStyle id="directionalStyle">
+              <blockDirection start="0,0" stop="-1,-1" direction="RTL"/>
+              <blockShaping start="0,0" stop="-1,-1" shaping="arabic"/>
+            </blockTableStyle>
+          </stylesheet>
+          <story>
+            <blockTable style="directionalStyle" colWidths="100,100">
+              <tr><td>A</td><td>B</td></tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+            const rml2pdf = new RML2PDF();
+            const buffer = await rml2pdf.fromString(rml);
+
+            expect(buffer).toBeInstanceOf(Buffer);
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining("table style command DIRECTION")
+            );
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining("table style command SHAPING")
+            );
+        } finally {
+            warnSpy.mockRestore();
+        }
     });
 });

@@ -26,7 +26,7 @@ export class PreRenderer {
             return height;
         }
 
-        const style = context.styles?.[pre.style] || context.styles?.Code || {};
+        const style = this.resolveStyle(pre, context);
         const fontName = pre.fontName || style.fontName || "Courier";
         const fontSize = pre.fontSize || style.fontSize || 9;
         const leading = style.leading || fontSize * 1.2;
@@ -103,7 +103,7 @@ export class PreRenderer {
     }
 
     calculateHeight(pre, width, context) {
-        const style = context.styles?.[pre.style] || context.styles?.Code || {};
+        const style = this.resolveStyle(pre, context);
         const fontName = pre.fontName || style.fontName || "Courier";
         const fontSize = pre.fontSize || style.fontSize || 9;
         const leading = style.leading || fontSize * 1.2;
@@ -140,6 +140,17 @@ export class PreRenderer {
         const hasAnyVisibleBorder = style.backColor || borderWidth > 0 || borderTopWidth > 0 || borderBottomWidth > 0 || borderLeftWidth > 0 || borderRightWidth > 0;
         const extraVertical = hasAnyVisibleBorder ? (padding * 2) + borderTopWidth + borderBottomWidth : 0;
         return spaceBefore + totalTextHeight + extraVertical + spaceAfter;
+    }
+
+    resolveStyle(pre, context) {
+        const baseStyle = context.styles?.[pre.style] || context.styles?.Code || {};
+        return {
+            ...baseStyle,
+            fontName: pre.fontName || baseStyle.fontName,
+            fontSize: pre.fontSize || baseStyle.fontSize,
+            spaceBefore: pre.spaceBefore ?? baseStyle.spaceBefore ?? 0,
+            spaceAfter: pre.spaceAfter ?? baseStyle.spaceAfter ?? 0,
+        };
     }
 
     dedentText(text) {

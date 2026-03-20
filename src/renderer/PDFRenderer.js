@@ -71,7 +71,7 @@ export class PDFRenderer {
         await pageRenderer.startNewPage();
 
         // Render all story elements
-        for (const element of this.parsedDoc.story) {
+        for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
             await pageRenderer.renderFlowable(element);
         }
 
@@ -110,7 +110,7 @@ export class PDFRenderer {
         await pageRenderer.startNewPage();
 
         // Render all story elements in dry run mode
-        for (const element of this.parsedDoc.story) {
+        for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
             await pageRenderer.renderFlowable(element);
         }
 
@@ -128,10 +128,6 @@ export class PDFRenderer {
             this.parsedDoc.templates[defaultTemplateName];
         const pageSize = template?.pageSize || [595, 842];
 
-        if (template?.rotation) {
-            console.warn(`[PDFRenderer] Warning: pageTemplate rotation=${template.rotation} is parsed but not applied by this renderer.`);
-        }
-
         const options = {
             size: pageSize,
             margins: { top: 0, bottom: 0, left: 0, right: 0 },
@@ -148,6 +144,41 @@ export class PDFRenderer {
         }
 
         return new PDFDocument(options);
+    }
+
+    _flowableKeepWithNext(element) {
+        if (!element) return false;
+        if (element.keepWithNext !== undefined && element.keepWithNext !== null) {
+            return Boolean(element.keepWithNext);
+        }
+
+        if (element.type === "para") {
+            const styleName = element.style || "Normal";
+            const style = this.parsedDoc.styles?.[styleName];
+            return Boolean(style?.keepWithNext);
+        }
+
+        return false;
+    }
+
+    _buildStoryFlowables(story = []) {
+        const batched = [];
+
+        for (let i = 0; i < story.length; i++) {
+            const group = [story[i]];
+
+            while (i < story.length - 1 && this._flowableKeepWithNext(story[i])) {
+                group.push(story[++i]);
+            }
+
+            batched.push(
+                group.length === 1
+                    ? group[0]
+                    : { type: "keepTogether", children: group }
+            );
+        }
+
+        return batched;
     }
 
     registerFonts(doc) {

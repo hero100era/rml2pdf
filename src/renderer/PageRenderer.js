@@ -32,6 +32,8 @@ export class PageRenderer {
     // so we can ensure the page is created exactly once later in renderWithOverflow.
     this._frameChanged = false;
     this._suppressOverflowAdvance = false;
+    this._annotationBoundsStack = [];
+    this._warnedUnsupportedFeatures = new Set();
 
     // Position tracking
     this.currentY = 0;
@@ -117,6 +119,14 @@ export class PageRenderer {
         size: this.currentTemplate.pageSize,
         margins: { top: 0, bottom: 0, left: 0, right: 0 },
       });
+      const normalizedRotation = ((this.currentTemplate?.rotation || 0) % 360 + 360) % 360;
+      if ([90, 180, 270].includes(normalizedRotation) && this.doc.page?.dictionary?.data) {
+        this.doc.page.dictionary.data.Rotate = normalizedRotation;
+      } else if (normalizedRotation !== 0) {
+        console.warn(
+          `[PageRenderer] Warning: pageTemplate rotation=${this.currentTemplate.rotation} is not a supported right-angle rotation.`
+        );
+      }
       // Ensure common test helpers that inspect `doc._pages` can find the internal buffer.
       // PDFKit internally stores pages in `_pageBuffer`; make a shallow alias so tests
       // referencing `doc._pages` behave consistently.
@@ -339,11 +349,15 @@ export class PageRenderer {
    */
   async renderFlowable(element) {
     if (!element) return 0;
+    const startX = this.frameLeft;
+    const startY = this.currentY;
+    const startWidth = this.frameWidth;
+    const startPageNumber = this.pageNumber;
 
     // Check if it's a standard flowable from the registry
     const renderer = this.rendererRegistry.getRenderer(element.type);
     if (renderer) {
-      return this.renderWithOverflow(async () => {
+      const height = await this.renderWithOverflow(async () => {
         const requiredHeight = await renderer.calculateHeight(
           element,
           this.frameWidth,
@@ -417,6 +431,14 @@ export class PageRenderer {
           this
         );
       });
+      this._recordAnnotationBounds(
+        startX,
+        startY,
+        startWidth,
+        height,
+        startPageNumber
+      );
+      return height;
     }
 
     // Special handling for non-registry/container flowables
@@ -483,8 +505,36 @@ export class PageRenderer {
         return this.renderImageAndFlowables(element);
 
       case "namedString":
+        if (element.discard) {
+          this._warnUnsupportedFeature(
+            `namedString:discard:${element.id || ""}`,
+            `[PageRenderer] Warning: namedString discard=\"1\" is parsed but does not have distinct behavior in this renderer.`
+          );
+        }
+        this._setAliasValue(
+          element.id,
+          this._resolveNamedStringValue(element),
+          element.indexName,
+          {
+          newOnly: element.newOnly,
+          }
+        );
+        return 0;
+
       case "alias":
-        this.context.aliases[element.id] = element.value;
+        this._setAliasValue(element.id, element.value);
+        return 0;
+
+      case "name":
+        this._setAliasValue(element.id, element.value);
+        return 0;
+
+      case "setName":
+        this._setAliasValue(element.id, element.value);
+        return 0;
+
+      case "seqReset":
+        this.context.sequences.set(element.id || "default", 0);
         return 0;
 
       case "bookmark":
@@ -523,6 +573,13 @@ export class PageRenderer {
             );
           }
         }
+        return 0;
+
+      case "showIndex":
+        this._warnUnsupportedFeature(
+          `showIndex:${element.name || ""}:${element.style || ""}:${element.tableStyle || ""}`,
+          `[PageRenderer] Warning: showIndex(name=${element.name || ""}) is parsed but not implemented.`
+        );
         return 0;
 
       case "link":
@@ -697,6 +754,115 @@ export class PageRenderer {
     }
   }
 
+  _pushAnnotationBoundsCollector() {
+    this._annotationBoundsStack.push([]);
+  }
+
+  _popAnnotationBoundsCollector() {
+    return this._annotationBoundsStack.pop() || [];
+  }
+
+  _recordAnnotationBounds(x, y, width, height, pageNumber = this.pageNumber) {
+    if (this._annotationBoundsStack.length === 0) return;
+    if (!(width > 0) || !(height > 0)) return;
+
+    this._annotationBoundsStack[this._annotationBoundsStack.length - 1].push({
+      pageNumber,
+      x,
+      y,
+      width,
+      height,
+    });
+  }
+
+  _getAnnotationBounds(rects, fallback) {
+    if (!rects || rects.length === 0) {
+      return fallback;
+    }
+
+    const firstPageNumber = rects[0].pageNumber;
+    const samePageRects = rects.filter((rect) => rect.pageNumber === firstPageNumber);
+    if (samePageRects.length === 0) {
+      return fallback;
+    }
+
+    const minX = Math.min(...samePageRects.map((rect) => rect.x));
+    const minY = Math.min(...samePageRects.map((rect) => rect.y));
+    const maxX = Math.max(...samePageRects.map((rect) => rect.x + rect.width));
+    const maxY = Math.max(...samePageRects.map((rect) => rect.y + rect.height));
+
+    return {
+      pageNumber: firstPageNumber,
+      x: minX,
+      y: minY,
+      width: maxX - minX,
+      height: maxY - minY,
+    };
+  }
+
+  _cloneFlowableWithSpacing(flowable, spacing = {}) {
+    return {
+      ...flowable,
+      ...(spacing.spaceBefore !== undefined ? { spaceBefore: spacing.spaceBefore } : {}),
+      ...(spacing.spaceAfter !== undefined ? { spaceAfter: spacing.spaceAfter } : {}),
+    };
+  }
+
+  _getFlowableSpacing(flowable) {
+    if (!flowable) {
+      return { spaceBefore: 0, spaceAfter: 0 };
+    }
+
+    if (flowable.type === "para") {
+      const paragraphRenderer = this.rendererRegistry.getRenderer("para");
+      const style = paragraphRenderer?.resolveStyle
+        ? paragraphRenderer.resolveStyle(flowable, this.context)
+        : {};
+      return {
+        spaceBefore: style.spaceBefore || 0,
+        spaceAfter: style.spaceAfter || 0,
+      };
+    }
+
+    if (flowable.type === "pre") {
+      const preRenderer = this.rendererRegistry.getRenderer("pre");
+      const style = preRenderer?.resolveStyle
+        ? preRenderer.resolveStyle(flowable, this.context)
+        : (this.context.styles?.[flowable.style] || this.context.styles?.Code || {});
+      return {
+        spaceBefore: style.spaceBefore || 0,
+        spaceAfter: style.spaceAfter || 0,
+      };
+    }
+
+    return {
+      spaceBefore: flowable.spaceBefore || 0,
+      spaceAfter: flowable.spaceAfter || 0,
+    };
+  }
+
+  _mergeAdjacentFlowableSpacing(children) {
+    if (!children || children.length === 0) return [];
+
+    const mergedChildren = [];
+    let previousSpaceAfter = 0;
+
+    for (const child of children) {
+      const { spaceBefore, spaceAfter } = this._getFlowableSpacing(child);
+      const adjustedSpaceBefore =
+        mergedChildren.length === 0
+          ? spaceBefore
+          : Math.max(0, spaceBefore - previousSpaceAfter);
+
+      mergedChildren.push(
+        this._cloneFlowableWithSpacing(child, { spaceBefore: adjustedSpaceBefore })
+      );
+      previousSpaceAfter = spaceAfter;
+    }
+
+    return mergedChildren;
+  }
+
   async _calculateFlowablesHeight(children, width) {
     let totalHeight = 0;
     for (const child of children) {
@@ -794,6 +960,9 @@ export class PageRenderer {
     const savedFrameWidth = this.frameWidth;
     const savedFrameBottom = this.frameBottom;
     const mode = (element.mode || "shrink").toLowerCase();
+    const children = element.mergeSpace
+      ? this._mergeAdjacentFlowableSpacing(element.children)
+      : element.children;
 
     if (element.maxWidth) {
       this.frameWidth = Math.min(this.frameWidth, element.maxWidth);
@@ -801,7 +970,7 @@ export class PageRenderer {
 
     const effectiveMaxHeight = element.maxHeight || (this.frameBottom - this.currentY);
     const estimatedHeight = await this._calculateFlowablesHeight(
-      element.children,
+      children,
       this.frameWidth
     );
 
@@ -811,10 +980,6 @@ export class PageRenderer {
           `keepInFrame overflow: content height ${estimatedHeight.toFixed(2)} exceeds maxHeight ${effectiveMaxHeight.toFixed(2)}`
         );
       }
-    }
-
-    if (element.mergeSpace) {
-      this.log("keepInFrame mergeSpace is parsed but not implemented.");
     }
 
     if (element.maxHeight && mode !== "overflow") {
@@ -829,7 +994,7 @@ export class PageRenderer {
           .clip();
       }
       try {
-        await this._renderChildrenTruncated(element.children, element.maxHeight);
+        await this._renderChildrenTruncated(children, element.maxHeight);
       } finally {
         if (!this.dryRun) {
           this.doc.restore();
@@ -837,9 +1002,9 @@ export class PageRenderer {
       }
     } else if (mode === "shrink" && element.maxHeight && estimatedHeight > effectiveMaxHeight) {
       const scaleFactor = Math.max(0.01, effectiveMaxHeight / estimatedHeight);
-      await this._renderChildrenScaled(element.children, scaleFactor, element.maxHeight);
+      await this._renderChildrenScaled(children, scaleFactor, element.maxHeight);
     } else {
-      for (const child of element.children) {
+      for (const child of children) {
         await this.renderFlowable(child);
       }
     }
@@ -874,6 +1039,8 @@ export class PageRenderer {
     const startY = this.currentY;
     const savedFrameWidth = this.frameWidth;
     const savedFrameBottom = this.frameBottom;
+    const savedSuppressOverflow = this._suppressOverflowAdvance;
+    await this._ensurePage();
 
     if (element.width) {
       this.frameWidth = Math.min(this.frameWidth, element.width);
@@ -882,8 +1049,24 @@ export class PageRenderer {
       this.frameBottom = Math.min(this.frameBottom, startY + element.height);
     }
 
-    for (const child of element.children) {
-      await this.renderFlowable(child);
+    this._suppressOverflowAdvance = true;
+
+    if (element.height && !this.dryRun) {
+      this.doc.save();
+      this.doc
+        .rect(this.frameLeft, startY, this.frameWidth, element.height)
+        .clip();
+    }
+
+    try {
+      for (const child of element.children) {
+        await this.renderFlowable(child);
+      }
+    } finally {
+      if (element.height && !this.dryRun) {
+        this.doc.restore();
+      }
+      this._suppressOverflowAdvance = savedSuppressOverflow;
     }
 
     this.frameWidth = savedFrameWidth;
@@ -968,54 +1151,74 @@ export class PageRenderer {
    */
   async renderLink(element) {
     const startY = this.currentY;
+    const startX = this.frameLeft;
+    const startWidth = this.frameWidth;
+    const startPageNumber = this.pageNumber;
     await this._ensurePage();
+    this._pushAnnotationBoundsCollector();
 
-    // Render child content
-    for (const child of element.children) {
-      await this.renderFlowable(child);
-    }
-
-    const endY = this.currentY;
-    const height = endY - startY;
-    const annotationHeight = Math.max(height, DEFAULT_SPACER_LENGTH);
-
-    if (element.boxStrokeWidth || element.boxStrokeColor) {
-      this.doc.save();
-      if (element.boxStrokeColor) {
-        this.doc.strokeColor(element.boxStrokeColor);
+    try {
+      for (const child of element.children) {
+        await this.renderFlowable(child);
       }
-      this.doc.lineWidth(element.boxStrokeWidth || 1);
-      if (element.boxStrokeDashArray) {
-        const parts = String(element.boxStrokeDashArray)
-          .split(/[\s,]+/)
-          .map(parseFloat)
-          .filter((n) => !isNaN(n));
-        if (parts.length > 0) {
-          this.doc.dash(parts[0], { space: parts[1] || parts[0] });
+    } finally {
+      const rects = this._popAnnotationBoundsCollector();
+      const fallbackBounds = {
+        pageNumber: startPageNumber,
+        x: startX,
+        y: startY,
+        width: startWidth,
+        height: Math.max(this.currentY - startY, DEFAULT_SPACER_LENGTH),
+      };
+      const annotationBounds = this._getAnnotationBounds(rects, fallbackBounds);
+
+      if (element.boxStrokeWidth || element.boxStrokeColor) {
+        this.doc.save();
+        if (element.boxStrokeColor) {
+          this.doc.strokeColor(element.boxStrokeColor);
         }
+        this.doc.lineWidth(element.boxStrokeWidth || 1);
+        if (element.boxStrokeDashArray) {
+          const parts = String(element.boxStrokeDashArray)
+            .split(/[\s,]+/)
+            .map(parseFloat)
+            .filter((n) => !isNaN(n));
+          if (parts.length > 0) {
+            this.doc.dash(parts[0], { space: parts[1] || parts[0] });
+          }
+        }
+        this.doc
+          .rect(
+            annotationBounds.x,
+            annotationBounds.y,
+            annotationBounds.width,
+            annotationBounds.height
+          )
+          .stroke();
+        this.doc.restore();
       }
-      this.doc.rect(this.frameLeft, startY, this.frameWidth, annotationHeight).stroke();
-      this.doc.restore();
-    }
 
-    // Add link annotation over the area
-    if (element.url) {
-      this.doc.link(
-        this.frameLeft,
-        startY,
-        this.frameWidth,
-        annotationHeight,
-        element.url,
-      );
-    } else if (element.destination) {
-      // Internal link (to a named destination)
-      this.doc.goTo(
-        this.frameLeft,
-        startY,
-        this.frameWidth,
-        annotationHeight,
-        element.destination,
-      );
+      if (element.url) {
+        this.doc.link(
+          annotationBounds.x,
+          annotationBounds.y,
+          annotationBounds.width,
+          annotationBounds.height,
+          element.url,
+        );
+      } else if (element.destination) {
+        this.doc.goTo(
+          annotationBounds.x,
+          annotationBounds.y,
+          annotationBounds.width,
+          annotationBounds.height,
+          element.destination,
+        );
+      }
+
+      if (rects.some((rect) => rect.pageNumber !== annotationBounds.pageNumber)) {
+        this.log("link wrapper content crossed a page boundary; annotation bounds were limited to the first page.");
+      }
     }
 
     return 0;
@@ -1026,5 +1229,56 @@ export class PageRenderer {
    */
   setPageCount(count) {
     this.context.pageCount = count;
+  }
+
+  _setAliasValue(id, value, indexName = null, options = {}) {
+    if (!id) return;
+    const { newOnly = false } = options;
+
+    if (!indexName) {
+      if (newOnly && this.context.aliases[id] !== undefined) {
+        return;
+      }
+      this.context.aliases[id] = value;
+      return;
+    }
+
+    const indexValue = this.context.aliases[indexName];
+    const indexKey =
+      indexValue !== undefined && indexValue !== null ? String(indexValue) : "";
+
+    if (
+      !this.context.aliases[id] ||
+      typeof this.context.aliases[id] !== "object" ||
+      Array.isArray(this.context.aliases[id])
+    ) {
+      this.context.aliases[id] = {};
+    }
+
+    if (newOnly && this.context.aliases[id][indexKey] !== undefined) {
+      return;
+    }
+    this.context.aliases[id][indexKey] = value;
+  }
+
+  _resolveNamedStringValue(element) {
+    if (!element?.content || element.content.length === 0) {
+      return element?.value || "";
+    }
+
+    const paragraphRenderer = this.rendererRegistry.getRenderer("para");
+    if (!paragraphRenderer?.getPlainText) {
+      return element.value || "";
+    }
+
+    return paragraphRenderer.getPlainText(element.content, this.context);
+  }
+
+  _warnUnsupportedFeature(key, message) {
+    if (this._warnedUnsupportedFeatures.has(key)) {
+      return;
+    }
+    this._warnedUnsupportedFeatures.add(key);
+    console.warn(message);
   }
 }

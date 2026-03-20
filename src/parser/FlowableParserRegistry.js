@@ -11,13 +11,13 @@ import { ListParser } from "./flowables/ListParser.js";
  * Registry for flowable parsers to decouple StoryParser from specific implementations
  */
 export class FlowableParserRegistry {
-    constructor(storyParser) {
+    constructor(storyParser, options = {}) {
         this.storyParser = storyParser;
         this.parsers = new Map();
 
         // Initialize sub-parsers
         this.paraParser = new ParagraphParser(storyParser.richTextParser);
-        this.tableParser = new TableParser(storyParser, storyParser.richTextParser);
+        this.tableParser = new TableParser(storyParser, storyParser.richTextParser, options);
         this.imageParser = new ImageParser();
         this.preParser = new PreParser();
         this.illustrationParser = new IllustrationParser(storyParser.graphicsParser);
@@ -134,21 +134,21 @@ export class FlowableParserRegistry {
             const attrs = el.$ || {};
             return this.paraParser.parse({
                 ...el,
-                $: { ...attrs, style: attrs.style || "Heading3" },
+                $: { ...attrs, style: attrs.style || "Heading4" },
             });
         });
         this.register("h5", (el) => {
             const attrs = el.$ || {};
             return this.paraParser.parse({
                 ...el,
-                $: { ...attrs, style: attrs.style || "Heading3" },
+                $: { ...attrs, style: attrs.style || "Heading5" },
             });
         });
         this.register("h6", (el) => {
             const attrs = el.$ || {};
             return this.paraParser.parse({
                 ...el,
-                $: { ...attrs, style: attrs.style || "Heading3" },
+                $: { ...attrs, style: attrs.style || "Heading6" },
             });
         });
         this.register("indent", (el) => {
@@ -188,10 +188,24 @@ export class FlowableParserRegistry {
         });
         this.register("namedString", (el) => {
             const attrs = el.$ || {};
+            const content = this.storyParser.richTextParser.parse(el.$$ || el._text || el._);
             return {
                 type: "namedString",
                 id: attrs.id,
-                value: getTextContent(el) || attrs.value || "",
+                default: attrs.default,
+                newOnly: parseBool(attrs.new, false),
+                discard: parseBool(attrs.discard, false),
+                indexName: attrs.indexName,
+                content,
+                value: getTextContent(el) || attrs.value || attrs.default || "",
+            };
+        });
+        this.register("name", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "name",
+                id: attrs.id || attrs.name,
+                value: attrs.value || getTextContent(el) || "",
             };
         });
         this.register("alias", (el) => {
@@ -257,6 +271,31 @@ export class FlowableParserRegistry {
                 key: attrs.key,
                 level: parseInt(attrs.level || "0", 10),
                 closed: parseBool(attrs.closed, false),
+            };
+        });
+        this.register("showIndex", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "showIndex",
+                name: attrs.name,
+                dot: attrs.dot,
+                style: attrs.style,
+                tableStyle: attrs.tableStyle,
+            };
+        });
+        this.register("setName", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "setName",
+                id: attrs.id || attrs.name,
+                value: attrs.value || getTextContent(el) || "",
+            };
+        });
+        this.register("seqReset", (el) => {
+            const attrs = el.$ || {};
+            return {
+                type: "seqReset",
+                id: attrs.id || attrs.name || "default",
             };
         });
         this.register("link", (el) => {

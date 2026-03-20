@@ -1,13 +1,15 @@
 import { ensureArray, parseBool, getTextContent } from "../../utils/helpers.js";
 import { toPoints } from "../../utils/units.js";
+import { StyleParser } from "../StyleParser.js";
 
 /**
  * Parser for table elements
  */
 export class TableParser {
-    constructor(storyParser, richTextParser) {
+    constructor(storyParser, richTextParser, options = {}) {
         this.storyParser = storyParser;
         this.richTextParser = richTextParser;
+        this.styleParser = new StyleParser(options);
     }
 
     parse(element) {
@@ -48,7 +50,24 @@ export class TableParser {
             vAlign: (attrs.vAlign || "TOP").toUpperCase(),
             spaceBefore: toPoints(attrs.spaceBefore || 0),
             spaceAfter: toPoints(attrs.spaceAfter || 0),
+            styleCommands: this.parseInlineTableStyle(element),
         };
+    }
+
+    parseInlineTableStyle(element) {
+        const commands = [];
+        const children = element.$$ || [];
+
+        for (const child of children) {
+            if (child["#name"] !== "blockTableStyle") continue;
+
+            for (const styleChild of child.$$ || []) {
+                const cmd = this.styleParser.parseTableCommand(styleChild);
+                if (cmd) commands.push(cmd);
+            }
+        }
+
+        return commands;
     }
 
     parseTableCell(cell) {

@@ -1,5 +1,6 @@
 import { RML2PDF } from "../src/index.js";
 import { PageRenderer } from "../src/renderer/PageRenderer.js";
+import PDFDocument from "pdfkit";
 
 describe("Miscellaneous Flowables", () => {
     test("renders spacer and horizontal rule", async () => {
@@ -157,6 +158,99 @@ delta</pre>
 
             expect(buffer).toBeInstanceOf(Buffer);
             expect(buffer.length).toBeGreaterThan(0);
+            expect(nextFrameSpy).not.toHaveBeenCalled();
+        } finally {
+            nextFrameSpy.mockRestore();
+        }
+    });
+
+    test("keepInFrame mergeSpace collapses adjacent flowable spacing", async () => {
+        const oversizedRml = `
+        <document>
+          <story>
+            <keepInFrame maxHeight="40" onOverflow="error">
+              <para spaceAfter="12">First line</para>
+              <para spaceBefore="12">Second line</para>
+            </keepInFrame>
+          </story>
+        </document>
+        `;
+
+        const mergedRml = `
+        <document>
+          <story>
+            <keepInFrame maxHeight="40" onOverflow="error" mergeSpace="true">
+              <para spaceAfter="12">First line</para>
+              <para spaceBefore="12">Second line</para>
+            </keepInFrame>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF();
+        await expect(rml2pdf.fromString(oversizedRml)).rejects.toThrow(/keepInFrame overflow/);
+
+        const buffer = await rml2pdf.fromString(mergedRml);
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(buffer.length).toBeGreaterThan(0);
+    });
+
+    test("link wrapper annotations use rendered child bounds", async () => {
+        const linkSpy = jest
+            .spyOn(PDFDocument.prototype, "link")
+            .mockImplementation(() => {});
+
+        try {
+            const rml = `
+        <document>
+          <story>
+            <link url="https://example.com" boxStrokeWidth="1" boxStrokeColor="blue">
+              <fixedSize width="120">
+                <para>Bounded link area</para>
+              </fixedSize>
+            </link>
+          </story>
+        </document>
+        `;
+
+            const rml2pdf = new RML2PDF();
+            const buffer = await rml2pdf.fromString(rml);
+
+            expect(buffer).toBeInstanceOf(Buffer);
+            expect(linkSpy).toHaveBeenCalledWith(
+                expect.any(Number),
+                expect.any(Number),
+                120,
+                expect.any(Number),
+                "https://example.com",
+            );
+        } finally {
+            linkSpy.mockRestore();
+        }
+    });
+
+    test("fixedSize clips oversized content without advancing frames", async () => {
+        const nextFrameSpy = jest
+            .spyOn(PageRenderer.prototype, "nextFrame")
+            .mockResolvedValue(undefined);
+
+        try {
+            const rml = `
+        <document>
+          <story>
+            <fixedSize width="180" height="24">
+              <para>Line one</para>
+              <para>Line two</para>
+              <para>Line three</para>
+            </fixedSize>
+          </story>
+        </document>
+        `;
+
+            const rml2pdf = new RML2PDF();
+            const buffer = await rml2pdf.fromString(rml);
+
+            expect(buffer).toBeInstanceOf(Buffer);
             expect(nextFrameSpy).not.toHaveBeenCalled();
         } finally {
             nextFrameSpy.mockRestore();

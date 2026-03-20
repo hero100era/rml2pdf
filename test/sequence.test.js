@@ -57,4 +57,40 @@ describe("Sequence Numbering", () => {
         renderer.getPlainText(para.content, context);
         expect(context.sequences.get("test")).toBe(2); // This confirms it increments every time it's called
     });
+
+    test("seqChain resets dependent sequences when a parent sequence increments", async () => {
+        const { ParagraphRenderer } = await import("../src/renderer/flowables/ParagraphRenderer.js");
+        const pdfDoc = {
+            font: () => pdfDoc,
+            fontSize: () => pdfDoc,
+            heightOfString: () => 12,
+            _font: { ascender: 800 },
+        };
+        const renderer = new ParagraphRenderer(pdfDoc);
+
+        const context = {
+            sequences: new Map(),
+            pageNumber: 1,
+            pageCount: 1,
+        };
+
+        const content = [
+            { type: "seqChain", order: ["chapter", "section"] },
+            { type: "seq", id: "chapter" },
+            { type: "text", text: "." },
+            { type: "seq", id: "section" },
+            { type: "text", text: " " },
+            { type: "seq", id: "section" },
+            { type: "text", text: " " },
+            { type: "seq", id: "chapter" },
+            { type: "text", text: "." },
+            { type: "seq", id: "section" },
+        ];
+
+        const text = renderer.getPlainText(content, context);
+
+        expect(text).toBe("1.1 2 2.1");
+        expect(context.sequences.get("chapter")).toBe(2);
+        expect(context.sequences.get("section")).toBe(1);
+    });
 });

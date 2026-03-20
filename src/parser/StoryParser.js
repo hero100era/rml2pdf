@@ -11,7 +11,8 @@ export class StoryParser {
     this.options = options;
     this.richTextParser = new RichTextParser(options);
     this.graphicsParser = new GraphicsParser(options);
-    this.parserRegistry = new FlowableParserRegistry(this);
+    this.parserRegistry = new FlowableParserRegistry(this, options);
+    this._warnedUnsupportedFlowables = new Set();
   }
 
   parse(storyElement) {
@@ -27,6 +28,8 @@ export class StoryParser {
           const parsed = this.parseFlowable(tagName, child);
           if (parsed) {
             elements.push(...(Array.isArray(parsed) ? parsed : [parsed]));
+          } else {
+            this._warnUnsupportedFlowable(tagName);
           }
         }
       }
@@ -40,6 +43,21 @@ export class StoryParser {
 
   parseFlowablesFromElement(parent) {
     const elements = [];
+    if (parent?.$$) {
+      for (const child of parent.$$) {
+        const tagName = child["#name"];
+        if (tagName && tagName !== "__text__") {
+          const parsed = this.parseFlowable(tagName, child);
+          if (parsed) {
+            elements.push(...(Array.isArray(parsed) ? parsed : [parsed]));
+          } else {
+            this._warnUnsupportedFlowable(tagName);
+          }
+        }
+      }
+      return elements;
+    }
+
     const flowableTypes = [
       "para",
       "spacer",
@@ -71,11 +89,15 @@ export class StoryParser {
       "fixedSize",
       "imageAndFlowables",
       "namedString",
+      "name",
       "alias",
       "bookmark",
       "bookmarkPage",
       "outlineAdd",
+      "setName",
+      "seqReset",
       "link",
+      "showIndex",
       "barCode",
       "setNextFrame",
       "pto",
@@ -98,6 +120,16 @@ export class StoryParser {
 
   parseFlowable(type, element) {
     return this.parserRegistry.parse(type, element);
+  }
+
+  _warnUnsupportedFlowable(tagName) {
+    if (this._warnedUnsupportedFlowables.has(tagName)) {
+      return;
+    }
+    this._warnedUnsupportedFlowables.add(tagName);
+    console.warn(
+      `[StoryParser] Warning: story flowable <${tagName}> is not supported by this parser and will be ignored.`
+    );
   }
 
   /**

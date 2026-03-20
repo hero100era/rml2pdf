@@ -1,5 +1,6 @@
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
+import { createLogger } from "../../utils/helpers.js";
 import {
   DEFAULT_TABLE_PADDING,
   DEFAULT_TABLE_PADDING_LOOSE,
@@ -20,9 +21,11 @@ export class TableRenderer {
     this._heightCache = new WeakMap();
     this._processedTableCache = new WeakMap();
     this.colorHelper = new ColorHelper(pdfDoc);
+    this.log = createLogger("TableRenderer", options.debug);
     // Registry will be initialized lazily to avoid circular dependencies if any,
     // although it should be passed in context or initialized here if safe.
     this.rendererRegistry = null;
+    this._warnedUnsupportedCommands = new Set();
   }
 
   _getRendererRegistry(pageRenderer) {
@@ -41,6 +44,13 @@ export class TableRenderer {
 
   applyStrokeColor(color) {
     this.colorHelper.applyStrokeColor(color);
+  }
+
+  _getStyleCommands(table, context) {
+    return [
+      ...(context.tableStyles?.[table.style]?.commands || []),
+      ...(table.styleCommands || []),
+    ];
   }
 
   _normalizeCoord(value, size) {
@@ -210,12 +220,76 @@ export class TableRenderer {
     }
   }
 
+  _getNoSplitRanges(table, commands) {
+    return commands
+      .filter((cmd) => cmd.type === "NOSPLIT")
+      .map((cmd) => {
+        const startRow = this._normalizeCoord(cmd.start[1], table.rows.length);
+        const stopRow = this._normalizeCoord(cmd.stop[1], table.rows.length);
+        return {
+          start: Math.max(0, Math.min(startRow, stopRow)),
+          end: Math.min(table.rows.length - 1, Math.max(startRow, stopRow)),
+        };
+      })
+      .filter((range) => range.start < range.end);
+  }
+
+  _isNoSplitBoundary(splitIdx, noSplitRanges) {
+    return noSplitRanges.some(
+      (range) => splitIdx > range.start && splitIdx <= range.end
+    );
+  }
+
+  _getOuterCornerRadius(commands, colWidths, rowHeights) {
+    const cornerCmd = commands.find((cmd) => cmd.type === "ROUNDEDCORNERS");
+    if (!cornerCmd || !cornerCmd.radii || cornerCmd.radii.length === 0) {
+      return 0;
+    }
+
+    const positiveRadii = cornerCmd.radii.filter((radius) => radius > 0);
+    if (positiveRadii.length === 0) {
+      return 0;
+    }
+
+    const requestedRadius = Math.min(...positiveRadii);
+    const maxAllowed = Math.min(
+      colWidths[0] || 0,
+      colWidths[colWidths.length - 1] || 0,
+      rowHeights[0] || 0,
+      rowHeights[rowHeights.length - 1] || 0
+    );
+
+    return Math.min(requestedRadius, maxAllowed / 2);
+  }
+
+  _warnUnsupportedCommands(commands) {
+    const unsupported = commands.filter(
+      (cmd) => cmd.type === "DIRECTION" || cmd.type === "SHAPING"
+    );
+
+    for (const cmd of unsupported) {
+      const key = JSON.stringify(cmd);
+      if (this._warnedUnsupportedCommands.has(key)) {
+        continue;
+      }
+      this._warnedUnsupportedCommands.add(key);
+      const detail =
+        cmd.type === "DIRECTION"
+          ? `direction=${cmd.direction ?? "null"}`
+          : `shaping=${cmd.shaping ?? "null"}`;
+      console.warn(
+        `[TableRenderer] Warning: table style command ${cmd.type} (${detail}) is parsed but not implemented.`
+      );
+    }
+  }
+
   render(table, x, y, width, context, pageRenderer = null) {
     if (!table.rows || table.rows.length === 0) {
       return (table.spaceBefore || 0) + (table.spaceAfter || 0);
     }
 
-    const styleCommands = context.tableStyles?.[table.style]?.commands || [];
+    const styleCommands = this._getStyleCommands(table, context);
+    this._warnUnsupportedCommands(styleCommands);
     table = this._getProcessedTable(table, styleCommands);
 
     const tableHeight = this.calculateHeight(table, width, context, pageRenderer);
@@ -296,7 +370,8 @@ export class TableRenderer {
       return (table.spaceBefore || 0) + (table.spaceAfter || 0);
     }
 
-    const styleCommands = context.tableStyles?.[table.style]?.commands || [];
+    const styleCommands = this._getStyleCommands(table, context);
+    this._warnUnsupportedCommands(styleCommands);
     table = this._getProcessedTable(table, styleCommands);
     const numCols = this.getNumCols(table);
     if (numCols === 0) return (table.spaceBefore || 0) + (table.spaceAfter || 0);
@@ -319,7 +394,8 @@ export class TableRenderer {
     const spaceBefore = table.spaceBefore || 0;
     const netAvailableHeight = availableHeight - spaceBefore;
 
-    const styleCommands = context.tableStyles?.[table.style]?.commands || [];
+    const styleCommands = this._getStyleCommands(table, context);
+    this._warnUnsupportedCommands(styleCommands);
     table = this._getProcessedTable(table, styleCommands);
 
     // If even the first row doesn't fit, we can't split here
@@ -328,16 +404,23 @@ export class TableRenderer {
     const numCols = this.getNumCols(table);
     const colWidths = this.calculateColWidths(table, numCols, width);
     const rowHeights = this.calculateRowHeights(table, colWidths, styleCommands, context, pageRenderer);
+    const noSplitRanges = this._getNoSplitRanges(table, styleCommands);
 
     let currentHeight = 0;
     let splitIdx = 0;
 
     for (let i = 0; i < rowHeights.length; i++) {
-      if (currentHeight + rowHeights[i] > netAvailableHeight) {
-        splitIdx = i;
+      const nextHeight = currentHeight + rowHeights[i];
+      if (nextHeight > netAvailableHeight) {
         break;
       }
-      currentHeight += rowHeights[i];
+
+      currentHeight = nextHeight;
+      const candidateSplit = i + 1;
+
+      if (!this._isNoSplitBoundary(candidateSplit, noSplitRanges)) {
+        splitIdx = candidateSplit;
+      }
     }
 
     // If even the first row doesn't fit, we can't split here
@@ -650,6 +733,9 @@ export class TableRenderer {
     };
 
     for (const cmd of commands) {
+      if (!cmd.start || !cmd.stop) {
+        continue;
+      }
       if (this.cellInRange(row, col, cmd.start, cmd.stop, numRows, numCols)) {
         switch (cmd.type) {
           case "FONT":
@@ -709,6 +795,7 @@ export class TableRenderer {
     const numCols = colWidths.length;
     const tableWidth = colWidths.reduce((a, b) => a + b, 0);
     const tableHeight = rowHeights.reduce((a, b) => a + b, 0);
+    const outerCornerRadius = this._getOuterCornerRadius(commands, colWidths, rowHeights);
 
     const gridCommands = commands.filter((c) => c.type === "GRID");
 
@@ -719,6 +806,9 @@ export class TableRenderer {
       let y = tableY;
       for (let row = 0; row <= numRows; row++) {
         if (row === 0 || row === numRows) {
+          if (outerCornerRadius > 0) {
+            continue;
+          }
           this.doc.moveTo(tableX, y).lineTo(tableX + tableWidth, y).stroke();
         } else {
           const boundaryRow = row - 1;
@@ -741,6 +831,9 @@ export class TableRenderer {
       let x = tableX;
       for (let col = 0; col <= numCols; col++) {
         if (col === 0 || col === numCols) {
+          if (outerCornerRadius > 0) {
+            continue;
+          }
           this.doc.moveTo(x, tableY).lineTo(x, tableY + tableHeight).stroke();
         } else {
           const boundaryCol = col - 1;
@@ -758,6 +851,12 @@ export class TableRenderer {
           );
         }
         if (col < numCols) x += colWidths[col];
+      }
+
+      if (outerCornerRadius > 0) {
+        this.doc
+          .roundedRect(tableX, tableY, tableWidth, tableHeight, outerCornerRadius)
+          .stroke();
       }
 
       this.doc.restore();
@@ -781,9 +880,18 @@ export class TableRenderer {
       const y2 = tableY + rowHeights.slice(0, stopRow + 1).reduce((a, b) => a + b, 0);
 
       const kind = cmd.kind || "GRID";
+      const isFullTableOutline =
+        startRow === 0 &&
+        startCol === 0 &&
+        stopRow === numRows - 1 &&
+        stopCol === numCols - 1;
 
       if (kind === "BOX" || kind === "OUTLINE" || kind === "GRID") {
-        this.doc.rect(x1, y1, x2 - x1, y2 - y1).stroke();
+        if (outerCornerRadius > 0 && isFullTableOutline) {
+          this.doc.roundedRect(x1, y1, x2 - x1, y2 - y1, outerCornerRadius).stroke();
+        } else {
+          this.doc.rect(x1, y1, x2 - x1, y2 - y1).stroke();
+        }
       }
 
       if (kind === "GRID" || kind === "INNERGRID") {

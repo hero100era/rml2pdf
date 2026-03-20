@@ -3,6 +3,7 @@ import { toPoints, parsePageSize } from "../src/utils/units.js";
 import { parseColor } from "../src/utils/colors.js";
 import { fontManager } from "../src/utils/fonts.js";
 import PDFDocument from "pdfkit";
+import { PageRenderer } from "../src/renderer/PageRenderer.js";
 
 describe("RML2PDF", () => {
     describe("Unit Conversion", () => {
@@ -284,6 +285,402 @@ describe("RML2PDF", () => {
                 destinationSpy.mockRestore();
             }
         });
+
+        test("stores indexed namedString values using indexName", async () => {
+            const parsedDoc = {
+                styles: {},
+                tableStyles: {},
+                colors: {},
+                aliases: { currentKey: "chapter-1" },
+                templates: {
+                    default: {
+                        id: "default",
+                        pageSize: [595, 842],
+                        rotation: 0,
+                        frames: [{ id: "default", x: 72, y: 72, width: 451, height: 698 }],
+                    },
+                },
+                defaultTemplate: "default",
+            };
+
+            const doc = new PDFDocument({ autoFirstPage: false });
+            const pageRenderer = new PageRenderer(doc, parsedDoc, {});
+
+            await pageRenderer.renderFlowable({
+                type: "namedString",
+                id: "chapters",
+                indexName: "currentKey",
+                value: "Introduction",
+            });
+
+            expect(pageRenderer.context.aliases.chapters).toEqual({
+                "chapter-1": "Introduction",
+            });
+        });
+
+        test("namedString with new=1 only assigns the first flat value", async () => {
+            const parsedDoc = {
+                styles: {},
+                tableStyles: {},
+                colors: {},
+                aliases: {},
+                templates: {
+                    default: {
+                        id: "default",
+                        pageSize: [595, 842],
+                        rotation: 0,
+                        frames: [{ id: "default", x: 72, y: 72, width: 451, height: 698 }],
+                    },
+                },
+                defaultTemplate: "default",
+            };
+
+            const doc = new PDFDocument({ autoFirstPage: false });
+            const pageRenderer = new PageRenderer(doc, parsedDoc, {});
+
+            await pageRenderer.renderFlowable({
+                type: "namedString",
+                id: "version",
+                value: "1.0",
+                newOnly: true,
+            });
+            await pageRenderer.renderFlowable({
+                type: "namedString",
+                id: "version",
+                value: "2.0",
+                newOnly: true,
+            });
+
+            expect(pageRenderer.context.aliases.version).toBe("1.0");
+        });
+
+        test("namedString with new=1 only assigns the first indexed value per key", async () => {
+            const parsedDoc = {
+                styles: {},
+                tableStyles: {},
+                colors: {},
+                aliases: { currentKey: "chapter-1" },
+                templates: {
+                    default: {
+                        id: "default",
+                        pageSize: [595, 842],
+                        rotation: 0,
+                        frames: [{ id: "default", x: 72, y: 72, width: 451, height: 698 }],
+                    },
+                },
+                defaultTemplate: "default",
+            };
+
+            const doc = new PDFDocument({ autoFirstPage: false });
+            const pageRenderer = new PageRenderer(doc, parsedDoc, {});
+
+            await pageRenderer.renderFlowable({
+                type: "namedString",
+                id: "chapters",
+                indexName: "currentKey",
+                value: "Introduction",
+                newOnly: true,
+            });
+            await pageRenderer.renderFlowable({
+                type: "namedString",
+                id: "chapters",
+                indexName: "currentKey",
+                value: "Replacement",
+                newOnly: true,
+            });
+
+            expect(pageRenderer.context.aliases.chapters).toEqual({
+                "chapter-1": "Introduction",
+            });
+        });
+
+        test("namedString evaluates nested string-form content at render time", async () => {
+            const parsedDoc = {
+                styles: {
+                    Normal: {
+                        fontName: "Helvetica",
+                        fontSize: 10,
+                        leading: 12,
+                        textColor: "black",
+                    },
+                },
+                tableStyles: {},
+                colors: {},
+                aliases: {},
+                templates: {
+                    default: {
+                        id: "default",
+                        pageSize: [595, 842],
+                        rotation: 0,
+                        frames: [{ id: "default", x: 72, y: 72, width: 451, height: 698 }],
+                    },
+                },
+                defaultTemplate: "default",
+            };
+
+            const doc = new PDFDocument({ autoFirstPage: false });
+            const pageRenderer = new PageRenderer(doc, parsedDoc, {});
+            pageRenderer.context.pageNumber = 3;
+
+            await pageRenderer.renderFlowable({
+                type: "namedString",
+                id: "intro",
+                content: [
+                    { type: "text", text: "Starts on " },
+                    { type: "pageNumber" },
+                ],
+                value: "Starts on 3",
+            });
+
+            expect(pageRenderer.context.aliases.intro).toBe("Starts on 3");
+        });
+
+        test("warns when namedString discard=1 is parsed without distinct renderer behavior", async () => {
+            const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+            try {
+                const rml = `
+            <document>
+              <story>
+                <namedString id="chapter" discard="1">Intro</namedString>
+                <para><getName id="chapter"/></para>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const buffer = await rml2pdf.fromString(rml);
+
+                expect(buffer).toBeInstanceOf(Buffer);
+                expect(warnSpy).toHaveBeenCalledWith(
+                    expect.stringContaining("namedString discard")
+                );
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test("namedString can resolve nested getName references before storing", async () => {
+            const rml = `
+            <document>
+              <story>
+                <namedString id="chapterTitle">Overview</namedString>
+                <namedString id="header">Chapter: <getName id="chapterTitle"/></namedString>
+                <para><getName id="header"/></para>
+              </story>
+            </document>
+          `;
+
+            const rml2pdf = new RML2PDF();
+            const parsed = await rml2pdf.parse(rml);
+            const headerString = parsed.story.find((element) => element.type === "namedString" && element.id === "header");
+
+            expect(headerString.content).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({ type: "getName", id: "chapterTitle" }),
+                ])
+            );
+        });
+
+        test("warns when showIndex is parsed but unsupported", async () => {
+            const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+            try {
+                const rml = `
+            <document>
+              <story>
+                <showIndex name="topics" dot="." style="Normal"/>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const parsed = await rml2pdf.parse(rml);
+                expect(parsed.story).toEqual(
+                    expect.arrayContaining([
+                        expect.objectContaining({ type: "showIndex", name: "topics" }),
+                    ])
+                );
+
+                const buffer = await rml2pdf.fromString(rml);
+                expect(buffer).toBeInstanceOf(Buffer);
+                expect(warnSpy).toHaveBeenCalledWith(
+                    expect.stringContaining("showIndex")
+                );
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test("story-level name defines an alias for later getName use", async () => {
+            const rml = `
+            <document>
+              <story>
+                <name id="chapterTitle" value="Overview"/>
+                <para><getName id="chapterTitle"/></para>
+              </story>
+            </document>
+          `;
+
+            const rml2pdf = new RML2PDF();
+            const parsed = await rml2pdf.parse(rml);
+
+            expect(parsed.story).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        type: "name",
+                        id: "chapterTitle",
+                        value: "Overview",
+                    }),
+                ])
+            );
+
+            const buffer = await rml2pdf.fromString(rml);
+            expect(buffer).toBeInstanceOf(Buffer);
+        });
+
+        test("warns when an unsupported top-level story flowable is ignored", async () => {
+            const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+            try {
+                const rml = `
+            <document>
+              <story>
+                <switchTemplate name="alt"/>
+                <para>Hello</para>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const parsed = await rml2pdf.parse(rml);
+                expect(parsed.story).toEqual(
+                    expect.arrayContaining([
+                        expect.objectContaining({ type: "para" }),
+                    ])
+                );
+                expect(parsed.story).not.toEqual(
+                    expect.arrayContaining([
+                        expect.objectContaining({ type: "switchTemplate" }),
+                    ])
+                );
+                expect(warnSpy).toHaveBeenCalledWith(
+                    expect.stringContaining("<switchTemplate>")
+                );
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test("warns when an unsupported nested story flowable is ignored", async () => {
+            const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+            try {
+                const rml = `
+            <document>
+              <story>
+                <keepTogether>
+                  <para>One</para>
+                  <switchTemplate name="alt"/>
+                </keepTogether>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const parsed = await rml2pdf.parse(rml);
+                const keepTogether = parsed.story.find((element) => element.type === "keepTogether");
+
+                expect(keepTogether).toBeDefined();
+                expect(keepTogether.children).toEqual(
+                    expect.arrayContaining([
+                        expect.objectContaining({ type: "para" }),
+                    ])
+                );
+                expect(keepTogether.children).not.toEqual(
+                    expect.arrayContaining([
+                        expect.objectContaining({ type: "switchTemplate" }),
+                    ])
+                );
+                expect(warnSpy).toHaveBeenCalledWith(
+                    expect.stringContaining("<switchTemplate>")
+                );
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test("story-level seqReset and setName are parsed as supported control flowables", async () => {
+            const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+            try {
+                const rml = `
+            <document>
+              <story>
+                <setName id="greeting" value="Hello"/>
+                <seqReset id="section"/>
+                <para><getName id="greeting"/> <seq id="section"/></para>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const parsed = await rml2pdf.parse(rml);
+
+                expect(parsed.story).toEqual(
+                    expect.arrayContaining([
+                        expect.objectContaining({ type: "setName", id: "greeting", value: "Hello" }),
+                        expect.objectContaining({ type: "seqReset", id: "section" }),
+                    ])
+                );
+                expect(warnSpy).not.toHaveBeenCalledWith(
+                    expect.stringContaining("<setName>")
+                );
+                expect(warnSpy).not.toHaveBeenCalledWith(
+                    expect.stringContaining("<seqReset>")
+                );
+
+                const buffer = await rml2pdf.fromString(rml);
+                expect(buffer).toBeInstanceOf(Buffer);
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test("applies keepWithNext by batching flowables into keepTogether", async () => {
+            const keepTogetherSpy = jest
+                .spyOn(PageRenderer.prototype, "renderKeepTogether");
+
+            try {
+                const rml = `
+            <document>
+              <stylesheet>
+                <paraStyle name="Heading" fontName="Helvetica-Bold" keepWithNext="1"/>
+              </stylesheet>
+              <story>
+                <para style="Heading">Heading</para>
+                <para>Body paragraph</para>
+              </story>
+            </document>
+          `;
+
+                const rml2pdf = new RML2PDF();
+                const buffer = await rml2pdf.fromString(rml);
+
+                expect(buffer).toBeInstanceOf(Buffer);
+                expect(keepTogetherSpy).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        type: "keepTogether",
+                        children: expect.arrayContaining([
+                            expect.objectContaining({ style: "Heading" }),
+                            expect.objectContaining({ type: "para" }),
+                        ]),
+                    })
+                );
+            } finally {
+                keepTogetherSpy.mockRestore();
+            }
+        });
     });
 
     describe("Parser", () => {
@@ -314,6 +711,27 @@ describe("RML2PDF", () => {
             expect(parsed.templates.main.frames).toHaveLength(1);
             expect(parsed.styles).toHaveProperty("Heading");
             expect(parsed.story).toHaveLength(3);
+        });
+
+        test("maps h4-h6 to distinct default heading styles", async () => {
+            const rml = `
+        <document>
+          <story>
+            <h4>Heading Four</h4>
+            <h5>Heading Five</h5>
+            <h6>Heading Six</h6>
+          </story>
+        </document>
+      `;
+
+            const rml2pdf = new RML2PDF();
+            const parsed = await rml2pdf.parse(rml);
+
+            expect(parsed.story[0].style).toBe("Heading4");
+            expect(parsed.story[1].style).toBe("Heading5");
+            expect(parsed.story[2].style).toBe("Heading6");
+            expect(parsed.styles.Heading4.fontSize).toBeGreaterThan(parsed.styles.Heading5.fontSize);
+            expect(parsed.styles.Heading5.fontSize).toBeGreaterThan(parsed.styles.Heading6.fontSize);
         });
     });
 });

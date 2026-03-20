@@ -48,6 +48,30 @@ export class StyleParser {
                 spaceBefore: 8,
                 spaceAfter: 4,
             },
+            Heading4: {
+                parent: "Normal",
+                fontName: "Helvetica-Bold",
+                fontSize: 11,
+                leading: 14,
+                spaceBefore: 6,
+                spaceAfter: 3,
+            },
+            Heading5: {
+                parent: "Normal",
+                fontName: "Helvetica-Bold",
+                fontSize: 10,
+                leading: 13,
+                spaceBefore: 5,
+                spaceAfter: 2,
+            },
+            Heading6: {
+                parent: "Normal",
+                fontName: "Helvetica-Bold",
+                fontSize: 9,
+                leading: 12,
+                spaceBefore: 4,
+                spaceAfter: 2,
+            },
             Title: {
                 parent: "Normal",
                 fontName: "Helvetica-Bold",
@@ -247,6 +271,9 @@ export class StyleParser {
             style.borderRadius = toPoints(attrs.borderRadius);
         if (attrs.underline) style.underline = parseBool(attrs.underline);
         if (attrs.strike) style.strike = parseBool(attrs.strike);
+        if (attrs.keepWithNext !== undefined) {
+            style.keepWithNext = parseBool(attrs.keepWithNext);
+        }
 
         result.styles[name] = style;
     }
@@ -278,6 +305,10 @@ export class StyleParser {
                 "blockLeading",
                 "lineStyle",
                 "blockSpan",
+                "blockNosplit",
+                "roundedCorners",
+                "blockDirection",
+                "blockShaping",
                 "blockRowBackground",
                 "blockColBackground",
             ];
@@ -401,6 +432,38 @@ export class StyleParser {
 
             case "blockSpan":
                 return { type: "SPAN", start, stop };
+
+            case "blockNosplit":
+                return { type: "NOSPLIT", start, stop };
+
+            case "roundedCorners": {
+                const rawRadii = String(attrs.radii || "")
+                    .split(/[,\s]+/)
+                    .map((value) => value.trim())
+                    .filter((value) => value.length > 0);
+                return {
+                    type: "ROUNDEDCORNERS",
+                    radii: rawRadii.length === 0 || rawRadii[0].toLowerCase() === "none"
+                        ? []
+                        : rawRadii.map((value) => toPoints(value)),
+                };
+            }
+
+            case "blockDirection":
+                return {
+                    type: "DIRECTION",
+                    start,
+                    stop,
+                    direction: attrs.direction || null,
+                };
+
+            case "blockShaping":
+                return {
+                    type: "SHAPING",
+                    start,
+                    stop,
+                    shaping: attrs.shaping || null,
+                };
 
             case "blockRowBackground":
                 // Parse color list for alternating row backgrounds

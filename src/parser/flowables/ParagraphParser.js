@@ -1,4 +1,5 @@
 import { toPoints } from "../../utils/units.js";
+import { parseBool } from "../../utils/helpers.js";
 
 /**
  * Parser for paragraph elements
@@ -31,6 +32,7 @@ export class ParagraphParser {
             backColor: attrs.backColor,
             bulletText: attrs.bulletText,
             bulletColor: attrs.bulletColor,
+            keepWithNext: attrs.keepWithNext !== undefined ? parseBool(attrs.keepWithNext) : null,
             borderWidth: attrs.borderWidth ? toPoints(attrs.borderWidth) : null,
             borderColor: attrs.borderColor,
             borderPadding: attrs.borderPadding ? toPoints(attrs.borderPadding) : null,
