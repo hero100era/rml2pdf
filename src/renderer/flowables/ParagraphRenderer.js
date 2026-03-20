@@ -1,3 +1,4 @@
+import PDFDocument from "pdfkit";
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
 import { fontManager } from "../../utils/fonts.js";
@@ -23,6 +24,9 @@ export class ParagraphRenderer {
     this.doc = pdfDoc;
     this.options = options;
     this._heightCache = new WeakMap();
+    this._measurementCache = new WeakMap();
+    this._measurementDoc = null;
+    this._measurementFontWarnings = new Set();
     this._warnedUnsupportedInline = new Set();
     this.colorHelper = new ColorHelper(pdfDoc);
   }
@@ -99,63 +103,216 @@ export class ParagraphRenderer {
    * @returns {number} Height consumed
    */
   render(para, x, y, width, context, pageRenderer = null) {
-    const style = this.resolveStyle(para, context);
-    const textHeight = this.calculateHeight(para, width, context);
-    const drawHeight = textHeight - (style.spaceBefore || 0) - (style.spaceAfter || 0);
+    const effectiveWidth = this._getParagraphEffectiveWidth(width, para);
+    const measurement = this._getParagraphMeasurement(para, effectiveWidth, context);
+    const naturalHeight = measurement.totalHeight;
+    const finalHeight = this._clampParagraphHeight(para, naturalHeight);
 
     if (pageRenderer && pageRenderer.dryRun) {
-      return textHeight;
+      return finalHeight;
     }
 
-    // Space before
-    let currentY = y + (style.spaceBefore || 0);
+    const scaleFactor = this._computeParagraphScaleFactor(finalHeight, naturalHeight);
+    const leftIndent = measurement.style.leftIndent || 0;
+    const rightIndent = measurement.style.rightIndent || 0;
+    const baseX = x + leftIndent;
+    const baseY = y + (measurement.style.spaceBefore || 0);
+    const contentWidth = Math.max(effectiveWidth - leftIndent - rightIndent, 0);
+    const bulletOffsetX = -leftIndent;
 
+    if (scaleFactor < 1 && naturalHeight > 0) {
+      this.doc.save();
+      this.doc.translate(baseX, baseY);
+      this.doc.scale(scaleFactor);
+      this._drawParagraphContent(0, 0, contentWidth, measurement, para, context, bulletOffsetX);
+      this.doc.restore();
+    } else {
+      this._drawParagraphContent(baseX, baseY, contentWidth, measurement, para, context, bulletOffsetX);
+    }
+
+    return finalHeight;
+  }
+
+  /**
+   * Calculate height consumed by a paragraph
+   */
+  calculateHeight(para, width, context) {
+    const effectiveWidth = this._getParagraphEffectiveWidth(width, para);
+    const cacheKey = effectiveWidth;
+
+    if (!this._heightCache.has(para)) {
+      this._heightCache.set(para, new Map());
+    }
+
+    const paraCache = this._heightCache.get(para);
+    if (paraCache.has(cacheKey)) {
+      return paraCache.get(cacheKey);
+    }
+
+    const measurement = this._getParagraphMeasurement(para, effectiveWidth, context);
+    const height = this._clampParagraphHeight(para, measurement.totalHeight);
+
+    paraCache.set(cacheKey, height);
+    return height;
+  }
+
+  _getMeasurementDoc() {
+    if (!this._measurementDoc) {
+      this._measurementDoc = new PDFDocument({ autoFirstPage: true });
+      fontManager.registerDocumentFonts(this._measurementDoc);
+    }
+    return this._measurementDoc;
+  }
+
+  _applyMeasurementFont(doc, fontName, fallback = "Helvetica") {
+    const resolved = fontManager.resolveFont(fontName);
+    try {
+      doc.font(resolved);
+    } catch (error) {
+      if (!this._measurementFontWarnings.has(resolved)) {
+        this._measurementFontWarnings.add(resolved);
+        console.warn(
+          `[ParagraphRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`
+        );
+      }
+      doc.font(fallback);
+    }
+  }
+
+  _getParagraphEffectiveWidth(width, para) {
+    if (para.maxWidth && para.maxWidth < width) {
+      return para.maxWidth;
+    }
+    return width;
+  }
+
+  _getParagraphMeasurement(para, width, context) {
+    const cacheKey = width;
+    if (!this._measurementCache.has(para)) {
+      this._measurementCache.set(para, new Map());
+    }
+
+    const cache = this._measurementCache.get(para);
+    if (cache.has(cacheKey)) {
+      return cache.get(cacheKey);
+    }
+
+    const style = this.resolveStyle(para, context);
     const borders = this._getBorderDimensions(style);
-    const borderBoxX = x + (style.leftIndent || 0);
-    const borderBoxWidth = width - (style.leftIndent || 0) - (style.rightIndent || 0);
-
-    // Calculate visual height for background (excluding trailing whitespace only)
-    // Note: we do NOT exclude descenders - background must cover entire text including descenders (p, g, q, y, etc.)
+    const innerWidth = Math.max(width - (style.leftIndent || 0) - (style.rightIndent || 0), 0);
+    const textWidth = Math.max(innerWidth - (borders.padding * 2) - borders.left - borders.right, 0);
+    const { textHeight } = this._measureParagraphText(para, textWidth, style, context);
+    const hasAnyVisibleBorder = this._hasVisibleBorderOrBackground(style, borders);
+    const extraVertical = hasAnyVisibleBorder ? (borders.padding * 2) + borders.top + borders.bottom : 0;
+    const drawHeight = textHeight + extraVertical;
+    const totalHeight = (style.spaceBefore || 0) + drawHeight + (style.spaceAfter || 0);
     const metrics = this._getTrailingMetrics(style);
-    const visualHeight = drawHeight - metrics.trailingGap;
+    const visualHeight = Math.max(drawHeight - metrics.trailingGap, 0);
     const borderBoxHeight = style.backColor ? visualHeight : drawHeight;
 
-    // Draw background
-    if (style.backColor) {
-      this.drawBackground(borderBoxX, currentY, borderBoxWidth, borderBoxHeight, style, context);
+    const measurement = {
+      style,
+      borders,
+      textWidth,
+      drawHeight,
+      totalHeight,
+      borderBoxHeight,
+      metrics,
+    };
+
+    cache.set(cacheKey, measurement);
+    return measurement;
+  }
+
+  _measureParagraphText(para, textWidth, style, context) {
+    const lineHeight = style.leading || style.fontSize * 1.2;
+
+    if (para._lines) {
+      return {
+        textHeight: para._lines.length * lineHeight,
+      };
     }
 
-    // Draw border - use full height for border
-    if (this._hasVisibleBorderOrBackground(style, borders)) {
-      this.drawBorder(borderBoxX, currentY, borderBoxWidth, drawHeight, style, context);
+    if (this.hasRichFormatting(para.content)) {
+      const lines = this._layoutLines(
+        para.content,
+        Math.max(textWidth, 0),
+        style,
+        context,
+        style.firstLineIndent || 0
+      );
+      return {
+        textHeight: lines.length * lineHeight,
+      };
     }
 
-    // Draw bullet
-    if (para.bulletText) {
-      this.drawBullet(para, x, currentY, style, context);
-    }
-
-    // Set up text options
-    const textWidth = width - (style.leftIndent || 0) - (style.rightIndent || 0) - (borders.padding * 2) - borders.left - borders.right;
+    const plainText = this.getPlainText(para.content, context).trim();
     const textOptions = {
-      width: textWidth,
+      width: Math.max(textWidth, 0),
       align: style.alignment || "left",
-      lineGap: (style.leading || style.fontSize * 1.2) - style.fontSize,
+      lineGap: lineHeight - style.fontSize,
       indent: style.firstLineIndent || 0,
     };
 
-    const textX = x + (style.leftIndent || 0) + borders.padding + borders.left;
-    const textY = currentY + borders.padding + borders.top;
+    const measureDoc = this._getMeasurementDoc();
+    measureDoc.save();
+    this._applyMeasurementFont(measureDoc, style.fontName || "Helvetica");
+    measureDoc.fontSize(style.fontSize);
+    const textHeight = measureDoc.heightOfString(plainText || " ", textOptions);
+    measureDoc.restore();
 
-    // Use pre-laid out lines if available (from split)
-    if (para._lines) {
-      this._drawLines(para._lines, textX, textY, textOptions, style, context);
-      return textHeight;
+    return {
+      textHeight,
+    };
+  }
+
+  _clampParagraphHeight(para, naturalHeight) {
+    if (para.scaleDown && para.maxHeight && naturalHeight > para.maxHeight) {
+      return para.maxHeight;
+    }
+    return naturalHeight;
+  }
+
+  _computeParagraphScaleFactor(finalHeight, naturalHeight) {
+    if (naturalHeight <= 0 || finalHeight >= naturalHeight) {
+      return 1;
+    }
+    return Math.max(0.01, Math.min(1, finalHeight / naturalHeight));
+  }
+
+  _drawParagraphContent(x, y, availableWidth, measurement, para, context, bulletOffsetX) {
+    const { style, borders, textWidth, borderBoxHeight } = measurement;
+    const hasBorderOrBackground = this._hasVisibleBorderOrBackground(style, borders);
+
+    if (style.backColor) {
+      this.drawBackground(x, y, availableWidth, borderBoxHeight, style, context);
     }
 
-    // Check if we have rich formatting
-    const hasFormatting = this.hasRichFormatting(para.content);
+    if (hasBorderOrBackground) {
+      this.drawBorder(x, y, availableWidth, measurement.drawHeight, style, context);
+    }
 
+    if (para.bulletText) {
+      this.drawBullet(para, x + bulletOffsetX, y, style, context);
+    }
+
+    const lineHeight = style.leading || style.fontSize * 1.2;
+    const textOptions = {
+      width: textWidth,
+      align: style.alignment || "left",
+      lineGap: lineHeight - style.fontSize,
+      indent: style.firstLineIndent || 0,
+    };
+
+    const textX = x + borders.padding + borders.left;
+    const textY = y + borders.padding + borders.top;
+
+    if (para._lines) {
+      this._drawLines(para._lines, textX, textY, textOptions, style, context);
+      return;
+    }
+
+    const hasFormatting = this.hasRichFormatting(para.content);
     if (hasFormatting) {
       this.drawRichText(
         para.content,
@@ -176,77 +333,6 @@ export class ParagraphRenderer {
         context
       );
     }
-
-    return textHeight;
-  }
-
-  /**
-   * Calculate height consumed by a paragraph
-   */
-  calculateHeight(para, width, context) {
-    // Simple caching
-    const cacheKey = width;
-    if (!this._heightCache.has(para)) {
-      this._heightCache.set(para, new Map());
-    }
-    const paraCache = this._heightCache.get(para);
-    if (paraCache.has(cacheKey)) {
-      return paraCache.get(cacheKey);
-    }
-
-    const style = this.resolveStyle(para, context);
-    const borders = this._getBorderDimensions(style);
-
-    if (para._lines) {
-      const lineHeight = style.leading || style.fontSize * 1.2;
-      const textHeight = para._lines.length * lineHeight;
-      const hasAnyVisibleBorder = this._hasVisibleBorderOrBackground(style, borders);
-      const extraVertical = hasAnyVisibleBorder ? (borders.padding * 2) + borders.top + borders.bottom : 0;
-      const height = (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
-      paraCache.set(cacheKey, height);
-      return height;
-    }
-
-    if ((!para.content || para.content.length === 0) && !para.bulletText) {
-      const height = (
-        (style.spaceBefore || 0) +
-        (style.leading || style.fontSize || 12) +
-        (style.spaceAfter || 0)
-      );
-      paraCache.set(cacheKey, height);
-      return height;
-    }
-
-    const textWidth = width - (style.leftIndent || 0) - (style.rightIndent || 0) - (borders.padding * 2) - borders.left - borders.right;
-
-    // Accurate calculation using layout logic
-    if (this.hasRichFormatting(para.content)) {
-      const lines = this._layoutLines(para.content, textWidth, style, context);
-      const lineHeight = style.leading || style.fontSize * 1.2;
-      const textHeight = lines.length * lineHeight;
-      const hasAnyVisibleBorder = this._hasVisibleBorderOrBackground(style, borders);
-      const extraVertical = hasAnyVisibleBorder ? (borders.padding * 2) + borders.top + borders.bottom : 0;
-      const height = (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
-      paraCache.set(cacheKey, height);
-      return height;
-    } else {
-      // For simple text, heightOfString is faster and sufficient
-      const plainText = this.getPlainText(para.content, context).trim();
-      const textOptions = {
-        width: textWidth,
-        align: style.alignment || "left",
-        lineGap: (style.leading || style.fontSize * 1.2) - style.fontSize,
-        indent: style.firstLineIndent || 0,
-      };
-
-      this.doc.font(fontManager.resolveFont(style.fontName)).fontSize(style.fontSize);
-      const textHeight = this.doc.heightOfString(plainText || " ", textOptions);
-      const hasAnyVisibleBorder = this._hasVisibleBorderOrBackground(style, borders);
-      const extraVertical = hasAnyVisibleBorder ? (borders.padding * 2) + borders.top + borders.bottom : 0;
-      const height = (style.spaceBefore || 0) + textHeight + extraVertical + (style.spaceAfter || 0);
-      paraCache.set(cacheKey, height);
-      return height;
-    }
   }
 
   /**
@@ -263,7 +349,12 @@ export class ParagraphRenderer {
 
     if (netAvailableHeight < lineHeight) return null;
 
-    const textWidth = width - (style.leftIndent || 0) - (style.rightIndent || 0) - (borders.padding * 2) - borders.left - borders.right;
+    const effectiveWidth = this._getParagraphEffectiveWidth(width, para);
+    const usableWidth = Math.max(effectiveWidth - (style.leftIndent || 0) - (style.rightIndent || 0), 0);
+    const textWidth = Math.max(
+      usableWidth - (borders.padding * 2) - borders.left - borders.right,
+      0
+    );
     const lines = this._layoutLines(para.content, textWidth, style, context);
 
     if (lines.length <= 1) return null;

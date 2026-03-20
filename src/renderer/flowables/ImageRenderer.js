@@ -42,19 +42,39 @@ export class ImageRenderer {
     const actualHeight = pdfImage.height;
 
     if (!imgWidth && !imgHeight) {
-      // No dimensions specified: default to 80% of frame width
-      imgWidth = frameWidth * DEFAULT_IMAGE_WIDTH_PERCENT;
-      imgHeight = (imgWidth / actualWidth) * actualHeight;
+        // No dimensions specified: default to 80% of frame width
+        imgWidth = frameWidth * DEFAULT_IMAGE_WIDTH_PERCENT;
+        imgHeight = (imgWidth / actualWidth) * actualHeight;
     } else if (imgWidth && !imgHeight) {
-      // Width specified, calculate height preserving aspect ratio
-      imgHeight = (imgWidth / actualWidth) * actualHeight;
+        // Width specified, calculate height preserving aspect ratio
+        imgHeight = (imgWidth / actualWidth) * actualHeight;
     } else if (!imgWidth && imgHeight) {
-      // Height specified, calculate width preserving aspect ratio
-      imgWidth = (imgHeight / actualHeight) * actualWidth;
+        // Height specified, calculate width preserving aspect ratio
+        imgWidth = (imgHeight / actualHeight) * actualWidth;
     }
     // Both specified: use as-is
 
-    return { width: imgWidth, height: imgHeight };
+    let finalWidth = imgWidth;
+    let finalHeight = imgHeight;
+
+    if (image.scaleDown) {
+      let scaleFactor = 1;
+      const widthLimit = image.maxWidth || frameWidth;
+      if (widthLimit && finalWidth > widthLimit) {
+        scaleFactor = Math.min(scaleFactor, widthLimit / finalWidth);
+      }
+      if (frameWidth && finalWidth > frameWidth) {
+        scaleFactor = Math.min(scaleFactor, frameWidth / finalWidth);
+      }
+      if (image.maxHeight && finalHeight > image.maxHeight) {
+        scaleFactor = Math.min(scaleFactor, image.maxHeight / finalHeight);
+      }
+      scaleFactor = Math.min(scaleFactor, 1);
+      finalWidth *= scaleFactor;
+      finalHeight *= scaleFactor;
+    }
+
+    return { width: finalWidth, height: finalHeight };
   }
 
   /**

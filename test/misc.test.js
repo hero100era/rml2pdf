@@ -1,5 +1,7 @@
+import fs from "fs";
 import { RML2PDF } from "../src/index.js";
 import { PageRenderer } from "../src/renderer/PageRenderer.js";
+import { ImageRenderer } from "../src/renderer/flowables/ImageRenderer.js";
 import PDFDocument from "pdfkit";
 
 describe("Miscellaneous Flowables", () => {
@@ -161,8 +163,8 @@ delta</pre>
             expect(nextFrameSpy).not.toHaveBeenCalled();
         } finally {
             nextFrameSpy.mockRestore();
-        }
-    });
+            }
+        });
 
     test("keepInFrame mergeSpace collapses adjacent flowable spacing", async () => {
         const oversizedRml = `
@@ -252,8 +254,36 @@ delta</pre>
 
             expect(buffer).toBeInstanceOf(Buffer);
             expect(nextFrameSpy).not.toHaveBeenCalled();
+            } finally {
+                nextFrameSpy.mockRestore();
+            }
+        });
+
+    test("scaleDown keeps images within maxHeight when requested", async () => {
+        const existsSpy = jest.spyOn(fs, "existsSync").mockReturnValue(true);
+        const openImageSpy = jest
+            .spyOn(PDFDocument.prototype, "openImage")
+            .mockReturnValue({ width: 200, height: 300 });
+
+        try {
+            const renderer = new ImageRenderer(new PDFDocument({ autoFirstPage: false }));
+            const height = renderer.calculateHeight(
+                {
+                    file: "logo.png",
+                    scaleDown: true,
+                    maxWidth: 80,
+                    maxHeight: 40,
+                    spaceBefore: 0,
+                    spaceAfter: 0,
+                },
+                200,
+                { basePath: process.cwd() }
+            );
+
+            expect(height).toBeLessThanOrEqual(40);
         } finally {
-            nextFrameSpy.mockRestore();
+            existsSpy.mockRestore();
+            openImageSpy.mockRestore();
         }
     });
 });

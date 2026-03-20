@@ -1,4 +1,6 @@
 import { RML2PDF } from "../src/index.js";
+import PDFDocument from "pdfkit";
+import { PreRenderer } from "../src/renderer/flowables/PreRenderer.js";
 
 describe("Preformatted Text Overflow", () => {
     test("triggers frame break when pre block exceeds available height", async () => {
@@ -27,5 +29,26 @@ describe("Preformatted Text Overflow", () => {
 
         expect(buffer).toBeInstanceOf(Buffer);
         expect(buffer.toString("utf-8", 0, 5)).toBe("%PDF-");
+    });
+
+    test("scaleDown clamps pre blocks to maxHeight", async () => {
+        const lines = Array.from({ length: 15 }, (_, index) => `Line ${index + 1}`).join("\n");
+        const rml = `
+        <document>
+          <story>
+            <pre scaleDown="true" maxHeight="72">
+${lines}
+            </pre>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF();
+        const parsed = await rml2pdf.parse(rml);
+        const pre = parsed.story[0];
+        const renderer = new PreRenderer(new PDFDocument({ autoFirstPage: false }));
+        const height = renderer.calculateHeight(pre, 400, parsed);
+
+        expect(height).toBeLessThanOrEqual(72);
     });
 });

@@ -18,6 +18,9 @@ export class ImageParser {
             spaceBefore: toPoints(attrs.spaceBefore || 0),
             spaceAfter: toPoints(attrs.spaceAfter || 0),
             mask: attrs.mask,
+            maxWidth: attrs.maxWidth ? toPoints(attrs.maxWidth) : null,
+            maxHeight: attrs.maxHeight ? toPoints(attrs.maxHeight) : null,
+            scaleDown: attrs.scaleDown !== undefined ? parseBool(attrs.scaleDown) : null,
         };
     }
 }

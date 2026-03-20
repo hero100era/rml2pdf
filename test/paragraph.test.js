@@ -610,4 +610,25 @@ describe("Paragraph Rendering", () => {
         const buffer = await rml2pdf.fromString(rml);
         expect(buffer).toBeInstanceOf(Buffer);
     });
+
+    test("scaleDown respects maxHeight on tall paragraphs", async () => {
+        const repeated = Array.from({ length: 20 }, () => "Scaling line").join("\n");
+        const rml = `
+        <document>
+          <story>
+            <para scaleDown="true" maxHeight="72">
+${repeated}
+            </para>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF();
+        const parsed = await rml2pdf.parse(rml);
+        const para = parsed.story[0];
+        const renderer = new ParagraphRenderer(new PDFDocument({ autoFirstPage: false }));
+        const height = renderer.calculateHeight(para, 400, parsed);
+
+        expect(height).toBeLessThanOrEqual(72);
+    });
 });

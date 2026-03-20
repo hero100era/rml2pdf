@@ -37,6 +37,9 @@ export class ParagraphParser {
             borderColor: attrs.borderColor,
             borderPadding: attrs.borderPadding ? toPoints(attrs.borderPadding) : null,
             borderRadius: attrs.borderRadius ? toPoints(attrs.borderRadius) : null,
+            maxWidth: attrs.maxWidth ? toPoints(attrs.maxWidth) : null,
+            maxHeight: attrs.maxHeight ? toPoints(attrs.maxHeight) : null,
+            scaleDown: attrs.scaleDown !== undefined ? parseBool(attrs.scaleDown) : null,
         };
     }
 }

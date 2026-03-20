@@ -190,6 +190,21 @@ export class FontManager {
     isStandardFont(fontName) {
         return STANDARD_FONTS.includes(fontName);
     }
+
+    /**
+     * Register all known custom fonts with a PDFKit document.
+     */
+    registerDocumentFonts(doc) {
+        for (const [name, info] of this.customFonts.entries()) {
+            if (info.filePath) {
+                try {
+                    doc.registerFont(name, info.filePath);
+                } catch (error) {
+                    console.warn(`[FontManager] Warning: failed to register font "${name}" on measurement document:`, error.message);
+                }
+            }
+        }
+    }
 }
 
 // Singleton instance
