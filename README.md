@@ -657,6 +657,61 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
 | `LINEBEFORE` | Left line |
 | `LINEAFTER` | Right line |
 
+### List Styles
+
+Define reusable styles for unordered and ordered lists:
+
+```xml
+<stylesheet>
+ <listStyle
+   name="CheckList"
+   bulletType="square"
+   bulletColor="green"
+   bulletFontName="Helvetica"
+   bulletFontSize="10"
+   leftIndent="20"
+ />
+</stylesheet>
+```
+
+Apply list styles using the `style` attribute:
+
+```xml
+<ul style="CheckList">
+ <li>First item with square bullet</li>
+ <li>Second item</li>
+</ul>
+```
+
+### List Style Attributes
+
+| Attribute | Description | Default |
+|-----------|-------------|---------|
+| `name` | Style name (required) | - |
+| `parent` | Parent style to inherit | - |
+| `bulletType` | Bullet type: `bullet`, `square`, `circle`, `dash`, `1`, `A`, `a`, `I`, `i` | `bullet` |
+| `bulletColor` | Bullet color | `black` |
+| `bulletFontName` | Bullet font | `Helvetica` |
+| `bulletFontSize` | Bullet size (points) | `10` |
+| `bulletAlign` | Bullet alignment | - |
+| `bulletOffsetY` | Bullet vertical offset | `0` |
+| `bulletDedent` | Bullet dedent | `0` |
+| `bulletDir` | Bullet direction | - |
+| `bulletFormat` | Bullet format string | - |
+| `leftIndent` | Left indentation | `18` |
+| `rightIndent` | Right indentation | `0` |
+| `spaceBefore` | Space before list | `0` |
+| `spaceAfter` | Space after list | `0` |
+| `start` | Starting number for ordered lists | `1` |
+
+**Note:** To style the text content of list items, use paragraph styles on the `<para>` elements inside `<li>`:
+
+```xml
+<ul style="CheckList">
+ <li><para style="Normal">Styled list item text</para></li>
+</ul>
+```
+
 ### Custom Colors
 
 ```xml

@@ -62,8 +62,19 @@
         <paraStyle name="Heading2" parent="Normal" fontName="Helvetica-Bold" fontSize="16" spaceBefore="15" spaceAfter="10" textColor="#333333"/>
         <paraStyle name="Code" fontName="Courier" fontSize="10" leading="12" backColor="#eeeeee" leftIndent="20" rightIndent="20" spaceBefore="10" spaceAfter="10" borderPadding="5" borderWidth="0.5"/>
         <paraStyle name="Bullet" parent="Normal" leftIndent="20" bulletIndent="10" spaceAfter="4"/>
-        <paraStyle name="body" fontName="TrebuchetMS" fontSize="8" leftIndent="2" spaceBefore="5" spaceAfter="3"/>
+        <paraStyle name="body" fontName="TrebuchetMS" fontSize="8" leftIndent="2" spaceBefore="0" spaceAfter="3"/>
 
+        <listStyle
+          name="CheckList"
+          bulletType="square"
+          bulletColor="green"
+          fontName="TrebuchetMS"
+          fontSize="8"
+          textColor="green"
+          bulletFontName="TrebuchetMS"
+          bulletFontSize="8"
+          leftIndent="20"
+        />
         <!-- Table Styles -->
         <blockTableStyle id="standardTable">
             <lineStyle kind="GRID" colorName="black" thickness="0.5"/>
@@ -94,12 +105,9 @@
         </tr>
     </blockTable>
     <para style="body">Date of issue: <b>{{ survey.date_of_issue }}</b></para>
-
-
-        <para style="Normal" alignment="justify">
-            This document demonstrates the full capabilities of the <b>RML2PDF</b> library.
-            It covers text formatting, layouts, tables, graphics, and more.
-        </para>
+    <ul style="CheckList">
+        <li><para style="body">This document demonstrates the full capabilities of the <b>RML2PDF</b> library.</para></li>
+    </ul>
 
         <hr color="headerBlue" thickness="2" width="100%"/>
 
@@ -124,7 +132,7 @@
 
         <h1>2. Lists</h1>
         <h2>Unordered List</h2>
-        <ul>
+        <ul style="CheckList">
             <li>First element with a bullet</li>
             <li>Second element
                 <ul>
@@ -132,7 +140,7 @@
                     <li>Another nested item</li>
                 </ul>
             </li>
-            <li bulletType="square">Custom square bullet</li>
+            <li>Custom square bullet</li>
         </ul>
 
         <h2>Ordered List</h2>
@@ -149,7 +157,7 @@
 
         <!-- imageAndFlowables demo if supported -->
         <imageAndFlowables imageName="example1.jpg" imageWidth="100" imageSide="left">
-            <para>
+            <para style="body">
                 This text flows to the right of the image. It allows for more efficient use of space
                 when including small icons or portraits alongside descriptive text.
                 The <code>imageAndFlowables</code> tag is a powerful tool for complex layouts.

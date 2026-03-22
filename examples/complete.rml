@@ -42,8 +42,7 @@
     <paraStyle name="BodyText" parent="Normal" firstLineIndent="18"/>
     <paraStyle name="Code" fontName="Courier" fontSize="9" leading="11" backColor="#f5f5f5" leftIndent="12" spaceBefore="4" spaceAfter="4"/>
     <paraStyle name="Quote" fontName="Helvetica-Oblique" fontSize="11" leftIndent="36" rightIndent="36" textColor="#555" spaceBefore="8" spaceAfter="8"/>
-
-    <blockTableStyle id="simpleTable">
+    <blockTableStyle id="gridStyle">
       <blockBackground colorName="lightgray" start="0,0" stop="-1,0"/>
       <blockFont name="Helvetica-Bold" start="0,0" stop="-1,0"/>
       <blockAlignment value="CENTER" start="0,0" stop="-1,0"/>
@@ -79,11 +78,13 @@
     <para style="Normal">You can also combine formatting: <b><i>bold italic</i></b>, <b><u>bold underlined</u></b>.</para>
 
     <para style="Heading2">Links</para>
-    <para style="Normal">Hyperlinks are supported: <a href="https://example.com">Visit Example.com</a></para>
+    <para style="Quote">Hyperlink example:<br/>
+   <a href="https://rml2pdf.org" target="_blank">Visit RML2PDF website</a><br/>
+   <a href="#page2">Go to page 2</a> </para>
 
     <para style="Heading1">2. Paragraph Styles</para>
 
-    <para style="Normal">This is a normal paragraph with default styling.</para>
+    <para style="Heading2">Text Formatting Examples</para>
     <para style="BodyText">This is body text with first line indentation. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</para>
     <para style="Quote">"This is a quote style with custom indentation and italic font."</para>
 
@@ -97,15 +98,15 @@
     </ul>
 
     <para style="Heading2">Ordered List</para>
-    <ol>
-      <li>First numbered item</li>
-      <li>Second numbered item</li>
-      <li>Third numbered item</li>
+    <ol start="5">
+      <li><para textColor="green">First numbered item</para></li>
+      <li><para textColor="red">Second numbered item</para></li>
+      <li><para textColor="blue">Third numbered item</para></li>
     </ol>
 
     <para style="Heading1">4. Tables</para>
 
-    <blockTable style="simpleTable" colWidths="100,150,150">
+    <blockTable style="gridStyle" colWidths="100,150,150">
       <tr>
         <td><para><b>Column 1</b></para></td>
         <td><para><b>Column 2</b></para></td>
@@ -153,15 +154,17 @@ class RML2PDF {
 
     <hr width="100%" thickness="1" color="black"/>
     <spacer length="8"/>
-    <hr width="60%" thickness="2" color="navy" align="center"/>
+    <hr width="60%" thickness="1.5" color="black" dash="3,3" align="left"/>
     <spacer length="8"/>
     <hr width="40%" thickness="1" color="gray" align="right" dash="3,3"/>
 
     <para style="Heading1">7. Page Control</para>
 
-    <para style="Normal">You can control page breaks and use conditional page breaks to ensure content stays together.</para>
+    <para style="BodyText">Page control features:<br/>
+   <condPageBreak height="50"/> <para>Content after conditional page break</para><br/>
+   <nextPage/> <para>Content on new page</para> </para>
 
-    <condPageBreak height="100"/>
+    <nextPage/>
 
     <keepTogether>
       <para style="Heading2">Kept Together Block</para>
@@ -172,7 +175,7 @@ class RML2PDF {
 
     <para style="Heading1">8. New Page Content</para>
 
-    <para style="Normal">This content appears on a new page after an explicit page break.</para>
+    <para style="Heading2">Block Table with Custom Styles</para>
 
     <para style="Normal">The library supports:</para>
     <ul>
