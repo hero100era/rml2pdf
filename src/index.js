@@ -19,6 +19,7 @@ export class RML2PDF {
         this.options = {
             debug: false,
             compress: true,
+            computePageCount: true,
             basePath: process.cwd(),
             ...options,
         };

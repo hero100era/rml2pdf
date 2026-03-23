@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { PageRenderer } from "./PageRenderer.js";
 import { fontManager } from "../utils/fonts.js";
-import { createLogger } from "../utils/helpers.js";
+import { createLogger, isPathInside } from "../utils/helpers.js";
 
 /**
  * Main PDF renderer - orchestrates document generation
@@ -63,9 +63,13 @@ export class PDFRenderer {
             this.options,
         );
 
-        // Calculate exact page count
-        const pageCount = await this.calculatePageCount();
-        pageRenderer.setPageCount(pageCount);
+        // Calculate exact page count if requested
+        if (this.options.computePageCount) {
+            const pageCount = await this.calculatePageCount();
+            pageRenderer.setPageCount(pageCount);
+        } else {
+            pageRenderer.setPageCount(null);
+        }
 
         // Start first page
         await pageRenderer.startNewPage();
@@ -192,6 +196,14 @@ export class PDFRenderer {
                 if (!path.isAbsolute(fontPath)) {
                     fontPath = path.join(this.options.basePath, fontPath);
                 }
+
+                // Check for path confinement
+                if (!isPathInside(this.options.basePath, fontPath)) {
+                    this.log(`Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`);
+                    missingFonts.push({ name, path: fontPath, source: "stylesheet (restricted)" });
+                    continue;
+                }
+
                 if (fs.existsSync(fontPath)) {
                     doc.registerFont(name, fontPath);
                     fontManager.registerFont(name, fontPath);
@@ -212,6 +224,14 @@ export class PDFRenderer {
                         if (!path.isAbsolute(fontPath)) {
                             fontPath = path.join(this.options.basePath, fontPath);
                         }
+
+                        // Check for path confinement
+                        if (!isPathInside(this.options.basePath, fontPath)) {
+                            this.log(`Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`);
+                            missingFonts.push({ name: reg.faceName, path: fontPath, source: "docinit (restricted)" });
+                            continue;
+                        }
+
                         if (fs.existsSync(fontPath)) {
                             doc.registerFont(reg.faceName, fontPath);
                             fontManager.registerFont(reg.faceName, fontPath);
@@ -227,6 +247,14 @@ export class PDFRenderer {
                                 if (!path.isAbsolute(variantPath)) {
                                     variantPath = path.join(this.options.basePath, variantPath);
                                 }
+
+                                // Check for path confinement
+                                if (!isPathInside(this.options.basePath, variantPath)) {
+                                    this.log(`Security Warning: Font variant path ${variantPath} is outside the base path and will be skipped.`);
+                                    missingFonts.push({ name: `${reg.name} (${variant})`, path: variantPath, source: "docinit family (restricted)" });
+                                    continue;
+                                }
+
                                 if (fs.existsSync(variantPath)) {
                                     const variantName =
                                         variant === "normal" ? reg.name : `${reg.name}-${variant}`;

@@ -1,0 +1,98 @@
+<!DOCTYPE document SYSTEM "rml.dtd">
+<document filename="form_fields_demo.pdf">
+
+  <stylesheet>
+    <!-- Define custom box styles -->
+    <boxStyle name="StandardBox"
+      fontName="Helvetica"
+      fontSize="10"
+      strokeColor="black"
+      strokeWidth="1"
+    />
+
+    <boxStyle name="HighlightBox"
+      parent="StandardBox"
+      backColor="lightgrey"
+      strokeColor="darkblue"
+      strokeWidth="2"
+      textColor="darkblue"
+      fontName="Helvetica-Bold"
+    />
+
+    <paraStyle name="H1" fontName="Helvetica-Bold" fontSize="18" spaceBefore="0.5in" spaceAfter="0.2in"/>
+    <paraStyle name="H2" fontName="Helvetica-Bold" fontSize="14" spaceBefore="0.3in" spaceAfter="0.1in"/>
+    <paraStyle name="Normal" fontName="Helvetica" fontSize="10" spaceAfter="0.1in"/>
+  </stylesheet>
+
+  <template>
+    <pageTemplate id="main">
+      <pageGraphics>
+        <!-- Title in pageGraphics -->
+        <setFont name="Helvetica-Bold" size="20"/>
+        <drawCentredString x="4.1in" y="11in">Form Fields Showcase</drawCentredString>
+
+        <!-- Static Form Fields in pageGraphics -->
+        <setFont name="Helvetica-Bold" size="12"/>
+        <drawString x="1in" y="10.2in">1. Static Fields (pageGraphics)</drawString>
+
+        <checkBox x="1in" y="9.8in" checked="1" label="Checked Box (Default Style)"/>
+        <checkBox x="1in" y="9.5in" checked="0" label="Unchecked Box" boxStyle="HighlightBox"/>
+
+        <textBox x="1in" y="8.8in" width="3in" height="0.4in" label="Address Line 1" boxStyle="StandardBox">123 RML Avenue</textBox>
+        
+        <letterBoxes x="1in" y="8.2in" width="2in" height="0.25in" count="10" combHeight="0.5">POSTCODE</letterBoxes>
+      </pageGraphics>
+
+      <frame id="content" x1="1in" y1="1in" width="6.27in" height="7in"/>
+    </pageTemplate>
+  </template>
+
+  <story>
+    <para style="H1">2. Flowable Fields (story)</para>
+    <para style="Normal">
+      The following elements are wrapped in an &lt;illustration&gt; tag, allowing them to flow with the text.
+    </para>
+
+    <illustration width="400" height="250" borderStrokeWidth="0.5" borderStrokeColor="grey">
+      <!-- Content inside illustration uses local coordinates (0,0 is bottom-left of illustration) -->
+      
+      <setFont name="Helvetica-Bold" size="12"/>
+      <drawString x="10" y="230">Inside Illustration Container</drawString>
+
+      <!-- Checkboxes -->
+      <checkBox x="20" y="200" checked="1" label="Option A"/>
+      <checkBox x="20" y="180" checked="0" label="Option B"/>
+      <checkBox x="20" y="160" checked="1" label="Custom Color Check" checkColor="red"/>
+
+      <!-- TextBoxes -->
+      <textBox x="20" y="100" width="150" height="40" boxStyle="HighlightBox">
+        Multi-line or
+        Squeezed Text
+      </textBox>
+
+      <textBox x="180" y="100" width="150" height="40" shrinkToFit="1" boxStyle="StandardBox">
+        This text is very long and will be automatically shrunk to fit the box width.
+      </textBox>
+
+      <!-- LetterBoxes -->
+      <letterBoxes x="20" y="40" width="300" height="30" count="15" boxStyle="HighlightBox">
+        ACCOUNTS-2026
+      </letterBoxes>
+      
+      <setFont name="Helvetica-Oblique" size="8"/>
+      <drawString x="20" y="25">Letterboxes with full dividers (combHeight=1.0 default)</drawString>
+    </illustration>
+
+    <para style="H2">Shrink to Fit Demonstration</para>
+    <para style="Normal">
+      Below is a standalone letterbox with a partial divider (combHeight="0.3").
+    </para>
+
+    <illustration width="400" height="60">
+        <letterBoxes x="0" y="20" width="350" height="30" count="20" combHeight="0.3">
+            01234567890123456789
+        </letterBoxes>
+    </illustration>
+
+  </story>
+</document>

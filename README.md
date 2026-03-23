@@ -21,6 +21,9 @@ A JavaScript library for generating PDF documents from RML (Report Markup Langua
 - [Lists](#lists)
 - [Page Control](#page-control)
 - [Page Graphics](#page-graphics)
+- [Form Fields](#form-fields)
+- [Barcodes](#barcodes)
+- [Outlines & Bookmarks](#outlines--bookmarks)
 - [Examples](#examples)
 - [Troubleshooting](#troubleshooting)
 - [Element Reference](#element-reference)
@@ -45,6 +48,7 @@ RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is a
 - ✅ **Images** - PNG, JPEG, GIF with alignment and scaling
 - ✅ **Vector Graphics** - Paths, shapes (star, wedge, etc.), transformations, and clipping
 - ✅ **Barcodes** - Support for 1D and 2D barcodes via bwip-js, including in pageGraphics
+- ✅ **Form Fields** - Static form-like elements: `checkBox`, `textBox`, and `letterBoxes`
 - ✅ **Place Elements** - Absolute positioning of flowables in pageGraphics (barcodes, images)
 - ✅ **Outlines & Bookmarks** - Interactive PDF navigation and bookmarks
 - ✅ **Flow Control** - Keep-together, keep-in-frame, and conditional breaks
@@ -1441,6 +1445,88 @@ Graphics drawn on every page via `<pageGraphics>`.
 
 ---
 
+## Form Fields
+
+RML2PDF supports static form-like elements: `<checkBox>`, `<textBox>`, and `<letterBoxes>`. These can be used in `<pageGraphics>` or within `<illustration>` flowables.
+
+### Box Styles
+
+Define reusable styles for form elements in the `<stylesheet>`:
+
+```xml
+<stylesheet>
+  <boxStyle name="StandardBox"
+    fontName="Helvetica"
+    fontSize="10"
+    strokeColor="black"
+    strokeWidth="1"
+  />
+  <boxStyle name="HighlightBox"
+    parent="StandardBox"
+    backColor="lightgrey"
+    strokeColor="darkblue"
+    strokeWidth="2"
+    textColor="darkblue"
+  />
+</stylesheet>
+```
+
+### Checkboxes
+
+```xml
+<checkBox x="72" y="700" checked="1" label="Accept terms"/>
+```
+
+### Text Boxes
+
+Text boxes can contain multi-line text and support automatic font resizing.
+
+```xml
+<textBox x="72" y="650" boxWidth="200" boxHeight="40" label="Comment">
+  This is a multiline comment
+  in a text box.
+</textBox>
+
+<textBox x="72" y="600" boxWidth="100" boxHeight="20" shrinkToFit="1">
+  This very long text will shrink to fit the box.
+</textBox>
+```
+
+### Letterboxes
+
+Used for single-character sub-cells, often seen in official forms.
+
+```xml
+<letterBoxes x="72" y="550" count="10" boxWidth="15" boxHeight="20">
+  RMLLIB
+</letterBoxes>
+
+<!-- With partial dividers -->
+<letterBoxes x="72" y="500" count="5" combHeight="0.5">
+  12345
+</letterBoxes>
+```
+
+### Form Field Attributes
+
+| Attribute | Description | Elements |
+|-----------|-------------|----------|
+| `x`, `y` | Position (bottom-left) | All |
+| `label` | Label text (above or right) | All |
+| `boxStyle` | Name of style to apply | All |
+| `boxWidth` | Fixed width | All |
+| `boxHeight` | Fixed height | All |
+| `boxFillColor`| Background color | All |
+| `boxStrokeColor`| Border color | All |
+| `lineWidth` | Border thickness | All |
+| `checked` | `1` or `0` | `checkBox` |
+| `checkColor` | Color of the X mark | `checkBox` |
+| `shrinkToFit` | Auto-resize font (`1`/`0`) | `textBox` |
+| `count` | Number of character cells | `letterBoxes` |
+| `combHeight` | Divider height (0.0 to 1.0) | `letterBoxes` |
+
+---
+
 ## Barcodes
 
 RML2PDF supports a wide variety of 1D and 2D barcodes using the `bwip-js` library.
@@ -1578,6 +1664,10 @@ console.log(JSON.stringify(parsed, null, 2));
 | `<pageGraphics>` | Headers/footers |
 | `<frame>` | Content area |
 | `<stylesheet>` | Styles |
+| `<paraStyle>` | Paragraph styles |
+| `<blockTableStyle>` | Table styles |
+| `<listStyle>` | List styles |
+| `<boxStyle>` | Form field styles |
 | `<story>` | Content |
 
 ### Flowables
@@ -1667,6 +1757,9 @@ console.log(JSON.stringify(parsed, null, 2));
 | `<saveState>` | Save state |
 | `<restoreState>` | Restore state |
 | `<barCode>` | Inline barcode |
+| `<checkBox>` | Form checkbox |
+| `<textBox>` | Form text input box |
+| `<letterBoxes>` | Form character cells |
 
 ---
 

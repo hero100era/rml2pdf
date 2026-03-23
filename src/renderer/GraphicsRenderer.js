@@ -350,7 +350,241 @@ export class GraphicsRenderer {
           doc.restore();
         }
         break;
+
+      case "checkBox":
+        await this.renderCheckBox(g, pageHeight, context);
+        break;
+
+      case "textBox":
+        await this.renderTextBox(g, pageHeight, context);
+        break;
+
+      case "letterBoxes":
+        await this.renderLetterBoxes(g, pageHeight, context);
+        break;
     }
+  }
+
+  async renderCheckBox(g, pageHeight, context) {
+    const doc = this.doc;
+    const ty = createYTransformer(pageHeight);
+    const style = this._getBoxStyle(g.boxStyle, context);
+
+    const size = g.size || g.boxWidth || g.boxHeight || style.fontSize || 10;
+    const x = g.x;
+    const y = ty(g.y + size);
+
+    doc.save();
+
+    // Box
+    const strokeWidth = g.lineWidth ? toPoints(g.lineWidth) : (style.strokeWidth || 1);
+    doc.lineWidth(strokeWidth);
+    
+    const strokeColor = g.boxStrokeColor || style.strokeColor || this.state.strokeColor;
+    this.applyStrokeColor(strokeColor);
+
+    const fillColor = g.boxFillColor || style.backColor;
+    if (fillColor) {
+      this.applyFillColor(fillColor);
+      doc.rect(x, y, size, size).fillAndStroke();
+    } else {
+      doc.rect(x, y, size, size).stroke();
+    }
+
+    // Check
+    if (g.checked) {
+      const checkColor = g.checkColor || style.textColor || "black";
+      this.applyStrokeColor(checkColor);
+      const padding = size * 0.2;
+      doc
+        .moveTo(x + padding, y + padding)
+        .lineTo(x + size - padding, y + size - padding)
+        .stroke();
+      doc
+        .moveTo(x + size - padding, y + padding)
+        .lineTo(x + padding, y + size - padding)
+        .stroke();
+    }
+
+    // Label
+    if (g.label) {
+      const labelFont = style.fontName || this.state.font;
+      const labelSize = style.fontSize || this.state.fontSize;
+      const labelColor = style.textColor || this.state.fillColor;
+      doc.font(fontManager.resolveFont(labelFont)).fontSize(labelSize);
+      this.applyFillColor(labelColor);
+      const textY = this._getTextBaselineY(y + size / 2 + labelSize / 2, labelFont, labelSize);
+      doc.text(g.label, x + size + 4, textY, { lineBreak: false });
+    }
+
+    doc.restore();
+  }
+
+  async renderTextBox(g, pageHeight, context) {
+    const doc = this.doc;
+    const ty = createYTransformer(pageHeight);
+    const style = this._getBoxStyle(g.boxStyle, context);
+
+    const width = g.width || g.boxWidth || 100;
+    const height = g.height || g.boxHeight || style.leading || style.fontSize * 1.2 || 12;
+    const x = g.x;
+    const y = ty(g.y + height); // Top of the box in PDF coordinates
+
+    doc.save();
+
+    // Box
+    const strokeWidth = g.lineWidth ? toPoints(g.lineWidth) : (style.strokeWidth || 1);
+    doc.lineWidth(strokeWidth);
+    
+    const strokeColor = g.boxStrokeColor || style.strokeColor || this.state.strokeColor;
+    this.applyStrokeColor(strokeColor);
+
+    const fillColor = g.boxFillColor || style.backColor;
+    if (fillColor) {
+      this.applyFillColor(fillColor);
+      doc.rect(x, y, width, height).fillAndStroke();
+    } else {
+      doc.rect(x, y, width, height).stroke();
+    }
+
+    // Label
+    if (g.label) {
+      const labelFont = style.fontName || this.state.font;
+      const labelSize = (style.fontSize || this.state.fontSize) * 0.8; // Labels are usually smaller
+      const labelColor = style.textColor || this.state.fillColor;
+      doc.font(fontManager.resolveFont(labelFont)).fontSize(labelSize);
+      this.applyFillColor(labelColor);
+      // Label is 2pt above the box
+      const labelY = this._getTextBaselineY(y - 2, labelFont, labelSize);
+      doc.text(g.label, x, labelY, { lineBreak: false });
+    }
+
+    // Text
+    if (g.text) {
+      const text = g.text.trim();
+      let fontName = style.fontName || this.state.font;
+      let fontSize = style.fontSize || this.state.fontSize;
+      const textColor = style.textColor || this.state.fillColor;
+
+      doc.font(fontManager.resolveFont(fontName)).fontSize(fontSize);
+      this.applyFillColor(textColor);
+
+      const align = style.alignment || "left";
+      const textOptions = {
+        width: width - 4,
+        align: align,
+      };
+
+      if (g.shrinkToFit && width > 0) {
+        // Horizontal shrink
+        while (doc.widthOfString(text.split("\n")[0]) > width - 4 && fontSize > 4) {
+          fontSize -= 0.5;
+          doc.fontSize(fontSize);
+        }
+        // Vertical shrink if still too tall after horizontal adjustment
+        while (doc.heightOfString(text, textOptions) > height - 2 && fontSize > 4) {
+          fontSize -= 0.5;
+          doc.fontSize(fontSize);
+        }
+      }
+
+      const textHeight = doc.heightOfString(text, textOptions);
+      const textY = y + (height - textHeight) / 2;
+
+      doc.text(text, x + 2, textY, textOptions);
+    }
+
+    doc.restore();
+  }
+
+  async renderLetterBoxes(g, pageHeight, context) {
+    const doc = this.doc;
+    const ty = createYTransformer(pageHeight);
+    const style = this._getBoxStyle(g.boxStyle, context);
+
+    const count = g.count || 1;
+    const height = g.height || g.boxHeight || 15;
+    const boxWidth = g.width ? (g.width / count) : (g.boxWidth ? toPoints(g.boxWidth) : 12);
+    const width = g.width || (boxWidth * count);
+    const x = g.x;
+    const y = ty(g.y + height);
+
+    doc.save();
+
+    // Outer Box
+    const strokeWidth = g.lineWidth ? toPoints(g.lineWidth) : (style.strokeWidth || 1);
+    doc.lineWidth(strokeWidth);
+    
+    const strokeColor = g.boxStrokeColor || style.strokeColor || this.state.strokeColor;
+    this.applyStrokeColor(strokeColor);
+
+    const fillColor = g.boxFillColor || style.backColor;
+    if (fillColor) {
+      this.applyFillColor(fillColor);
+      doc.rect(x, y, width, height).fillAndStroke();
+    } else {
+      doc.rect(x, y, width, height).stroke();
+    }
+
+    // Dividers
+    const combHeight = g.combHeight !== null ? g.combHeight * height : height;
+    for (let i = 1; i < count; i++) {
+      const dx = x + i * boxWidth;
+      doc.moveTo(dx, y + height).lineTo(dx, y + height - combHeight).stroke();
+    }
+
+    // Label
+    if (g.label) {
+      const labelFont = style.fontName || this.state.font;
+      const labelSize = (style.fontSize || this.state.fontSize) * 0.8;
+      const labelColor = style.textColor || this.state.fillColor;
+      doc.font(fontManager.resolveFont(labelFont)).fontSize(labelSize);
+      this.applyFillColor(labelColor);
+      const labelY = this._getTextBaselineY(y - 2, labelFont, labelSize);
+      doc.text(g.label, x, labelY, { lineBreak: false });
+    }
+
+    // Text
+    if (g.text) {
+      const text = g.text.trim();
+      const fontName = style.fontName || "Courier"; // Default to monospace for letterboxes
+      const fontSize = style.fontSize || height * 0.8;
+      const textColor = style.textColor || "black";
+
+      doc.font(fontManager.resolveFont(fontName)).fontSize(fontSize);
+      this.applyFillColor(textColor);
+
+      for (let i = 0; i < Math.min(text.length, count); i++) {
+        const char = text[i];
+        const charWidth = doc.widthOfString(char);
+        const charX = x + i * boxWidth + (boxWidth - charWidth) / 2;
+        const charY = this._getTextBaselineY(y + height / 2 + fontSize / 2, fontName, fontSize);
+        doc.text(char, charX, charY, { lineBreak: false });
+      }
+    }
+
+    doc.restore();
+  }
+
+  _getBoxStyle(boxStyleName, context) {
+    const defaultStyle = {
+      fontName: "Helvetica",
+      fontSize: 10,
+      textColor: "black",
+      strokeColor: "black",
+      strokeWidth: 1,
+    };
+
+    if (!boxStyleName || !context.boxStyles || !context.boxStyles[boxStyleName]) {
+      return defaultStyle;
+    }
+
+    let style = context.boxStyles[boxStyleName];
+    if (style.parent && context.boxStyles[style.parent]) {
+      style = { ...context.boxStyles[style.parent], ...style };
+    }
+
+    return { ...defaultStyle, ...style };
   }
 
   renderImage(g, pageHeight, context) {

@@ -8,6 +8,11 @@ import { toPoints } from "../utils/units.js";
 export class GraphicsParser {
   constructor(options = {}) {
     this.options = options;
+    this.storyParser = null;
+  }
+
+  setStoryParser(storyParser) {
+    this.storyParser = storyParser;
   }
 
   /**
@@ -76,6 +81,7 @@ export class GraphicsParser {
       // Other
       "place", "plugInGraphic", "form", "barCode", "barcode",
       "textAnnotation", "linkURL", "linkRect", "linkAbsolute",
+      "checkBox", "textBox", "letterBoxes",
     ];
 
     for (const type of elementTypes) {
@@ -437,6 +443,70 @@ export class GraphicsParser {
             toFloat(attrs.e || 0),
             toFloat(attrs.f || 0),
           ],
+        };
+
+      case "place":
+        return {
+          type: "place",
+          x: toPoints(attrs.x || 0),
+          y: toPoints(attrs.y || 0),
+          width: attrs.width ? toPoints(attrs.width) : null,
+          height: attrs.height ? toPoints(attrs.height) : null,
+          flowables: this.storyParser ? this.storyParser.parseFlowablesFromElement(item) : [],
+        };
+
+      case "checkBox":
+        return {
+          type: "checkBox",
+          x: toPoints(attrs.x || 0),
+          y: toPoints(attrs.y || 0),
+          size: attrs.size ? toPoints(attrs.size) : 10,
+          boxWidth: attrs.boxWidth ? toPoints(attrs.boxWidth) : null,
+          boxHeight: attrs.boxHeight ? toPoints(attrs.boxHeight) : null,
+          checked: parseBool(attrs.checked, false),
+          boxStyle: attrs.boxStyle,
+          label: attrs.label,
+          checkColor: attrs.checkColor,
+          boxFillColor: attrs.boxFillColor,
+          boxStrokeColor: attrs.boxStrokeColor,
+          lineWidth: attrs.lineWidth,
+        };
+
+      case "textBox":
+        return {
+          type: "textBox",
+          x: toPoints(attrs.x || 0),
+          y: toPoints(attrs.y || 0),
+          width: attrs.width ? toPoints(attrs.width) : null,
+          height: attrs.height ? toPoints(attrs.height) : null,
+          boxWidth: attrs.boxWidth ? toPoints(attrs.boxWidth) : null,
+          boxHeight: attrs.boxHeight ? toPoints(attrs.boxHeight) : null,
+          boxStyle: attrs.boxStyle,
+          label: attrs.label,
+          shrinkToFit: parseBool(attrs.shrinkToFit, false),
+          text: text,
+          boxFillColor: attrs.boxFillColor,
+          boxStrokeColor: attrs.boxStrokeColor,
+          lineWidth: attrs.lineWidth,
+        };
+
+      case "letterBoxes":
+        return {
+          type: "letterBoxes",
+          x: toPoints(attrs.x || 0),
+          y: toPoints(attrs.y || 0),
+          width: attrs.width ? toPoints(attrs.width) : null,
+          height: attrs.height ? toPoints(attrs.height) : null,
+          boxWidth: attrs.boxWidth ? toPoints(attrs.boxWidth) : null,
+          boxHeight: attrs.boxHeight ? toPoints(attrs.boxHeight) : null,
+          count: parseInt(attrs.count || 1, 10),
+          boxStyle: attrs.boxStyle,
+          label: attrs.label,
+          combHeight: attrs.combHeight ? toFloat(attrs.combHeight) : null,
+          text: text,
+          boxFillColor: attrs.boxFillColor,
+          boxStrokeColor: attrs.boxStrokeColor,
+          lineWidth: attrs.lineWidth,
         };
 
       default:

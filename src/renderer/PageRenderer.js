@@ -47,12 +47,13 @@ export class PageRenderer {
       styles: parsedDoc?.styles || {},
       tableStyles: parsedDoc?.tableStyles || {},
       listStyles: parsedDoc?.listStyles || {},
+      boxStyles: parsedDoc?.boxStyles || {},
       colors: parsedDoc?.colors || {},
       aliases: { ...(parsedDoc?.aliases || {}) },
       sequences: new Map(),
       basePath: options.basePath || process.cwd(),
       pageNumber: 0,
-      pageCount: 1,
+      pageCount: null,
     };
 
     // Bookmark stack

@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { createLogger } from "../../utils/helpers.js";
+import { createLogger, isPathInside } from "../../utils/helpers.js";
 import { DEFAULT_IMAGE_HEIGHT, DEFAULT_IMAGE_WIDTH_PERCENT } from "../../utils/constants.js";
 
 /**
@@ -21,7 +21,14 @@ export class ImageRenderer {
    */
   resolveImagePath(imagePath, context) {
     if (!path.isAbsolute(imagePath) && !imagePath.startsWith("data:")) {
-      return path.join(context.basePath || process.cwd(), imagePath);
+      const basePath = context.basePath || process.cwd();
+      const resolved = path.join(basePath, imagePath);
+      // Check for path confinement
+      if (!isPathInside(basePath, resolved)) {
+        this.log(`Security Warning: Image path ${resolved} is outside the base path and will be skipped.`);
+        return "/invalid/security/restricted/path";
+      }
+      return resolved;
     }
     return imagePath;
   }

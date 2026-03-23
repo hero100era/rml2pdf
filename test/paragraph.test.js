@@ -129,7 +129,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 40, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 40, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -192,7 +192,7 @@ describe("Paragraph Rendering", () => {
             aliases: {},
         };
 
-        renderer._layoutLines(para.content, 300, style, context);
+        renderer.textLayouter.layoutLines(para.content, 300, style, context);
 
         expect(context.aliases.version).toBe("1.2.0");
     });
@@ -211,7 +211,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -242,7 +242,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -279,7 +279,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 3,
             pageCount: 10,
@@ -310,7 +310,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -346,7 +346,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -415,7 +415,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -449,7 +449,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -508,7 +508,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,
@@ -541,7 +541,7 @@ describe("Paragraph Rendering", () => {
         const doc = new PDFDocument({ autoFirstPage: false });
         const renderer = new ParagraphRenderer(doc);
         const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer._layoutLines(para.content, 300, style, {
+        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
             ...parsed,
             pageNumber: 1,
             pageCount: 1,

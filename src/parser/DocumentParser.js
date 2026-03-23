@@ -40,7 +40,21 @@ export class DocumentParser {
       throw new Error("Invalid RML: missing <document> root element");
     }
 
-    return this.parseDocument(docElement);
+    const doc = this.parseDocument(docElement);
+    this.validateDocument(doc);
+    return doc;
+  }
+
+  validateDocument(doc) {
+    if (!doc.templates || Object.keys(doc.templates).length === 0) {
+      throw new Error("Invalid RML: missing or empty <template> section");
+    }
+    if (!doc.story || doc.story.length === 0) {
+      throw new Error("Invalid RML: missing or empty <story> section");
+    }
+    if (!doc.defaultTemplate || !doc.templates[doc.defaultTemplate]) {
+      throw new Error(`Invalid RML: default template "${doc.defaultTemplate}" not found`);
+    }
   }
 
   parseDocument(docElement) {
@@ -59,6 +73,7 @@ export class DocumentParser {
       styles: {},
       tableStyles: {},
       listStyles: {},
+      boxStyles: {},
       colors: {},
       fonts: {},
       fontRegistrations: [], // New: for TTFont and font family registrations
@@ -111,6 +126,7 @@ export class DocumentParser {
       doc.styles = styleResult.styles;
       doc.tableStyles = styleResult.tableStyles;
       doc.listStyles = styleResult.listStyles;
+      doc.boxStyles = styleResult.boxStyles;
       // Merge colors: docinit colors first, then stylesheet colors can override
       doc.colors = { ...doc.colors, ...styleResult.colors };
       doc.fonts = styleResult.fonts;

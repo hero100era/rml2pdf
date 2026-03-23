@@ -2,6 +2,21 @@
  * Common helper functions for RML to PDF conversion
  */
 
+import path from "path";
+
+/**
+ * Checks if a target path is inside a base directory.
+ * Prevents path traversal attacks.
+ *
+ * @param {string} basePath - The base directory
+ * @param {string} targetPath - The path to check
+ * @returns {boolean} True if inside, false otherwise
+ */
+export function isPathInside(basePath, targetPath) {
+  const relative = path.relative(basePath, targetPath);
+  return relative && !relative.startsWith("..") && !path.isAbsolute(relative);
+}
+
 /**
  * Ensures that the given value is an array.
  * If the value is already an array, it returns it as is.
@@ -136,11 +151,15 @@ export function createLogger(prefix, enabled = false) {
 export function replacePlaceholders(text, context = {}) {
   if (!text) return "";
 
+  const pageCount = context.pageCount !== null && context.pageCount !== undefined && context.pageCount !== 0
+    ? String(context.pageCount)
+    : "?";
+
   return text
     .replace(/\{\{pageNumber\}\}/g, String(context.pageNumber || 1))
-    .replace(/\{\{pageCount\}\}/g, String(context.pageCount || 1))
+    .replace(/\{\{pageCount\}\}/g, pageCount)
     .replace(/<pageNumber\s*\/?>/gi, String(context.pageNumber || 1))
-    .replace(/<pageCount\s*\/?>/gi, String(context.pageCount || 1))
+    .replace(/<pageCount\s*\/?>/gi, pageCount)
     .replace(/\{\{(\w+)\}\}/g, (match, name) => {
       return context.aliases?.[name] || match;
     });

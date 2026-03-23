@@ -11,6 +11,7 @@ export class StoryParser {
     this.options = options;
     this.richTextParser = new RichTextParser(options);
     this.graphicsParser = new GraphicsParser(options);
+    this.graphicsParser.setStoryParser(this);
     this.parserRegistry = new FlowableParserRegistry(this, options);
     this._warnedUnsupportedFlowables = new Set();
     this.styleContext = {

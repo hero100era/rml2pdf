@@ -100,6 +100,7 @@ export class StyleParser {
             styles: this.getDefaultStyles(),
             tableStyles: {},
             listStyles: {},
+            boxStyles: {},
             colors: {},
             fonts: {},
             aliases: {},
@@ -157,7 +158,35 @@ export class StyleParser {
             }
         }
 
+        // Parse box styles
+        if (stylesheetElement.boxStyle) {
+            for (const style of ensureArray(stylesheetElement.boxStyle)) {
+                this.parseBoxStyle(style, result);
+            }
+        }
+
         return result;
+    }
+
+    parseBoxStyle(styleElement, result) {
+        const attrs = styleElement.$ || styleElement;
+        const name = attrs.name;
+        if (!name) return;
+
+        const style = {};
+
+        if (attrs.parent) style.parent = attrs.parent;
+        if (attrs.fontName) style.fontName = attrs.fontName;
+        if (attrs.fontSize) style.fontSize = toPoints(attrs.fontSize);
+        if (attrs.leading) style.leading = toPoints(attrs.leading);
+        if (attrs.alignment) style.alignment = attrs.alignment.toLowerCase();
+        if (attrs.textColor) style.textColor = attrs.textColor;
+        if (attrs.backColor) style.backColor = attrs.backColor;
+        if (attrs.strokeColor) style.strokeColor = attrs.strokeColor;
+        if (attrs.strokeWidth) style.strokeWidth = toPoints(attrs.strokeWidth);
+
+        if (!result.boxStyles) result.boxStyles = {};
+        result.boxStyles[name] = style;
     }
 
     parseInitialize(initElement, result) {
