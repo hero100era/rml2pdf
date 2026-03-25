@@ -4,6 +4,7 @@ import { fontManager } from "../utils/fonts.js";
 import { replacePlaceholders, createLogger } from "../utils/helpers.js";
 import { createYTransformer, transformRect, POINTS_TO_MM } from "../utils/coordinates.js";
 import { DEFAULT_BARCODE_HEIGHT } from "../utils/constants.js";
+import { toPoints } from "../utils/units.js";
 import bwipjs from "bwip-js";
 import fs from "fs";
 import path from "path";

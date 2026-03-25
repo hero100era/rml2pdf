@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<document filename="form-fields-test.pdf">
+  <template>
+    <pageTemplate id="main">
+      <pageGraphics>
+        <setFont name="Helvetica-Bold" size="18"/>
+        <fill color="navy"/>
+        <drawCenteredString x="297" y="800">Form Field Tags Test</drawCenteredString>
+        <setFont name="Helvetica" size="10"/>
+        <fill color="gray"/>
+        <drawCenteredString x="297" y="30">Page {{pageNumber}} of {{pageCount}}</drawCenteredString>
+      </pageGraphics>
+      <frame id="main" x1="72" y1="72" width="451" height="680"/>
+    </pageTemplate>
+  </template>
+
+  <stylesheet>
+    <paraStyle name="Normal" fontName="Helvetica" fontSize="11" leading="14" spaceAfter="8"/>
+    <paraStyle name="Heading1" fontName="Helvetica-Bold" fontSize="16" spaceBefore="16" spaceAfter="8" textColor="navy"/>
+    <paraStyle name="Heading2" fontName="Helvetica-Bold" fontSize="12" spaceBefore="12" spaceAfter="6"/>
+  </stylesheet>
+
+  <story>
+    <para style="Heading1">Form Field Tags Demo</para>
+    <para style="Normal">This document demonstrates the form field tags from RML section 8.10.</para>
+
+    <para style="Heading2">Checkboxes</para>
+
+    <illustration width="450" height="80" align="left">
+      <!-- Basic checkbox examples -->
+      <checkBox x="10" y="60" checked="0"/>
+      <checkBox x="40" y="60" checked="1"/>
+
+      <!-- Larger checkboxes -->
+      <checkBox x="70" y="55" boxWidth="20" boxHeight="20" checked="1" lineWidth="2"/>
+      <checkBox x="100" y="55" boxWidth="20" boxHeight="20" checked="0" lineWidth="2"/>
+
+      <!-- Colored checkboxes -->
+      <checkBox x="140" y="60" boxFillColor="yellow" boxStrokeColor="green" checked="1"/>
+      <checkBox x="170" y="60" boxFillColor="lightgray" boxStrokeColor="blue" checkStrokeColor="red" checked="1"/>
+
+      <!-- Checkboxes with labels -->
+      <checkBox x="210" y="60" line1="Option A" checked="1"/>
+      <checkBox x="280" y="60" line1="Option B" checked="0"/>
+      <checkBox x="350" y="55" line1="Multi-line" line2="label" line3="example" checked="1"/>
+    </illustration>
+
+    <spacer length="20"/>
+
+    <para style="Heading2">TextBoxes</para>
+
+    <illustration width="450" height="100" align="left">
+      <!-- Basic textbox -->
+      <textBox x="10" y="70" boxWidth="100" boxHeight="30" label="Name:">John Doe</textBox>
+
+      <!-- Colored textbox -->
+      <textBox x="130" y="70" boxWidth="100" boxHeight="30" boxFillColor="yellow" boxStrokeColor="blue" label="Address:">123 Main St</textBox>
+
+      <!-- Textbox with custom font -->
+      <textBox x="260" y="70" boxWidth="150" boxHeight="30" fontName="Courier" fontSize="10" label="Code:">ABC-123-XYZ</textBox>
+    </illustration>
+
+    <spacer length="20"/>
+
+    <para style="Heading2">LetterBoxes</para>
+
+    <illustration width="450" height="80" align="left">
+      <!-- Basic letterboxes -->
+      <letterBoxes x="10" y="50" count="10">HELLO</letterBoxes>
+
+      <!-- Letterboxes with custom styling -->
+      <letterBoxes x="150" y="50" count="8" boxWidth="15" boxHeight="20" boxFillColor="lightgray" boxStrokeColor="navy" fontName="Courier-Bold" label="Code:">ABCDEFGH</letterBoxes>
+
+      <!-- Letterboxes with partial dividers -->
+      <letterBoxes x="320" y="50" count="6" boxWidth="18" boxHeight="20" combHeight="0.5" fontName="Helvetica" label="PIN:">123456</letterBoxes>
+    </illustration>
+
+    <spacer length="30"/>
+
+    <para style="Heading1">Form Example</para>
+
+    <illustration width="450" height="200" align="left">
+      <!-- Simulated application form -->
+      <setFont name="Helvetica-Bold" size="12"/>
+      <drawString x="10" y="180">Application Form</drawString>
+
+      <checkBox x="10" y="140" line1="I agree to the terms" checked="0"/>
+      <checkBox x="10" y="110" line1="Subscribe to newsletter" checked="1"/>
+
+      <textBox x="200" y="140" boxWidth="200" boxHeight="25" label="Full Name:">Enter name here</textBox>
+      <textBox x="200" y="100" boxWidth="200" boxHeight="25" boxFillColor="#f0f0f0" label="Email:">email@example.com</textBox>
+
+      <letterBoxes x="10" y="60" count="12" boxWidth="18" boxHeight="20" label="Account Number:">ACC12345678</letterBoxes>
+    </illustration>
+
+  </story>
+</document>
