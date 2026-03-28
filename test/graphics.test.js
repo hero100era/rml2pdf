@@ -1,4 +1,5 @@
 import { RML2PDF } from "../src/index.js";
+import { DocumentParser } from "../src/parser/index.js";
 
 describe("Graphics Rendering", () => {
     test("renders basic shapes and text in pageGraphics", async () => {
@@ -75,5 +76,33 @@ describe("Graphics Rendering", () => {
         const rml2pdf = new RML2PDF();
         const buffer = await rml2pdf.fromString(rml);
         expect(buffer).toBeInstanceOf(Buffer);
+    });
+
+    test("parses nested place flowables from pageGraphics", async () => {
+        const rml = `
+        <document>
+          <template>
+            <pageTemplate id="main">
+              <pageGraphics>
+                <place x="100" y="400" width="200" height="100">
+                  <para>Placed paragraph</para>
+                </place>
+              </pageGraphics>
+              <frame id="main" x1="72" y1="72" width="451" height="700"/>
+            </pageTemplate>
+          </template>
+          <story>
+            <para>Story content</para>
+          </story>
+        </document>
+        `;
+
+        const parser = new DocumentParser();
+        const parsed = await parser.parse(rml);
+        const [place] = parsed.templates.main.pageGraphicsBackground;
+
+        expect(place.type).toBe("place");
+        expect(place.flowables).toHaveLength(1);
+        expect(place.flowables[0].type).toBe("para");
     });
 });

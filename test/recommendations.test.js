@@ -33,6 +33,36 @@ describe("Recommendations Implementation", () => {
   });
 
   describe("Security: Path Confinement", () => {
+    test("prevents loading story images from absolute paths outside basePath", async () => {
+      const rml = `
+        <document>
+          <template>
+            <pageTemplate id="main">
+              <frame id="first" x1="72" y1="72" width="451" height="698"/>
+            </pageTemplate>
+          </template>
+          <story>
+            <image file="/etc/passwd" width="100" height="100"/>
+          </story>
+        </document>
+      `;
+      const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+      const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+
+      try {
+        const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
+        await rml2pdf.fromString(rml);
+
+        const securityWarning = logSpy.mock.calls.find(call =>
+          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("/etc/passwd"))
+        );
+        expect(securityWarning).toBeDefined();
+      } finally {
+        warnSpy.mockRestore();
+        logSpy.mockRestore();
+      }
+    });
+
     test("prevents loading images outside basePath", async () => {
       const rml = `
         <document>
@@ -60,6 +90,37 @@ describe("Recommendations Implementation", () => {
         expect(securityWarning).toBeDefined();
       } finally {
         warnSpy.mockRestore();
+        logSpy.mockRestore();
+      }
+    });
+
+    test("prevents loading pageGraphics images from absolute paths outside basePath", async () => {
+      const rml = `
+        <document>
+          <template>
+            <pageTemplate id="main">
+              <pageGraphics>
+                <image file="/etc/passwd" x="72" y="700" width="100" height="100"/>
+              </pageGraphics>
+              <frame id="first" x1="72" y1="72" width="451" height="698"/>
+            </pageTemplate>
+          </template>
+          <story>
+            <para>Absolute page graphics image should be blocked.</para>
+          </story>
+        </document>
+      `;
+      const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+
+      try {
+        const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
+        await rml2pdf.fromString(rml);
+
+        const securityWarning = logSpy.mock.calls.find(call =>
+          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("/etc/passwd"))
+        );
+        expect(securityWarning).toBeDefined();
+      } finally {
         logSpy.mockRestore();
       }
     });

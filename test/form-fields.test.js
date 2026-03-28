@@ -1,4 +1,5 @@
 import { RML2PDF } from "../src/index.js";
+import { GraphicsParser } from "../src/parser/index.js";
 
 describe("Form Fields Rendering", () => {
     test("renders checkBox, textBox and letterBoxes in pageGraphics", async () => {
@@ -58,5 +59,64 @@ describe("Form Fields Rendering", () => {
         const buffer = await rml2pdf.fromString(rml);
         expect(buffer).toBeInstanceOf(Buffer);
         expect(buffer.length).toBeGreaterThan(0);
+    });
+
+    test("renders interactive AcroForm fields from section 8.11", async () => {
+        const rml = `
+        <document>
+          <template>
+            <pageTemplate id="main">
+              <pageGraphics>
+                <textField name="full_name" x="72" y="700" width="180" height="24" value="Jane Doe" tooltip="Full name"/>
+                <checkboxField name="terms" x="72" y="660" size="18" checked="1" tooltip="Accept terms"/>
+                <radioField name="contact" value="email" x="72" y="620" size="18" selected="1"/>
+                <radioField name="contact" value="phone" x="110" y="620" size="18"/>
+                <choiceField name="country" x="72" y="580" width="140" height="22" value="US">
+                  <choice label="United States" value="US"/>
+                  <choice label="Canada" value="CA"/>
+                </choiceField>
+                <listboxField name="roles" x="72" y="520" width="140" height="50" value="admin,user" fieldFlags="multiSelect">
+                  <choice label="Admin" value="admin"/>
+                  <choice label="User" value="user"/>
+                  <choice label="Viewer" value="viewer"/>
+                </listboxField>
+              </pageGraphics>
+              <frame id="main" x1="72" y1="72" width="451" height="300"/>
+            </pageTemplate>
+          </template>
+          <story>
+            <para>Interactive form field test</para>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
+        const buffer = await rml2pdf.fromString(rml);
+        const pdfText = buffer.toString("latin1");
+
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(pdfText).toContain("/AcroForm");
+        expect(pdfText).toContain("/FT /Tx");
+        expect(pdfText).toContain("/FT /Btn");
+        expect(pdfText).toContain("/FT /Ch");
+        expect(pdfText).toContain("/T (full_name)");
+        expect(pdfText).toContain("/T (terms)");
+        expect(pdfText).toContain("/T (country)");
+        expect(pdfText).toContain("/T (roles)");
+        expect(pdfText).toContain("/TU (Full name)");
+    });
+
+    test("textField defaults to single-line unless multiline is enabled", () => {
+        const parser = new GraphicsParser();
+
+        const [singleLine] = parser.parse({
+            $$: [{ "#name": "textField", $: { name: "single", x: "10", y: "20" } }],
+        });
+        const [multiline] = parser.parse({
+            $$: [{ "#name": "textField", $: { name: "multi", x: "10", y: "20", multiline: "1" } }],
+        });
+
+        expect(singleLine.multiline).toBe(false);
+        expect(multiline.multiline).toBe(true);
     });
 });

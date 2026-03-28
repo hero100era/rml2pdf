@@ -26,6 +26,7 @@ A JavaScript library for generating PDF documents from RML (Report Markup Langua
 - [Outlines & Bookmarks](#outlines--bookmarks)
 - [Examples](#examples)
 - [Troubleshooting](#troubleshooting)
+- [Known Gaps](#known-gaps)
 - [Element Reference](#element-reference)
 - [Contributing](#contributing)
 - [License](#license)
@@ -48,8 +49,8 @@ RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is a
 - ✅ **Images** - PNG, JPEG, GIF with alignment and scaling
 - ✅ **Vector Graphics** - Paths, shapes (star, wedge, etc.), transformations, and clipping
 - ✅ **Barcodes** - Support for 1D and 2D barcodes via bwip-js, including in pageGraphics
-- ✅ **Form Fields** - Static form-like elements: `checkBox`, `textBox`, and `letterBoxes`
-- ✅ **Place Elements** - Absolute positioning of flowables in pageGraphics (barcodes, images)
+- ✅ **Form Fields** - Static form-like elements plus interactive AcroForm widgets: `checkBox`, `textBox`, `letterBoxes`, `textField`, `checkboxField`, `radioField`, `choiceField`, and `listboxField`
+- ✅ **Place Elements** - Absolute positioning of selected flowables in pageGraphics
 - ✅ **Outlines & Bookmarks** - Interactive PDF navigation and bookmarks
 - ✅ **Flow Control** - Keep-together, keep-in-frame, and conditional breaks
 - ✅ **Precise Frame Handling** - All flowables respect frame boundaries with proper overflow detection
@@ -529,10 +530,16 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
 ```
 
 **Supported flowables in place:**
+- `<para>` - Paragraphs
+- `<blockTable>` - Tables
+- `<spacer>` - Vertical spacing
+- `<hr>` - Horizontal rules
+- `<pre>` / `<xpre>` - Preformatted text
+- `<illustration>` - Nested illustration blocks
 - `<barCode>` - QR codes and barcodes
 - `<image>` - Images at fixed positions
 
-**Note:** Place elements render at absolute coordinates without affecting story flow.
+**Note:** Place elements render at absolute coordinates without affecting story flow. Only the flowables listed above are currently rendered inside `<place>`.
 
 ---
 
@@ -1447,7 +1454,10 @@ Graphics drawn on every page via `<pageGraphics>`.
 
 ## Form Fields
 
-RML2PDF supports static form-like elements: `<checkBox>`, `<textBox>`, and `<letterBoxes>`. These can be used in `<pageGraphics>` or within `<illustration>` flowables.
+RML2PDF supports two kinds of form-related graphics inside `<pageGraphics>` and `<illustration>`:
+
+- Static drawn elements: `<checkBox>`, `<textBox>`, and `<letterBoxes>`
+- Interactive PDF AcroForm widgets: `<textField>`, `<checkboxField>`, `<radioField>`, `<choiceField>`, and `<listboxField>`
 
 ### Box Styles
 
@@ -1524,6 +1534,106 @@ Used for single-character sub-cells, often seen in official forms.
 | `shrinkToFit` | Auto-resize font (`1`/`0`) | `textBox` |
 | `count` | Number of character cells | `letterBoxes` |
 | `combHeight` | Divider height (0.0 to 1.0) | `letterBoxes` |
+
+### Interactive AcroForm Fields
+
+These tags create real PDF form widgets instead of drawing a visual approximation:
+
+```xml
+<textField
+  name="full_name"
+  x="72"
+  y="700"
+  width="180"
+  height="24"
+  value="Jane Doe"
+  tooltip="Enter your full name"
+  borderColor="navy"
+  fillColor="#f8fbff"
+/>
+
+<checkboxField
+  name="subscribe"
+  x="72"
+  y="660"
+  size="16"
+  checked="1"
+  buttonStyle="check"
+/>
+
+<radioField name="contact" value="email" x="72" y="620" size="16" selected="1" shape="circle"/>
+<radioField name="contact" value="phone" x="110" y="620" size="16" shape="circle"/>
+
+<choiceField name="country" x="72" y="580" width="140" height="24" value="US">
+  <choice label="United States" value="US"/>
+  <choice label="Canada" value="CA"/>
+</choiceField>
+
+<listboxField name="roles" x="72" y="510" width="140" height="54" value="author,reviewer" fieldFlags="multiSelect">
+  <choice label="Author" value="author"/>
+  <choice label="Reviewer" value="reviewer"/>
+  <choice label="Approver" value="approver"/>
+</listboxField>
+```
+
+### Interactive Field Notes
+
+- `textField` creates a text input widget.
+- `textField` is single-line by default. Set `multiline="1"` to enable multiline behavior.
+- `checkboxField` creates an interactive checkbox.
+- `radioField` groups by shared `name`; only one widget in a group should use `selected="1"`.
+- `choiceField` creates a combo/dropdown field.
+- `listboxField` creates a list widget. Use `fieldFlags="multiSelect"` for multi-select behavior.
+- `relative="true"` makes the widget follow the current graphics transform.
+- `choiceField` and `listboxField` accept either nested `<choice>` elements or an `options` value supplied through attributes or `<param>`.
+
+### Interactive Field Attributes
+
+| Attribute | Description | Elements |
+|-----------|-------------|----------|
+| `name` | PDF field name / group name | All interactive |
+| `value` | Initial value | All interactive |
+| `x`, `y` | Position (bottom-left) | All interactive |
+| `width`, `height` | Widget size | `textField`, `choiceField`, `listboxField` |
+| `size` | Square widget size | `checkboxField`, `radioField` |
+| `fontName`, `fontSize` | Field text font | `textField`, `choiceField`, `listboxField` |
+| `tooltip` | Hover text | All interactive |
+| `fillColor` | Widget background | All interactive |
+| `textColor` | Text or mark color | All interactive |
+| `borderColor` | Border color | All interactive |
+| `borderWidth` | Border width | All interactive |
+| `borderStyle` | `solid`, `dashed`, `inset`, `bevelled`, `underlined` | All interactive |
+| `annotationFlags` | Blank-separated PDF annotation flags | All interactive |
+| `fieldFlags` | Blank-separated PDF field flags | All interactive |
+| `forceBorder` | Force border visibility | All interactive |
+| `relative` | Respect current transform | All interactive |
+| `maxlen` | Maximum text length | `textField`, `choiceField` |
+| `multiline` | Multiline text widget | `textField` |
+| `checked` | Initial checkbox state | `checkboxField` |
+| `selected` | Initial radio state | `radioField` |
+| `buttonStyle` | `check`, `cross`, `circle`, `star`, `diamond` | `checkboxField`, `radioField` |
+| `shape` | `square` or `circle` | `checkboxField`, `radioField` |
+| `options` | Fallback option list | `choiceField`, `listboxField` |
+
+### Interactive Choices and Params
+
+`choiceField` and `listboxField` support nested `<choice>` children:
+
+```xml
+<choiceField name="country" x="72" y="580" width="140" height="24">
+  <choice label="United States" value="US"/>
+  <choice label="Canada" value="CA"/>
+</choiceField>
+```
+
+They also accept `<param>` values, which is useful when generating RML dynamically:
+
+```xml
+<textField x="72" y="700">
+  <param name="name" value="full_name"/>
+  <param name="value" value="Jane Doe"/>
+</textField>
+```
 
 ---
 
@@ -1621,6 +1731,8 @@ Create interactive navigation in the PDF.
 new RML2PDF({ basePath: '/path/to/assets' })
 ```
 
+`basePath` is also a confinement boundary: relative assets are resolved from it, and absolute image/font paths outside that directory are intentionally blocked.
+
 ### Debugging
 
 ```javascript
@@ -1649,6 +1761,30 @@ console.log(JSON.stringify(parsed, null, 2));
 **Hex:** `#rgb` or `#rrggbb`
 
 **RGB:** `rgb(r, g, b)`
+
+---
+
+## Known Gaps
+
+RML2PDF covers a useful subset of RML, but some tags and attributes are only parsed, partially supported, or currently ignored. These cases generally emit warnings in tests or at runtime.
+
+### Parsed But Not Implemented
+
+- Inline rich-text `<onDraw>`, `<bullet>`, `<img>`, and `<index>` are parsed but not rendered.
+- Story-level `<showIndex>` is parsed but not rendered.
+- Table style commands `blockDirection` and `blockShaping` are parsed but not implemented.
+
+### Parsed With Limited Behavior
+
+- `namedString discard="1"` is parsed, but does not currently change renderer behavior.
+- `<place>` supports only this subset of flowables:
+  `para`, `blockTable`, `spacer`, `hr`, `pre`, `xpre`, `illustration`, `barCode`, and `image`.
+
+### Font Registration Limitations
+
+- Stylesheet `<registerFont>` and `<registerFontFamily>` are supported.
+- In `<docinit>`, `registerTTFont`, `registerFontFamily`, and `addMapping` are supported.
+- In `<docinit>`, `registerType1Face`, `registerFont`, and `registerCidFont` are parsed but not rendered by the current font registration pipeline.
 
 ---
 
@@ -1760,6 +1896,11 @@ console.log(JSON.stringify(parsed, null, 2));
 | `<checkBox>` | Form checkbox |
 | `<textBox>` | Form text input box |
 | `<letterBoxes>` | Form character cells |
+| `<textField>` | Interactive PDF text field |
+| `<checkboxField>` | Interactive PDF checkbox |
+| `<radioField>` | Interactive PDF radio button |
+| `<choiceField>` | Interactive PDF combo field |
+| `<listboxField>` | Interactive PDF list box |
 
 ---
 

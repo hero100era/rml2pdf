@@ -20,17 +20,21 @@ export class ImageRenderer {
    * @returns {string}
    */
   resolveImagePath(imagePath, context) {
-    if (!path.isAbsolute(imagePath) && !imagePath.startsWith("data:")) {
-      const basePath = context.basePath || process.cwd();
-      const resolved = path.join(basePath, imagePath);
-      // Check for path confinement
-      if (!isPathInside(basePath, resolved)) {
-        this.log(`Security Warning: Image path ${resolved} is outside the base path and will be skipped.`);
-        return "/invalid/security/restricted/path";
-      }
-      return resolved;
+    if (imagePath.startsWith("data:")) {
+      return imagePath;
     }
-    return imagePath;
+
+    const basePath = context.basePath || process.cwd();
+    const resolved = path.isAbsolute(imagePath)
+      ? path.resolve(imagePath)
+      : path.resolve(basePath, imagePath);
+
+    if (!isPathInside(basePath, resolved)) {
+      this.log(`Security Warning: Image path ${resolved} is outside the base path and will be skipped.`);
+      return "/invalid/security/restricted/path";
+    }
+
+    return resolved;
   }
 
   /**

@@ -13,8 +13,13 @@ import path from "path";
  * @returns {boolean} True if inside, false otherwise
  */
 export function isPathInside(basePath, targetPath) {
-  const relative = path.relative(basePath, targetPath);
-  return relative && !relative.startsWith("..") && !path.isAbsolute(relative);
+  const resolvedBasePath = path.resolve(basePath);
+  const resolvedTargetPath = path.resolve(targetPath);
+  const relative = path.relative(resolvedBasePath, resolvedTargetPath);
+  return (
+    relative === "" ||
+    (!relative.startsWith("..") && !path.isAbsolute(relative))
+  );
 }
 
 /**

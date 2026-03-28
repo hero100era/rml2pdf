@@ -186,6 +186,113 @@ class RML2PDF {
       <li>Custom page sizes</li>
     </ul>
 
+    <para style="Heading2">Interactive Form Fields</para>
+
+    <para style="Normal">The renderer also supports PDF AcroForm widgets from section 8.11, including text, checkbox, radio, combo, and list fields.</para>
+
+    <illustration width="451" height="210" align="left">
+      <setFont name="Helvetica" size="10"/>
+      <fill color="#333333"/>
+      <drawString x="0" y="188">Name</drawString>
+      <drawString x="0" y="150">Subscribe</drawString>
+      <drawString x="0" y="112">Preferred contact</drawString>
+      <drawString x="0" y="74">Country</drawString>
+      <drawString x="230" y="74">Roles</drawString>
+
+      <textField
+        name="demo_name"
+        x="70"
+        y="176"
+        width="220"
+        height="24"
+        value="Jane Doe"
+        tooltip="Enter your full name"
+        borderColor="navy"
+        fillColor="#f8fbff"
+        textColor="#1f2a44"
+        forceBorder="1"
+      />
+
+      <checkboxField
+        name="demo_subscribe"
+        x="70"
+        y="144"
+        size="16"
+        checked="1"
+        buttonStyle="check"
+        tooltip="Subscribe to product updates"
+        borderColor="navy"
+        textColor="navy"
+        forceBorder="1"
+      />
+
+      <radioField
+        name="demo_contact"
+        value="email"
+        x="120"
+        y="106"
+        size="16"
+        selected="1"
+        shape="circle"
+        buttonStyle="circle"
+        tooltip="Contact by email"
+        borderColor="navy"
+        textColor="navy"
+        forceBorder="1"
+      />
+      <drawString x="142" y="112">Email</drawString>
+
+      <radioField
+        name="demo_contact"
+        value="phone"
+        x="220"
+        y="106"
+        size="16"
+        shape="circle"
+        buttonStyle="circle"
+        tooltip="Contact by phone"
+        borderColor="navy"
+        textColor="navy"
+        forceBorder="1"
+      />
+      <drawString x="242" y="112">Phone</drawString>
+
+      <choiceField
+        name="demo_country"
+        x="60"
+        y="60"
+        width="140"
+        height="24"
+        value="CN"
+        tooltip="Choose your country"
+        borderColor="#666666"
+        fillColor="#fcfcfc"
+        forceBorder="1"
+      >
+        <choice label="China" value="CN"/>
+        <choice label="United States" value="US"/>
+        <choice label="Germany" value="DE"/>
+      </choiceField>
+
+      <listboxField
+        name="demo_roles"
+        x="260"
+        y="18"
+        width="150"
+        height="66"
+        value="author,reviewer"
+        fieldFlags="multiSelect"
+        tooltip="Select one or more roles"
+        borderColor="#666666"
+        fillColor="#fcfcfc"
+        forceBorder="1"
+      >
+        <choice label="Author" value="author"/>
+        <choice label="Reviewer" value="reviewer"/>
+        <choice label="Approver" value="approver"/>
+      </listboxField>
+    </illustration>
+
     <spacer length="40"/>
 
     <hr width="50%" color="navy" align="center"/>

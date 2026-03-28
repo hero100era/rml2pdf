@@ -159,20 +159,8 @@ export class TemplateParser {
   }
 
   parsePageGraphics(pg) {
-    // Forward to GraphicsParser for consistent parsing of all elements
-    const graphics = this.graphicsParser.parse(pg);
-
-    // Special handling for 'place' elements which need the StoryParser
-    // We update them here since GraphicsParser doesn't know about StoryParser
-    for (const g of graphics) {
-      if (g.type === "place" && !g.flowables) {
-          // Re-parse place elements that were parsed by GraphicsParser but without flowables
-          // GraphicsParser.parseElement handles 'place' but returns empty flowables if not provided
-          // Since pg is the raw element container, we need to find the actual 'place' element in pg
-          // This is a bit tricky if we have multiple places.
-      }
-    }
-
-    return graphics;
+    // Ensure page-graphics <place> elements can parse nested story flowables.
+    this.getStoryParser();
+    return this.graphicsParser.parse(pg);
   }
 }

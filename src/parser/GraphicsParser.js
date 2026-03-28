@@ -82,6 +82,7 @@ export class GraphicsParser {
       "place", "plugInGraphic", "form", "barCode", "barcode",
       "textAnnotation", "linkURL", "linkRect", "linkAbsolute",
       "checkBox", "textBox", "letterBoxes",
+      "textField", "checkboxField", "radioField", "choiceField", "listboxField",
     ];
 
     for (const type of elementTypes) {
@@ -509,6 +510,13 @@ export class GraphicsParser {
           lineWidth: attrs.lineWidth,
         };
 
+      case "textField":
+      case "checkboxField":
+      case "radioField":
+      case "choiceField":
+      case "listboxField":
+        return this.parseInteractiveField(type, item, attrs, text);
+
       default:
         return null;
     }
@@ -551,9 +559,135 @@ export class GraphicsParser {
     if (!text) return [];
     return text.split(/[\s,]+/).map(parseFloat).filter((n) => !isNaN(n));
   }
+
+  parseInteractiveField(type, item, attrs, text) {
+    const params = this.parseParams(item);
+    const merged = { ...attrs, ...params };
+    const common = {
+      type,
+      name: merged.name || null,
+      value: this.parseFormValue(merged.value, text, type),
+      x: toPoints(merged.x || 0),
+      y: toPoints(merged.y || 0),
+      tooltip: merged.tooltip || null,
+      annotationFlags: merged.annotationFlags || null,
+      fieldFlags: merged.fieldFlags || null,
+      forceBorder: parseBool(merged.forceBorder, false),
+      relative: parseBool(merged.relative, false),
+      fillColor: merged.fillColor || null,
+      textColor: merged.textColor || null,
+      borderWidth: merged.borderWidth !== undefined ? toFloat(merged.borderWidth) : 1,
+      borderColor: merged.borderColor || null,
+      borderStyle: merged.borderStyle || "solid",
+      dashLen: merged.dashLen !== undefined ? toFloat(merged.dashLen) : 3,
+    };
+
+    if (type === "textField" || type === "choiceField" || type === "listboxField") {
+      common.width = toPoints(merged.width || 120);
+      common.height = toPoints(merged.height || 36);
+      common.fontName = merged.fontName || "Helvetica";
+      common.fontSize = merged.fontSize !== undefined ? toFloat(merged.fontSize) : 12;
+      common.maxlen = merged.maxlen !== undefined ? parseInt(merged.maxlen, 10) : null;
+    }
+
+    if (type === "textField") {
+      common.multiline = parseBool(merged.multiline, false);
+      return common;
+    }
+
+    if (type === "checkboxField" || type === "radioField") {
+      common.size = toPoints(merged.size || 20);
+      common.buttonStyle = merged.buttonStyle || "check";
+      common.shape = merged.shape || "square";
+    }
+
+    if (type === "checkboxField") {
+      common.checked = parseBool(merged.checked, false);
+      return common;
+    }
+
+    if (type === "radioField") {
+      common.selected = parseBool(merged.selected, false);
+      return common;
+    }
+
+    common.options = this.parseChoices(item, merged.options);
+    return common;
+  }
+
+  parseParams(item) {
+    const params = {};
+    for (const child of ensureArray(item?.$$)) {
+      if (child?.["#name"] !== "param") continue;
+      const attrs = child.$ || {};
+      if (!attrs.name) continue;
+      params[attrs.name] = attrs.value ?? getTextContent(child);
+    }
+    return params;
+  }
+
+  parseChoices(item, optionsAttr) {
+    const choices = [];
+
+    for (const child of ensureArray(item?.$$)) {
+      if (child?.["#name"] !== "choice") continue;
+      const attrs = child.$ || {};
+      if (!attrs.label) continue;
+      choices.push({
+        label: attrs.label,
+        value: attrs.value ?? attrs.label,
+      });
+    }
+
+    if (choices.length > 0) {
+      return choices;
+    }
+
+    return parseDelimitedList(optionsAttr).map((entry) => ({
+      label: entry,
+      value: entry,
+    }));
+  }
+
+  parseFormValue(valueAttr, text, type) {
+    const source = valueAttr !== undefined && valueAttr !== null && valueAttr !== ""
+      ? valueAttr
+      : text;
+
+    if (source === undefined || source === null || source === "") {
+      return type === "choiceField" || type === "listboxField" ? [] : "";
+    }
+
+    if (type === "choiceField" || type === "listboxField") {
+      return parseDelimitedList(source);
+    }
+
+    return String(source);
+  }
 }
 
 function toFloat(val) {
   const n = parseFloat(val);
   return isNaN(n) ? 0 : n;
+}
+
+function parseDelimitedList(value) {
+  if (value === undefined || value === null) return [];
+  if (Array.isArray(value)) return value.map((item) => String(item));
+
+  let text = String(value).trim();
+  if (!text) return [];
+
+  if (
+    (text.startsWith("[") && text.endsWith("]")) ||
+    (text.startsWith("(") && text.endsWith(")"))
+  ) {
+    text = text.slice(1, -1);
+  }
+
+  return text
+    .split(/[\n,]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((item) => item.replace(/^['"]|['"]$/g, ""));
 }
