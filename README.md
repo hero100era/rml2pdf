@@ -2,9 +2,6 @@
 
 A JavaScript library for generating PDF documents from RML (Report Markup Language). This is a side project vibe coding by AI, use it at your own risk. 
 
-[![npm version](https://badge.fury.io/js/rml2pdf.svg)](https://badge.fury.io/js/rml2pdf)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
 ## Table of Contents
 
 - [Introduction](#introduction)
@@ -29,7 +26,6 @@ A JavaScript library for generating PDF documents from RML (Report Markup Langua
 - [Known Gaps](#known-gaps)
 - [Element Reference](#element-reference)
 - [Contributing](#contributing)
-- [License](#license)
 
 ---
 
@@ -1268,30 +1264,6 @@ Graphics drawn on every page via `<pageGraphics>`.
 <arc x="100" y="100" radius="50" startAngle="0" endAngle="180"/>
 ```
 
-### Complete Example
-
-```xml
-<pageGraphics>
-  <saveState/>
-  
-  <!-- Header bar -->
-  <fill color="navy"/>
-  <rect x="0" y="792" width="595" height="50" fill="yes" stroke="no"/>
-  
-  <!-- Header text -->
-  <fill color="white"/>
-  <setFont name="Helvetica-Bold" size="16"/>
-  <drawString x="72" y="810">Company Report</drawString>
-  
-  <!-- Footer -->
-  <fill color="gray"/>
-  <setFont name="Helvetica" size="9"/>
-  <drawCenteredString x="297" y="30">Page {{pageNumber}}</drawCenteredString>
-  
-  <restoreState/>
-</pageGraphics>
-```
-
 ---
 
 ## Examples
@@ -1927,12 +1899,6 @@ bun test
 bun run example
 bun run example:complete
 ```
-
----
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
