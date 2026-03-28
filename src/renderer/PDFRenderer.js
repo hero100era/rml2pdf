@@ -1,6 +1,7 @@
 import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
+import { Writable } from "stream";
 import { PageRenderer } from "./PageRenderer.js";
 import { fontManager } from "../utils/fonts.js";
 import { createLogger, isPathInside } from "../utils/helpers.js";
@@ -25,13 +26,23 @@ export class PDFRenderer {
     async render() {
         try {
             const chunks = [];
-            const doc = await this._renderDocument();
+            const doc = this.createDocument();
+            const result = new Promise((resolve, reject) => {
+                const output = new Writable({
+                    write(chunk, _encoding, callback) {
+                        chunks.push(Buffer.from(chunk));
+                        callback();
+                    },
+                });
 
-            return new Promise((resolve, reject) => {
-                doc.on("data", (chunk) => chunks.push(chunk));
-                doc.on("end", () => resolve(Buffer.concat(chunks)));
+                output.on("finish", () => resolve(Buffer.concat(chunks)));
+                output.on("error", reject);
                 doc.on("error", reject);
+                doc.pipe(output);
             });
+
+            await this._renderDocument(doc);
+            return await result;
         } catch (error) {
             this.log("Render error:", error);
             throw error;
@@ -42,17 +53,16 @@ export class PDFRenderer {
      * Render to stream
      */
     async renderStream() {
-        return this._renderDocument();
+        const doc = this.createDocument();
+        await this._renderDocument(doc);
+        return doc;
     }
 
     /**
      * Common rendering logic for buffer and stream
      * @private
      */
-    async _renderDocument() {
-        // Create PDF document
-        const doc = this.createDocument();
-
+    async _renderDocument(doc = this.createDocument()) {
         // Register custom fonts
         this.registerFonts(doc);
 
@@ -92,6 +102,10 @@ export class PDFRenderer {
 
         // End document
         doc.end();
+
+        if (doc._waiting > 0 && doc._root?.data?.AcroForm) {
+            doc.endAcroForm();
+        }
 
         return doc;
     }

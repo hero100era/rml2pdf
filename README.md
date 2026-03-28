@@ -1548,6 +1548,27 @@ These tags create real PDF form widgets instead of drawing a visual approximatio
 </listboxField>
 ```
 
+Interactive fields can be used in:
+
+- `<pageGraphics>` with absolute `x`/`y` coordinates
+- `<illustration>` graphics blocks
+- `<blockTable>` cells, where the widget is positioned relative to the cell origin
+
+Example inside a table cell:
+
+```xml
+<blockTable colWidths="120,200">
+  <tr>
+    <td>
+      <checkboxField name="table_terms" size="18" checked="1" tooltip="Accept terms"/>
+    </td>
+    <td>
+      <textField name="table_name" width="120" height="22" value="Jane Doe"/>
+    </td>
+  </tr>
+</blockTable>
+```
+
 ### Interactive Field Notes
 
 - `textField` creates a text input widget.

@@ -11,7 +11,7 @@ export class IllustrationRenderer {
         this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
     }
 
-    async render(illustration, x, y, width, context, pageRenderer = null) {
+  async render(illustration, x, y, width, context, pageRenderer = null) {
         const spaceBefore = illustration.spaceBefore || 0;
         const spaceAfter = illustration.spaceAfter || 0;
         const illustrationHeight = illustration.height || 100;
@@ -58,7 +58,7 @@ export class IllustrationRenderer {
         return spaceBefore + illustrationHeight + spaceAfter;
     }
 
-    calculateHeight(illustration, _width, _context) {
+  calculateHeight(illustration, _width, _context) {
         return (illustration.spaceBefore || 0) + (illustration.height || 100) + (illustration.spaceAfter || 0);
-    }
+  }
 }

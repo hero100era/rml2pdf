@@ -613,30 +613,22 @@ export class GraphicsRenderer {
   }
 
   async renderInteractiveTextField(g, pageHeight, context) {
-    this._ensureFormInitialized(g.fontName, g.fontSize);
-
-    const options = this._buildFormOptions(g, context, {
+    const { options, rect } = this._prepareInteractiveField(g, pageHeight, context, {
+      fontName: g.fontName,
+      fontSize: g.fontSize,
       multiline: g.multiline,
       MaxLen: Number.isInteger(g.maxlen) ? g.maxlen : undefined,
       value: replacePlaceholders(g.value || "", context),
       defaultValue: replacePlaceholders(g.value || "", context),
     });
-
-    const rect = this._getFieldRect(g, pageHeight);
     this._createWidgetAnnotation(g.name, "text", rect, options);
   }
 
   async renderInteractiveCheckboxField(g, pageHeight, context) {
-    this._ensureFormInitialized();
-
     const exportValue = g.value || "Yes";
-    const options = this._buildFormOptions(g, context, {
+    const { options, rect } = this._prepareInteractiveField(g, pageHeight, context, {
       MK: this._buildButtonAppearance(g),
-    });
-    const rect = this._getFieldRect(
-      { ...g, width: g.size, height: g.size },
-      pageHeight
-    );
+    }, this._getSquareFieldGraphic(g));
     const appearances = this._buildToggleButtonAppearances(
       g,
       rect.width,
@@ -660,14 +652,10 @@ export class GraphicsRenderer {
     const groupName = g.name || exportValue;
     const group = this._getOrCreateRadioGroup(groupName, g, context);
 
-    const options = this._buildFormOptions(g, context, {
+    const { options, rect } = this._prepareInteractiveField(g, pageHeight, context, {
       parent: group.parentRef,
       MK: this._buildButtonAppearance(g),
-    });
-    const rect = this._getFieldRect(
-      { ...g, width: g.size, height: g.size },
-      pageHeight
-    );
+    }, this._getSquareFieldGraphic(g));
     const appearances = this._buildToggleButtonAppearances(
       g,
       rect.width,
@@ -689,17 +677,15 @@ export class GraphicsRenderer {
   }
 
   async renderInteractiveChoiceField(g, pageHeight, context, isCombo) {
-    this._ensureFormInitialized(g.fontName, g.fontSize);
-
     const values = Array.isArray(g.value) ? g.value : (g.value ? [g.value] : []);
-    const options = this._buildFormOptions(g, context, {
+    const { options, rect } = this._prepareInteractiveField(g, pageHeight, context, {
+      fontName: g.fontName,
+      fontSize: g.fontSize,
       Opt: this._buildChoiceOptions(g.options),
       value: isCombo ? (values[0] || "") : values.map((value) => new String(value)),
       defaultValue: isCombo ? (values[0] || "") : values.map((value) => new String(value)),
       MaxLen: Number.isInteger(g.maxlen) ? g.maxlen : undefined,
     });
-
-    const rect = this._getFieldRect(g, pageHeight);
     this._createWidgetAnnotation(g.name, isCombo ? "combo" : "list", rect, options);
   }
 
@@ -712,6 +698,23 @@ export class GraphicsRenderer {
     this.doc.font(resolvedFont).fontSize(fontSize || 12);
     this.doc.initForm();
     this.formState.initialized = true;
+  }
+
+  _prepareInteractiveField(g, pageHeight, context, extraOptions = {}, rectGraphic = g) {
+    const { fontName, fontSize, ...formOptions } = extraOptions;
+    this._ensureFormInitialized(
+      fontName ?? g.fontName,
+      fontSize ?? g.fontSize
+    );
+
+    const options = this._buildFormOptions(g, context, formOptions);
+    const rect = this._getFieldRect(rectGraphic, pageHeight);
+
+    return { options, rect };
+  }
+
+  _getSquareFieldGraphic(g) {
+    return { ...g, width: g.size, height: g.size };
   }
 
   _getFieldRect(g, pageHeight) {

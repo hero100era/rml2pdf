@@ -283,7 +283,7 @@ export class TableRenderer {
     }
   }
 
-  render(table, x, y, width, context, pageRenderer = null) {
+  async render(table, x, y, width, context, pageRenderer = null) {
     if (!table.rows || table.rows.length === 0) {
       return (table.spaceBefore || 0) + (table.spaceAfter || 0);
     }
@@ -331,7 +331,7 @@ export class TableRenderer {
       const row = table.rows[rowIdx];
 
       // Pass the occupancy tracker and full rowHeights to drawRow
-      this.drawRow(
+      await this.drawRow(
         row,
         rowIdx,
         tableX,
@@ -617,7 +617,7 @@ export class TableRenderer {
     return null;
   }
 
-  drawRow(row, rowIdx, tableX, y, colWidths, rowHeights, commands, numRows, context, isOccupied, markOccupied, pageRenderer = null) {
+  async drawRow(row, rowIdx, tableX, y, colWidths, rowHeights, commands, numRows, context, isOccupied, markOccupied, pageRenderer = null) {
     let visualColIdx = 0;
     const registry = this._getRendererRegistry(pageRenderer);
 
@@ -705,7 +705,7 @@ export class TableRenderer {
             const renderer = registry?.getRenderer(flowable.type);
             if (renderer) {
                 const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
-                const height = renderer.render(
+                const height = await renderer.render(
                     styledFlowable,
                     contentX,
                     flowableY,

@@ -293,7 +293,103 @@ class RML2PDF {
       </listboxField>
     </illustration>
 
-    <spacer length="40"/>
+    <spacer length="10"/>
+
+    <para style="Heading3">Interactive Form Fields Inside a blockTable</para>
+
+    <blockTable style="gridStyle" colWidths="110,115,110,116">
+      <tr>
+        <td><para><b>Field Type</b></para></td>
+        <td><para><b>Example</b></para></td>
+        <td><para><b>Field Type</b></para></td>
+        <td><para><b>Example</b></para></td>
+      </tr>
+      <tr>
+        <td><para>textField</para></td>
+        <td>
+          <textField
+            name="table_demo_name"
+            width="96"
+            height="22"
+            value="Jane Doe"
+            tooltip="Name field inside blockTable"
+            borderColor="navy"
+            fillColor="#f8fbff"
+            textColor="#1f2a44"
+            forceBorder="1"
+          />
+        </td>
+        <td><para>checkboxField</para></td>
+        <td>
+          <checkboxField
+            name="table_demo_subscribe"
+            size="16"
+            checked="1"
+            buttonStyle="check"
+            tooltip="Checkbox inside blockTable"
+            borderColor="navy"
+            textColor="navy"
+            forceBorder="1"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td><para>radioField</para></td>
+        <td>
+        <blockTable colWidths="80%, 20%">
+          <tr>
+            <td><para>Email</para></td>
+            <td><radioField name="contact" value="email" size="16" selected="1"/></td>
+          </tr>
+          <tr>
+          <td><para>Phone</para></td>
+          <td><radioField name="contact" value="phone" size="16"/></td>
+          </tr>
+        </blockTable>
+        </td>
+        <td><para>choiceField</para></td>
+        <td>
+          <choiceField
+            name="table_demo_country"
+            width="96"
+            height="22"
+            value="CN"
+            tooltip="Choice field inside blockTable"
+            borderColor="#666666"
+            fillColor="#fcfcfc"
+            forceBorder="1"
+          >
+            <choice label="China" value="CN"/>
+            <choice label="United States" value="US"/>
+            <choice label="Germany" value="DE"/>
+          </choiceField>
+        </td>
+      </tr>
+      <tr>
+        <td><para>listboxField</para></td>
+        <td>
+          <listboxField
+            name="table_demo_roles"
+            width="96"
+            height="40"
+            value="author,reviewer"
+            fieldFlags="multiSelect"
+            tooltip="Listbox inside blockTable"
+            borderColor="#666666"
+            fillColor="#fcfcfc"
+            forceBorder="1"
+          >
+            <choice label="Author" value="author"/>
+            <choice label="Reviewer" value="reviewer"/>
+            <choice label="Approver" value="approver"/>
+          </listboxField>
+        </td>
+        <td><para>note</para></td>
+        <td><para>Widgets in table cells are positioned relative to the cell origin.</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="20"/>
 
     <hr width="50%" color="navy" align="center"/>
 

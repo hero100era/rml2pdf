@@ -373,4 +373,124 @@ describe("Table Rendering", () => {
             warnSpy.mockRestore();
         }
     });
+
+    test("renders checkboxField inside a table cell", async () => {
+        const rml = `
+        <document>
+          <story>
+            <blockTable colWidths="120,200">
+              <tr>
+                <td>
+                  <checkboxField name="table_terms" size="18" checked="1" tooltip="Table checkbox"/>
+                </td>
+                <td><para>Accept terms</para></td>
+              </tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
+        const buffer = await rml2pdf.fromString(rml);
+        const pdfText = buffer.toString("latin1");
+        const fieldIndex = pdfText.indexOf("/T (table_terms)");
+        const rectMatch = fieldIndex >= 0
+            ? pdfText.slice(fieldIndex).match(/\/Rect \[([^\]]+)\]/)
+            : null;
+
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(pdfText).toContain("/AcroForm");
+        expect(pdfText).toContain("/FT /Btn");
+        expect(pdfText).toContain("/T (table_terms)");
+        expect(pdfText).toContain("/TU (Table checkbox)");
+        expect(rectMatch).not.toBeNull();
+        expect(rectMatch[1]).not.toMatch(/^\S+\s+0\s+\S+\s+\S+$/);
+    });
+
+    test("renders interactive form fields inside table cells", async () => {
+        const rml = `
+        <document>
+          <story>
+            <blockTable colWidths="180,180">
+              <tr>
+                <td>
+                  <textField name="table_name" width="120" height="22" value="Jane Doe" tooltip="Table name"/>
+                </td>
+                <td>
+                  <checkboxField name="table_opt_in" size="18" checked="1" tooltip="Table opt in"/>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <radioField name="table_contact" value="email" size="18" selected="1" tooltip="Email option"/>
+                </td>
+                <td>
+                  <radioField name="table_contact" value="phone" size="18" tooltip="Phone option"/>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <choiceField name="table_country" width="120" height="22" value="US" tooltip="Country">
+                    <choice label="United States" value="US"/>
+                    <choice label="Canada" value="CA"/>
+                  </choiceField>
+                </td>
+                <td>
+                  <listboxField name="table_roles" width="120" height="44" value="admin,user" fieldFlags="multiSelect" tooltip="Roles">
+                    <choice label="Admin" value="admin"/>
+                    <choice label="User" value="user"/>
+                    <choice label="Viewer" value="viewer"/>
+                  </listboxField>
+                </td>
+              </tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
+        const buffer = await rml2pdf.fromString(rml);
+        const pdfText = buffer.toString("latin1");
+
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(pdfText).toContain("/AcroForm");
+        expect(pdfText).toContain("/FT /Tx");
+        expect(pdfText).toContain("/FT /Btn");
+        expect(pdfText).toContain("/FT /Ch");
+        expect(pdfText).toContain("/T (table_name)");
+        expect(pdfText).toContain("/T (table_opt_in)");
+        expect(pdfText).toContain("/T (table_contact)");
+        expect(pdfText).toContain("/T (table_country)");
+        expect(pdfText).toContain("/T (table_roles)");
+        expect(pdfText).toContain("/TU (Table name)");
+        expect(pdfText).toContain("/TU (Country)");
+    });
+
+    test("renders multiple radioField widgets inside a single table cell", async () => {
+        const rml = `
+        <document>
+          <story>
+            <blockTable colWidths="220">
+              <tr>
+                <td>
+                  <radioField name="contact" value="email" x="0" y="0" size="16" selected="1"/>
+                  <radioField name="contact" value="phone" x="40" y="0" size="16"/>
+                </td>
+              </tr>
+            </blockTable>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
+        const buffer = await rml2pdf.fromString(rml);
+        const pdfText = buffer.toString("latin1");
+        const contactSection = pdfText.slice(pdfText.indexOf("/T (contact)"));
+
+        expect(buffer).toBeInstanceOf(Buffer);
+        expect(pdfText).toContain("/T (contact)");
+        expect(contactSection).toContain("/email");
+        expect(contactSection).toContain("/phone");
+        expect((contactSection.match(/\/Subtype \/Widget/g) || []).length).toBeGreaterThanOrEqual(2);
+    });
 });

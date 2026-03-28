@@ -72,25 +72,7 @@ export class TableParser {
 
     parseTableCell(cell) {
         const attrs = cell.$ || {};
-        let content = [];
-
-        // Check for nested flowables
-        const flowables = this.storyParser.parseFlowablesFromElement(cell);
-        if (flowables.length > 0) {
-            content = flowables;
-        } else {
-            // Simple text content - support rich text
-            const contentRaw = cell.$$ || cell._text || cell._ || "";
-            if (contentRaw) {
-                content = [
-                    {
-                        type: "para",
-                        content: this.richTextParser.parse(contentRaw),
-                        style: "Normal",
-                    },
-                ];
-            }
-        }
+        const content = this.parseTableCellContent(cell);
 
         return {
             content,
@@ -99,6 +81,96 @@ export class TableParser {
             align: attrs.align,
             valign: attrs.valign,
             background: attrs.background,
+        };
+    }
+
+    parseTableCellContent(cell) {
+        const content = [];
+        const pendingGraphics = [];
+
+        const flushGraphics = () => {
+            if (pendingGraphics.length === 0) return;
+            content.push(this.createGraphicsCellFlowable(pendingGraphics.splice(0)));
+        };
+
+        for (const child of ensureArray(cell.$$)) {
+            const tagName = child?.["#name"];
+            if (!tagName || tagName === "__text__") continue;
+
+            const parsedFlowable = this.storyParser.parseFlowable(tagName, child);
+            if (parsedFlowable) {
+                flushGraphics();
+                content.push(...this.normalizeParsedItems(parsedFlowable));
+                continue;
+            }
+
+            const parsedGraphic = this.storyParser.graphicsParser?.parseElement(tagName, child);
+            if (parsedGraphic) {
+                pendingGraphics.push(...this.normalizeParsedItems(parsedGraphic));
+                continue;
+            }
+
+            this.storyParser?._warnUnsupportedFlowable?.(tagName);
+        }
+
+        flushGraphics();
+
+        if (content.length > 0) {
+            return content;
+        }
+
+        const contentRaw = cell.$$ || cell._text || cell._ || "";
+        return this.createTextCellContent(contentRaw);
+    }
+
+    normalizeParsedItems(parsed) {
+        return Array.isArray(parsed) ? parsed : [parsed];
+    }
+
+    createTextCellContent(contentRaw) {
+        if (!contentRaw) {
+            return [];
+        }
+
+        return [
+            {
+                type: "para",
+                content: this.richTextParser.parse(contentRaw),
+                style: "Normal",
+            },
+        ];
+    }
+
+    createGraphicsCellFlowable(graphics) {
+        const bounds = this.measureGraphicsBounds(graphics);
+
+        return {
+            type: "cellGraphics",
+            width: bounds.width,
+            height: bounds.height,
+            spaceBefore: 0,
+            spaceAfter: 0,
+            graphics,
+        };
+    }
+
+    measureGraphicsBounds(graphics) {
+        let maxX = 0;
+        let maxY = 0;
+
+        for (const graphic of graphics) {
+            const x = graphic.x || 0;
+            const y = graphic.y || 0;
+            const width = graphic.width || graphic.size || graphic.boxWidth || 0;
+            const height = graphic.height || graphic.size || graphic.boxHeight || 0;
+
+            maxX = Math.max(maxX, x + width);
+            maxY = Math.max(maxY, y + height);
+        }
+
+        return {
+            width: Math.max(maxX, 1),
+            height: Math.max(maxY, 1),
         };
     }
 

@@ -14,6 +14,7 @@ export class FlowableRendererRegistry {
 
     registerDefaultRenderers() {
         this.register("para", new renderers.ParagraphRenderer(this.pdfDoc, this.options));
+        this.register("cellGraphics", new renderers.CellGraphicsRenderer(this.pdfDoc, this.options));
         this.register("table", new renderers.TableRenderer(this.pdfDoc, this.options));
         this.register("image", new renderers.ImageRenderer(this.pdfDoc, this.options));
         this.register("list", new renderers.ListRenderer(this.pdfDoc, this.options));
