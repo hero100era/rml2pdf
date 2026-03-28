@@ -1,36 +1,28 @@
 import { parseColor } from "../../utils/colors.js";
-import { GraphicsRenderer } from "../GraphicsRenderer.js";
+import { GraphicsContainerRenderer } from "./GraphicsContainerRenderer.js";
 
 /**
  * Render illustration flowables (graphics container)
  */
-export class IllustrationRenderer {
+export class IllustrationRenderer extends GraphicsContainerRenderer {
     constructor(pdfDoc, options = {}) {
-        this.doc = pdfDoc;
-        this.options = options;
-        this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
+        super(pdfDoc, options);
     }
 
   async render(illustration, x, y, width, context, pageRenderer = null) {
-        const spaceBefore = illustration.spaceBefore || 0;
-        const spaceAfter = illustration.spaceAfter || 0;
-        const illustrationHeight = illustration.height || 100;
-        const totalHeight = spaceBefore + illustrationHeight + spaceAfter;
+        const {
+            height: illustrationHeight,
+            spaceBefore,
+            spaceAfter,
+            totalHeight,
+        } = this.getTotalHeight(illustration, 100);
 
         if (pageRenderer && pageRenderer.dryRun) {
             return totalHeight;
         }
 
         const illustrationWidth = illustration.width || 100;
-
-        let drawX = x;
-        const align = (illustration.align || "left").toLowerCase();
-        if (align === "center") {
-            drawX = x + (width - illustrationWidth) / 2;
-        } else if (align === "right") {
-            drawX = x + width - illustrationWidth;
-        }
-
+        const drawX = this.getAlignedX(x, width, illustrationWidth, illustration.align);
         const drawY = y + spaceBefore;
 
         if (illustration.borderStrokeWidth) {
@@ -42,18 +34,15 @@ export class IllustrationRenderer {
             this.doc.restore();
         }
 
-        if (illustration.graphics && illustration.graphics.length > 0) {
-            this.doc.save();
-            this.doc.translate(drawX, drawY);
-            this.doc.rect(0, 0, illustrationWidth, illustrationHeight).clip();
-            await this.graphicsRenderer.render(
-                illustration.graphics,
-                illustrationHeight,
-                context,
-                pageRenderer
-            );
-            this.doc.restore();
-        }
+        await this.renderTranslatedGraphics(
+            illustration.graphics,
+            drawX,
+            drawY,
+            illustrationWidth,
+            illustrationHeight,
+            context,
+            pageRenderer
+        );
 
         return spaceBefore + illustrationHeight + spaceAfter;
     }

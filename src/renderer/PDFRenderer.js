@@ -52,9 +52,15 @@ export class PDFRenderer {
     /**
      * Render to stream
      */
-    async renderStream() {
+    renderStream() {
         const doc = this.createDocument();
-        await this._renderDocument(doc);
+
+        setImmediate(() => {
+            this._renderDocument(doc).catch((error) => {
+                doc.emit("error", error);
+            });
+        });
+
         return doc;
     }
 
@@ -100,14 +106,20 @@ export class PDFRenderer {
             await pageRenderer._drawForegroundGraphics();
         }
 
-        // End document
+        this._finalizeDocument(doc);
+
+        return doc;
+    }
+
+    _finalizeDocument(doc) {
+        // PDFKit normally finalizes AcroForm refs during doc.end(), but when we
+        // build the document eagerly and consume it later, form refs can remain
+        // open after end(). In that case we explicitly close the form tree once.
         doc.end();
 
         if (doc._waiting > 0 && doc._root?.data?.AcroForm) {
             doc.endAcroForm();
         }
-
-        return doc;
     }
 
     /**

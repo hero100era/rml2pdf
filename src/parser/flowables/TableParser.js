@@ -155,6 +155,9 @@ export class TableParser {
     }
 
     measureGraphicsBounds(graphics) {
+        // Table-cell graphics are currently sized for widget-like elements
+        // such as AcroForm fields. General drawing primitives would need a
+        // more complete bounding-box implementation.
         let maxX = 0;
         let maxY = 0;
 

@@ -1,33 +1,33 @@
-import { GraphicsRenderer } from "../GraphicsRenderer.js";
+import { GraphicsContainerRenderer } from "./GraphicsContainerRenderer.js";
 
 /**
  * Render graphics that are positioned relative to a table cell origin.
  */
-export class CellGraphicsRenderer {
+export class CellGraphicsRenderer extends GraphicsContainerRenderer {
   constructor(pdfDoc, options = {}) {
-    this.doc = pdfDoc;
-    this.options = options;
-    this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
+    super(pdfDoc, options);
   }
 
   async render(flowable, x, y, _width, context, pageRenderer = null) {
-    const spaceBefore = flowable.spaceBefore || 0;
-    const spaceAfter = flowable.spaceAfter || 0;
-    const graphicsHeight = flowable.height || 1;
-    const totalHeight = spaceBefore + graphicsHeight + spaceAfter;
+    const {
+      height: graphicsHeight,
+      spaceBefore,
+      totalHeight,
+    } = this.getTotalHeight(flowable, 1);
 
     if (pageRenderer && pageRenderer.dryRun) {
       return totalHeight;
     }
 
-    const pageHeight =
-      pageRenderer?.currentTemplate?.pageSize?.[1] ||
-      this.doc.page?.height ||
-      graphicsHeight;
+    const pageHeight = this.getPageHeight(pageRenderer, graphicsHeight);
     const drawX = x;
     const drawY = y + spaceBefore;
-    const absoluteGraphics = (flowable.graphics || []).map((graphic) =>
-      this._toAbsoluteGraphic(graphic, drawX, drawY, graphicsHeight, pageHeight)
+    const absoluteGraphics = this.toAbsoluteGraphics(
+      flowable.graphics,
+      drawX,
+      drawY,
+      graphicsHeight,
+      pageHeight
     );
 
     await this.graphicsRenderer.render(
@@ -42,19 +42,5 @@ export class CellGraphicsRenderer {
 
   calculateHeight(flowable, _width, _context) {
     return (flowable.spaceBefore || 0) + (flowable.height || 1) + (flowable.spaceAfter || 0);
-  }
-
-  _toAbsoluteGraphic(graphic, drawX, drawY, graphicsHeight, pageHeight) {
-    const absoluteGraphic = {
-      ...graphic,
-      x: drawX + (graphic.x || 0),
-      relative: false,
-    };
-
-    if (graphic.y !== undefined) {
-      absoluteGraphic.y = pageHeight - (drawY + graphicsHeight - graphic.y);
-    }
-
-    return absoluteGraphic;
   }
 }
