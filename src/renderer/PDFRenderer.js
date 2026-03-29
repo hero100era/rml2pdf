@@ -3,8 +3,8 @@ import fs from "fs";
 import path from "path";
 import { Writable } from "stream";
 import { PageRenderer } from "./PageRenderer.js";
-import { fontManager } from "../utils/fonts.js";
 import { createLogger, isPathInside } from "../utils/helpers.js";
+import { getRenderContext } from "../runtime/RenderContext.js";
 
 /**
  * Main PDF renderer - orchestrates document generation
@@ -17,7 +17,9 @@ export class PDFRenderer {
             basePath: process.cwd(),
             ...options,
         };
-        this.log = createLogger("PDFRenderer", this.options.debug);
+        this.renderContext = getRenderContext(this.options);
+        this.options.renderContext = this.renderContext;
+        this.log = createLogger("PDFRenderer", this.options.debug, this.options);
     }
 
     /**
@@ -214,6 +216,7 @@ export class PDFRenderer {
     registerFonts(doc) {
         const missingFonts = [];
         const unsupportedRegistrations = [];
+        const { fontRegistry, diagnostics } = this.renderContext;
 
         // Register fonts from stylesheet
         for (const [name, fontInfo] of Object.entries(this.parsedDoc.fonts)) {
@@ -232,7 +235,7 @@ export class PDFRenderer {
 
                 if (fs.existsSync(fontPath)) {
                     doc.registerFont(name, fontPath);
-                    fontManager.registerFont(name, fontPath);
+                    fontRegistry.registerFont(name, fontPath);
                 } else {
                     missingFonts.push({ name, path: fontPath, source: "stylesheet" });
                 }
@@ -260,7 +263,7 @@ export class PDFRenderer {
 
                         if (fs.existsSync(fontPath)) {
                             doc.registerFont(reg.faceName, fontPath);
-                            fontManager.registerFont(reg.faceName, fontPath);
+                            fontRegistry.registerFont(reg.faceName, fontPath);
                         } else {
                             missingFonts.push({ name: reg.faceName, path: fontPath, source: "docinit" });
                         }
@@ -292,7 +295,7 @@ export class PDFRenderer {
                             }
                         }
                         if (Object.keys(variants).length > 0) {
-                            fontManager.registerFontFamily(reg.name, variants);
+                            fontRegistry.registerFontFamily(reg.name, variants);
                         }
                     } else if (reg.type) {
                         unsupportedRegistrations.push(reg);
@@ -307,7 +310,7 @@ export class PDFRenderer {
         if (this.parsedDoc.fontMappings) {
             for (const mapping of this.parsedDoc.fontMappings) {
                 try {
-                    fontManager.registerFont(mapping.psName, null, mapping.faceName, {
+                    fontRegistry.registerFont(mapping.psName, null, mapping.faceName, {
                         bold: mapping.bold === 1,
                         italic: mapping.italic === 1,
                     });
@@ -320,14 +323,14 @@ export class PDFRenderer {
         // Log missing fonts as a group if any
         if (missingFonts.length > 0) {
             const fontList = missingFonts.map(f => `  - ${f.name}: ${f.path} (from ${f.source})`).join("\n");
-            console.warn(`[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`);
+            diagnostics.warn(`[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`);
         }
 
         if (unsupportedRegistrations.length > 0) {
             const registrationList = unsupportedRegistrations
                 .map((reg) => `  - ${reg.type}: ${JSON.stringify(reg)}`)
                 .join("\n");
-            console.warn(`[PDFRenderer] Warning: The following font registrations are parsed but not supported by this renderer:\n${registrationList}`);
+            diagnostics.warn(`[PDFRenderer] Warning: The following font registrations are parsed but not supported by this renderer:\n${registrationList}`);
         }
     }
 }

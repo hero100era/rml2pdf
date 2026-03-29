@@ -68,4 +68,32 @@ describe("Page Size and Template Switching", () => {
 
     expect(doc.page.dictionary.data.Rotate).toBe(270);
   });
+
+  test("PageRenderer awaits frame rollover into a new page", async () => {
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const parsedDoc = {
+      templates: {
+        main: {
+          id: "main",
+          pageSize: [595, 842],
+          frames: [{ id: "f1", x: 0, y: 0, width: 500, height: 700 }],
+        },
+      },
+      defaultTemplate: "main",
+      styles: {},
+      colors: {},
+    };
+
+    const renderer = new PageRenderer(doc, parsedDoc);
+    await renderer.startNewPage();
+    await renderer._ensurePage();
+
+    expect(renderer.pageNumber).toBe(1);
+
+    await renderer.setCurrentFrame(99);
+
+    expect(renderer.pageNumber).toBe(2);
+    expect(renderer.pendingPage).toBe(true);
+    expect(renderer.currentFrameIndex).toBe(0);
+  });
 });

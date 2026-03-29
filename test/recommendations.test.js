@@ -1,6 +1,8 @@
 import { RML2PDF } from "../src/index.js";
 import path from "path";
 import fs from "fs";
+import os from "os";
+import { fontManager } from "../src/utils/fonts.js";
 
 describe("Recommendations Implementation", () => {
   describe("Performance Optimization: computePageCount", () => {
@@ -170,6 +172,83 @@ describe("Recommendations Implementation", () => {
       `;
       const rml2pdf = new RML2PDF();
       await expect(rml2pdf.fromString(rml)).rejects.toThrow("Invalid RML: missing or empty <story> section");
+    });
+  });
+
+  describe("State Isolation and Diagnostics", () => {
+    test("does not leak registered fonts into the global font manager", async () => {
+      const before = fontManager.resolveFont("ScopedFont");
+      expect(before).toBe("Helvetica");
+
+      const rml = `
+        <document>
+          <docinit>
+            <registerTTFont faceName="ScopedFont" fileName="examples/fonts/TrebuchetMS.ttf"/>
+          </docinit>
+          <story>
+            <para fontName="ScopedFont">Scoped font</para>
+          </story>
+        </document>
+      `;
+
+      const rml2pdf = new RML2PDF({ basePath: process.cwd() });
+      const buffer = await rml2pdf.fromString(rml);
+
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(fontManager.resolveFont("ScopedFont")).toBe("Helvetica");
+    });
+
+    test("keeps instance default basePath stable across fromFile and fromString calls", async () => {
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rml2pdf-"));
+      const inputPath = path.join(tempDir, "input.rml");
+      fs.writeFileSync(inputPath, `
+        <document>
+          <story>
+            <para>Temporary input</para>
+          </story>
+        </document>
+      `);
+
+      try {
+        const rml2pdf = new RML2PDF({ basePath: process.cwd() });
+        await rml2pdf.fromFile(inputPath);
+
+        expect(rml2pdf.defaultOptions.basePath).toBe(process.cwd());
+
+        const secondBuffer = await rml2pdf.fromString(`
+          <document>
+            <story>
+              <para>Second render after fromFile</para>
+            </story>
+          </document>
+        `);
+        expect(secondBuffer).toBeInstanceOf(Buffer);
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    });
+
+    test("routes parser warnings through the diagnostics interface", async () => {
+      const warnings = [];
+      const diagnostics = {
+        debug() {},
+        warn(message) {
+          warnings.push(String(message));
+        },
+      };
+
+      const rml2pdf = new RML2PDF({ diagnostics });
+      const buffer = await rml2pdf.fromString(`
+        <document>
+          <story>
+            <unsupportedThing />
+            <para>Hello</para>
+          </story>
+        </document>
+      `);
+
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(warnings.some((message) => message.includes("unsupportedThing"))).toBe(true);
     });
   });
 });

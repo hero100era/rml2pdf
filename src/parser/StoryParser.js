@@ -2,6 +2,7 @@ import { ensureArray } from "../utils/helpers.js";
 import { RichTextParser } from "./RichTextParser.js";
 import { GraphicsParser } from "./GraphicsParser.js";
 import { FlowableParserRegistry } from "./FlowableParserRegistry.js";
+import { getDiagnostics } from "../runtime/Diagnostics.js";
 
 /**
  * Parse story section (main document content)
@@ -14,6 +15,7 @@ export class StoryParser {
     this.graphicsParser.setStoryParser(this);
     this.parserRegistry = new FlowableParserRegistry(this, options);
     this._warnedUnsupportedFlowables = new Set();
+    this.diagnostics = getDiagnostics(options);
     this.styleContext = {
       styles: {},
       listStyles: {},
@@ -72,51 +74,7 @@ export class StoryParser {
       return elements;
     }
 
-    const flowableTypes = [
-      "para",
-      "spacer",
-      "blockTable",
-      "image",
-      "hr",
-      "nextPage",
-      "pageBreak",
-      "nextFrame",
-      "frameBreak",
-      "setNextTemplate",
-      "condPageBreak",
-      "keepTogether",
-      "keepInFrame",
-      "pre",
-      "xpre",
-      "ul",
-      "ol",
-      "title",
-      "h1",
-      "h2",
-      "h3",
-      "h4",
-      "h5",
-      "h6",
-      "illustration",
-      "img",
-      "indent",
-      "fixedSize",
-      "imageAndFlowables",
-      "namedString",
-      "name",
-      "alias",
-      "bookmark",
-      "bookmarkPage",
-      "outlineAdd",
-      "setName",
-      "seqReset",
-      "link",
-      "showIndex",
-      "barCode",
-      "setNextFrame",
-      "pto",
-      "topPadder",
-    ];
+    const flowableTypes = this.parserRegistry.getSupportedTypes();
 
     for (const type of flowableTypes) {
       if (parent[type]) {
@@ -141,9 +99,12 @@ export class StoryParser {
       return;
     }
     this._warnedUnsupportedFlowables.add(tagName);
-    console.warn(
-      `[StoryParser] Warning: story flowable <${tagName}> is not supported by this parser and will be ignored.`
-    );
+    const message = `[StoryParser] Warning: story flowable <${tagName}> is not supported by this parser and will be ignored.`;
+    if (this.diagnostics?.warn) {
+      this.diagnostics.warn(message);
+      return;
+    }
+    console.warn(message);
   }
 
   /**

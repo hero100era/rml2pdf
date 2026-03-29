@@ -1,9 +1,9 @@
 import PDFDocument from "pdfkit";
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
-import { fontManager } from "../../utils/fonts.js";
 import { deepMerge, replacePlaceholders, normalizeWhitespace } from "../../utils/helpers.js";
 import { TextLayouter } from "../utils/TextLayouter.js";
+import { getDiagnostics } from "../../runtime/Diagnostics.js";
 
 /**
  * Render paragraph flowables with rich text support
@@ -17,8 +17,11 @@ export class ParagraphRenderer {
     this._measurementDoc = null;
     this._measurementFontWarnings = new Set();
     this._warnedUnsupportedInline = new Set();
+    this.renderContext = options.renderContext;
+    this.fontRegistry = this.renderContext?.fontRegistry;
+    this.diagnostics = getDiagnostics(options);
     this.colorHelper = new ColorHelper(pdfDoc);
-    this.textLayouter = new TextLayouter(pdfDoc);
+    this.textLayouter = new TextLayouter(pdfDoc, options);
   }
 
   applyFillColor(color) {
@@ -39,7 +42,9 @@ export class ParagraphRenderer {
     const optionsLineGap = Math.max(0, leading - fontSize);
 
     try {
-      this.doc.font(fontManager.resolveFont(style.fontName || "Helvetica")).fontSize(fontSize);
+      this.doc
+        .font(this.fontRegistry?.resolveFont(style.fontName || "Helvetica") || style.fontName || "Helvetica")
+        .fontSize(fontSize);
     } catch (_) {
       return { trailingGap: optionsLineGap, descender: 0 };
     }
@@ -149,19 +154,20 @@ export class ParagraphRenderer {
   _getMeasurementDoc() {
     if (!this._measurementDoc) {
       this._measurementDoc = new PDFDocument({ autoFirstPage: true });
-      fontManager.registerDocumentFonts(this._measurementDoc);
+      this.fontRegistry?.registerDocumentFonts(this._measurementDoc, this.diagnostics);
     }
     return this._measurementDoc;
   }
 
   _applyMeasurementFont(doc, fontName, fallback = "Helvetica") {
-    const resolved = fontManager.resolveFont(fontName);
+    const resolved = this.fontRegistry?.resolveFont(fontName) || fontName || fallback;
     try {
       doc.font(resolved);
     } catch (error) {
       if (!this._measurementFontWarnings.has(resolved)) {
         this._measurementFontWarnings.add(resolved);
-        console.warn(
+        this._warn(
+          `measurement-font:${resolved}:${fallback}`,
           `[ParagraphRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`
         );
       }
@@ -520,7 +526,7 @@ export class ParagraphRenderer {
     const bulletIndent = style.bulletIndent || 0;
 
     this.doc.save();
-    this.doc.font(fontManager.resolveFont(bulletFont)).fontSize(bulletSize);
+    this.doc.font(this.fontRegistry?.resolveFont(bulletFont) || bulletFont).fontSize(bulletSize);
     this.doc.fillColor(bulletColor);
     this.doc.text(para.bulletText, x + bulletIndent, y, { lineBreak: false });
     this.doc.restore();
@@ -530,7 +536,7 @@ export class ParagraphRenderer {
     const color = parseColor(style.textColor || "black", context.colors);
 
     this.doc.save();
-    this.doc.font(fontManager.resolveFont(style.fontName)).fontSize(style.fontSize);
+    this.doc.font(this.fontRegistry?.resolveFont(style.fontName) || style.fontName).fontSize(style.fontSize);
     this.applyFillColor(color);
     const processedText = normalizeWhitespace(replacePlaceholders(text, context));
     this.doc.text(processedText, x, y, options);
@@ -562,7 +568,9 @@ export class ParagraphRenderer {
 
       let segX = lineX;
       for (const segment of line.segments) {
-        const fontName = fontManager.resolveFont(segment.fontName, segment.bold, segment.italic);
+        const fontName =
+          this.fontRegistry?.resolveFont(segment.fontName, segment.bold, segment.italic) ||
+          segment.fontName;
         this.doc.font(fontName).fontSize(segment.fontSize);
         const color = parseColor(segment.color, context.colors);
 
@@ -611,8 +619,16 @@ export class ParagraphRenderer {
   }
 
   _warnUnsupportedInline(key, message) {
+    this._warn(key, message);
+  }
+
+  _warn(key, message) {
     if (this._warnedUnsupportedInline.has(key)) return;
     this._warnedUnsupportedInline.add(key);
+    if (this.diagnostics?.warn) {
+      this.diagnostics.warn(message);
+      return;
+    }
     console.warn(message);
   }
 }

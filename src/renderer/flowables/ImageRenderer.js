@@ -10,7 +10,7 @@ export class ImageRenderer {
   constructor(pdfDoc, options = {}) {
     this.doc = pdfDoc;
     this.options = options;
-    this.log = createLogger("ImageRenderer", options.debug);
+    this.log = createLogger("ImageRenderer", options.debug, options);
   }
 
   /**

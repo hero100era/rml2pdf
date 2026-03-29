@@ -1,7 +1,7 @@
 import PDFDocument from "pdfkit";
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
-import { fontManager } from "../../utils/fonts.js";
+import { getDiagnostics } from "../../runtime/Diagnostics.js";
 
 /**
  * Render preformatted text flowables
@@ -13,6 +13,9 @@ export class PreRenderer {
         this.colorHelper = new ColorHelper(pdfDoc);
         this._measurementDoc = null;
         this._measurementFontWarnings = new Set();
+        this.renderContext = options.renderContext;
+        this.fontRegistry = this.renderContext?.fontRegistry;
+        this.diagnostics = getDiagnostics(options);
     }
 
     applyFillColor(color) {
@@ -63,21 +66,27 @@ export class PreRenderer {
     _getMeasurementDoc() {
         if (!this._measurementDoc) {
             this._measurementDoc = new PDFDocument({ autoFirstPage: true });
-            fontManager.registerDocumentFonts(this._measurementDoc);
+            this.fontRegistry?.registerDocumentFonts(this._measurementDoc, this.diagnostics);
         }
         return this._measurementDoc;
     }
 
     _applyMeasurementFont(doc, fontName, fallback = "Helvetica") {
-        const resolved = fontManager.resolveFont(fontName);
+        const resolved = this.fontRegistry?.resolveFont(fontName) || fontName || fallback;
         try {
             doc.font(resolved);
         } catch (error) {
             if (!this._measurementFontWarnings.has(resolved)) {
                 this._measurementFontWarnings.add(resolved);
-                console.warn(
-                    `[PreRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`
-                );
+                if (this.diagnostics?.warn) {
+                    this.diagnostics.warn(
+                        `[PreRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`
+                    );
+                } else {
+                    console.warn(
+                        `[PreRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`
+                    );
+                }
             }
             doc.font(fallback);
         }
@@ -215,7 +224,9 @@ export class PreRenderer {
         let textY = y + borders.top + padding;
 
         this.doc.save();
-        this.doc.font(fontManager.resolveFont(style.fontName || "Courier")).fontSize(style.fontSize || 9);
+        this.doc
+            .font(this.fontRegistry?.resolveFont(style.fontName || "Courier") || style.fontName || "Courier")
+            .fontSize(style.fontSize || 9);
         const entryCount = Math.min(lines.length, lineHeights.length);
         for (let i = 0; i < entryCount; i++) {
             this.doc.text(lines[i], textX, textY, { width: textWidth, lineBreak: true });

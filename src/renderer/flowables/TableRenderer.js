@@ -1,6 +1,7 @@
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
 import { createLogger } from "../../utils/helpers.js";
+import { getDiagnostics } from "../../runtime/Diagnostics.js";
 import {
   DEFAULT_TABLE_PADDING,
   DEFAULT_TABLE_PADDING_LOOSE,
@@ -21,7 +22,8 @@ export class TableRenderer {
     this._heightCache = new WeakMap();
     this._processedTableCache = new WeakMap();
     this.colorHelper = new ColorHelper(pdfDoc);
-    this.log = createLogger("TableRenderer", options.debug);
+    this.log = createLogger("TableRenderer", options.debug, options);
+    this.diagnostics = getDiagnostics(options);
     // Registry will be initialized lazily to avoid circular dependencies if any,
     // although it should be passed in context or initialized here if safe.
     this.rendererRegistry = null;
@@ -277,9 +279,15 @@ export class TableRenderer {
         cmd.type === "DIRECTION"
           ? `direction=${cmd.direction ?? "null"}`
           : `shaping=${cmd.shaping ?? "null"}`;
-      console.warn(
-        `[TableRenderer] Warning: table style command ${cmd.type} (${detail}) is parsed but not implemented.`
-      );
+      if (this.diagnostics?.warn) {
+        this.diagnostics.warn(
+          `[TableRenderer] Warning: table style command ${cmd.type} (${detail}) is parsed but not implemented.`
+        );
+      } else {
+        console.warn(
+          `[TableRenderer] Warning: table style command ${cmd.type} (${detail}) is parsed but not implemented.`
+        );
+      }
     }
   }
 

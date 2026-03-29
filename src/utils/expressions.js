@@ -7,7 +7,8 @@
  * Expression evaluator class
  */
 export class ExpressionEvaluator {
-  constructor() {
+  constructor(diagnostics = null) {
+    this.diagnostics = diagnostics;
     this.variables = new Map();
     this.functions = new Map();
 
@@ -127,9 +128,17 @@ export class ExpressionEvaluator {
 
       return result;
     } catch (e) {
-      console.warn("Expression evaluation error:", e.message);
+      if (this.diagnostics?.warn) {
+        this.diagnostics.warn("Expression evaluation error:", e.message);
+      } else {
+        console.warn("Expression evaluation error:", e.message);
+      }
       return expr;
     }
+  }
+
+  setDiagnostics(diagnostics = null) {
+    this.diagnostics = diagnostics;
   }
 
   /**

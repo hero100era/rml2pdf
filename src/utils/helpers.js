@@ -3,6 +3,7 @@
  */
 
 import path from "path";
+import { getDiagnostics } from "../runtime/Diagnostics.js";
 
 /**
  * Checks if a target path is inside a base directory.
@@ -136,10 +137,15 @@ export function deepMerge(target, source) {
  * @param {boolean} [enabled=false] - Whether logging is enabled
  * @returns {Function} A logger function
  */
-export function createLogger(prefix, enabled = false) {
+export function createLogger(prefix, enabled = false, options = {}) {
+  const diagnostics = getDiagnostics(options);
   return (...args) => {
     if (enabled) {
-      console.log(`[${prefix}]`, ...args);
+      if (diagnostics?.debug) {
+        diagnostics.debug(prefix, ...args);
+      } else {
+        console.log(`[${prefix}]`, ...args);
+      }
     }
   };
 }

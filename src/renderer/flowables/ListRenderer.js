@@ -1,6 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
 import { ColorHelper } from "../../utils/ColorHelper.js";
-import { fontManager } from "../../utils/fonts.js";
 import { ParagraphRenderer } from "./ParagraphRenderer.js";
 import { DEFAULT_LIST_LEFT_INDENT, DEFAULT_SPACER_LENGTH, DEFAULT_LINE_HEIGHT_FACTOR } from "../../utils/constants.js";
 
@@ -11,6 +10,8 @@ export class ListRenderer {
   constructor(pdfDoc, options = {}) {
     this.doc = pdfDoc;
     this.options = options;
+    this.renderContext = options.renderContext;
+    this.fontRegistry = this.renderContext?.fontRegistry;
     this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
     this.colorHelper = new ColorHelper(pdfDoc);
     this.rendererRegistry = null;
@@ -135,7 +136,7 @@ export class ListRenderer {
         context.colors
       );
       this.doc.save();
-      this.doc.font(fontManager.resolveFont(bulletFontName)).fontSize(bulletFontSize);
+      this.doc.font(this.fontRegistry?.resolveFont(bulletFontName) || bulletFontName).fontSize(bulletFontSize);
       this.applyFillColor(bulletColor);
       this.doc.text(bullet, x, currentY, {
         width: leftIndent - 4,

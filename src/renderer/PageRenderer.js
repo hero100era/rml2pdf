@@ -3,6 +3,7 @@ import { FlowableRendererRegistry } from "./FlowableRendererRegistry.js";
 import { rmlToPdfY, POINTS_TO_MM } from "../utils/coordinates.js";
 import { DEFAULT_BARCODE_HEIGHT, DEFAULT_SPACER_LENGTH, MIN_CONTENT_SPACE } from "../utils/constants.js";
 import { createLogger } from "../utils/helpers.js";
+import { getDiagnostics } from "../runtime/Diagnostics.js";
 import bwipjs from "bwip-js";
 
 /**
@@ -18,7 +19,8 @@ export class PageRenderer {
     // Initialize renderers
     this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
     this.rendererRegistry = new FlowableRendererRegistry(pdfDoc, options);
-    this.log = createLogger("PageRenderer", options.debug);
+    this.log = createLogger("PageRenderer", options.debug, options);
+    this.diagnostics = getDiagnostics(options);
 
     // State
     this.currentTemplate = null;
@@ -79,7 +81,7 @@ export class PageRenderer {
           this.currentTemplate = template;
         }
         this.nextTemplateName = null;
-        this.setCurrentFrame(0);
+        await this.setCurrentFrame(0);
       }
       return;
     }
@@ -106,7 +108,7 @@ export class PageRenderer {
     this.pendingPage = true;
 
     // Set up frame state (needed for layout calcs)
-    this.setCurrentFrame(0);
+    await this.setCurrentFrame(0);
   }
 
   /**
@@ -125,9 +127,7 @@ export class PageRenderer {
       if ([90, 180, 270].includes(normalizedRotation) && this.doc.page?.dictionary?.data) {
         this.doc.page.dictionary.data.Rotate = normalizedRotation;
       } else if (normalizedRotation !== 0) {
-        console.warn(
-          `[PageRenderer] Warning: pageTemplate rotation=${this.currentTemplate.rotation} is not a supported right-angle rotation.`
-        );
+        this._warn(this._rotationWarningKey(), `[PageRenderer] Warning: pageTemplate rotation=${this.currentTemplate.rotation} is not a supported right-angle rotation.`);
       }
       // Ensure common test helpers that inspect `doc._pages` can find the internal buffer.
       // PDFKit internally stores pages in `_pageBuffer`; make a shallow alias so tests
@@ -175,7 +175,7 @@ export class PageRenderer {
   /**
    * Set current frame by index or name
    */
-  setCurrentFrame(indexOrName) {
+  _activateFrame(indexOrName) {
     const frames = this.currentTemplate.frames;
 
     let index = indexOrName;
@@ -184,12 +184,6 @@ export class PageRenderer {
     if (typeof indexOrName === "string") {
       const namedIndex = frames.findIndex((f) => f.id === indexOrName);
       index = namedIndex >= 0 ? namedIndex : 0;
-    }
-
-    if (index >= frames.length) {
-      // No more frames, start new page
-      this.startNewPage();
-      return;
     }
 
     this.currentFrame = frames[index];
@@ -226,6 +220,23 @@ export class PageRenderer {
     }
   }
 
+  async setCurrentFrame(indexOrName) {
+    const frames = this.currentTemplate.frames;
+
+    let index = indexOrName;
+    if (typeof indexOrName === "string") {
+      const namedIndex = frames.findIndex((f) => f.id === indexOrName);
+      index = namedIndex >= 0 ? namedIndex : 0;
+    }
+
+    if (index >= frames.length) {
+      await this.startNewPage();
+      return;
+    }
+
+    this._activateFrame(index);
+  }
+
   /**
    * Move to next frame
    */
@@ -245,7 +256,7 @@ export class PageRenderer {
     // Mark that a frame transition was requested during rendering.
     // This flag is used to avoid materializing the same pending page twice.
     this._frameChanged = true;
-    this.setCurrentFrame(this.currentFrameIndex + 1);
+    await this.setCurrentFrame(this.currentFrameIndex + 1);
 
     if (this.ptoStack.length > 0) {
         const pto = this.ptoStack[this.ptoStack.length - 1];
@@ -451,7 +462,7 @@ export class PageRenderer {
 
       case "frameBreak":
         if (element.name) {
-          this.setCurrentFrame(element.name);
+          await this.setCurrentFrame(element.name);
         } else {
           await this.nextFrame();
         }
@@ -473,7 +484,7 @@ export class PageRenderer {
           const template = this.parsedDoc.templates[this.nextTemplateName];
           if (template) {
             this.currentTemplate = template;
-            this.setCurrentFrame(0);
+            await this.setCurrentFrame(0);
             if (!this.pendingPage) {
               await this._ensurePage();
             }
@@ -955,7 +966,7 @@ export class PageRenderer {
         typeof element.frame === "string" && /^\d+$/.test(element.frame)
           ? parseInt(element.frame, 10)
           : element.frame;
-      this.setCurrentFrame(frameTarget);
+      await this.setCurrentFrame(frameTarget);
       await this._ensurePage();
     }
 
@@ -1276,11 +1287,23 @@ export class PageRenderer {
     return paragraphRenderer.getPlainText(element.content, this.context);
   }
 
-  _warnUnsupportedFeature(key, message) {
+  _rotationWarningKey() {
+    return `rotation:${this.currentTemplate?.id || "unknown"}:${this.currentTemplate?.rotation || 0}`;
+  }
+
+  _warn(key, message) {
     if (this._warnedUnsupportedFeatures.has(key)) {
       return;
     }
     this._warnedUnsupportedFeatures.add(key);
+    if (this.diagnostics?.warn) {
+      this.diagnostics.warn(message);
+      return;
+    }
     console.warn(message);
+  }
+
+  _warnUnsupportedFeature(key, message) {
+    this._warn(key, message);
   }
 }

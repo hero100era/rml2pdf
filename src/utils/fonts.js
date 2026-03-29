@@ -194,13 +194,17 @@ export class FontManager {
     /**
      * Register all known custom fonts with a PDFKit document.
      */
-    registerDocumentFonts(doc) {
+    registerDocumentFonts(doc, diagnostics = null) {
         for (const [name, info] of this.customFonts.entries()) {
             if (info.filePath) {
                 try {
                     doc.registerFont(name, info.filePath);
                 } catch (error) {
-                    console.warn(`[FontManager] Warning: failed to register font "${name}" on measurement document:`, error.message);
+                    if (diagnostics?.warn) {
+                        diagnostics.warn(`[FontManager] Warning: failed to register font "${name}" on measurement document:`, error.message);
+                    } else {
+                        console.warn(`[FontManager] Warning: failed to register font "${name}" on measurement document:`, error.message);
+                    }
                 }
             }
         }

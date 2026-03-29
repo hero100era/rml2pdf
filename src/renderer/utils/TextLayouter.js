@@ -1,7 +1,7 @@
-import { fontManager } from "../../utils/fonts.js";
 import { replacePlaceholders, normalizeWhitespace } from "../../utils/helpers.js";
 import { expressionEvaluator } from "../../utils/expressions.js";
 import { parseColor } from "../../utils/colors.js";
+import { getDiagnostics } from "../../runtime/Diagnostics.js";
 
 const NAMED_UNICHARS = {
   nbsp: "\u00A0",
@@ -18,9 +18,12 @@ const NAMED_UNICHARS = {
  * Helper class for rich text layout and processing
  */
 export class TextLayouter {
-  constructor(doc) {
+  constructor(doc, options = {}) {
     this.doc = doc;
     this._warnedUnsupportedInline = new Set();
+    this.fontRegistry = options.renderContext?.fontRegistry;
+    this.diagnostics = getDiagnostics(options);
+    expressionEvaluator.setDiagnostics(this.diagnostics);
   }
 
   _warnUnsupportedInline(key, message) {
@@ -28,6 +31,10 @@ export class TextLayouter {
       return;
     }
     this._warnedUnsupportedInline.add(key);
+    if (this.diagnostics?.warn) {
+      this.diagnostics.warn(message);
+      return;
+    }
     console.warn(message);
   }
 
@@ -78,11 +85,11 @@ export class TextLayouter {
 
       if (!segment.text) continue;
 
-      const fontName = fontManager.resolveFont(
+      const fontName = this.fontRegistry?.resolveFont(
         segment.fontName,
         segment.bold,
         segment.italic
-      );
+      ) || segment.fontName;
       this.doc.font(fontName).fontSize(segment.fontSize);
       const font = this.doc._font;
       const ascent = font

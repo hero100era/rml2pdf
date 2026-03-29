@@ -16,15 +16,24 @@ import path from "path";
  */
 export class RML2PDF {
     constructor(options = {}) {
-        this.options = {
+        this.defaultOptions = {
             debug: false,
             compress: true,
             computePageCount: true,
             basePath: process.cwd(),
             ...options,
         };
+    }
 
-        this.parser = new DocumentParser(this.options);
+    _createOptions(overrides = {}) {
+        return {
+            ...this.defaultOptions,
+            ...overrides,
+        };
+    }
+
+    _createParser(options) {
+        return new DocumentParser(options);
     }
 
     /**
@@ -33,8 +42,10 @@ export class RML2PDF {
      * @returns {Promise<Buffer>} - PDF as buffer
      */
     async fromString(rmlString) {
-        const parsedDoc = await this.parser.parse(rmlString);
-        const renderer = new PDFRenderer(parsedDoc, this.options);
+        const options = this._createOptions();
+        const parser = this._createParser(options);
+        const parsedDoc = await parser.parse(rmlString);
+        const renderer = new PDFRenderer(parsedDoc, options);
         return renderer.render();
     }
 
@@ -45,10 +56,15 @@ export class RML2PDF {
      */
     async fromFile(filePath) {
         const absolutePath = path.resolve(filePath);
-        this.options.basePath = path.dirname(absolutePath);
+        const options = this._createOptions({
+            basePath: path.dirname(absolutePath),
+        });
 
         const rmlString = fs.readFileSync(absolutePath, "utf-8");
-        return this.fromString(rmlString);
+        const parser = this._createParser(options);
+        const parsedDoc = await parser.parse(rmlString);
+        const renderer = new PDFRenderer(parsedDoc, options);
+        return renderer.render();
     }
 
     /**
@@ -81,8 +97,10 @@ export class RML2PDF {
      * @returns {Promise<PDFDocument>} - PDFKit document stream
      */
     async toStream(rmlString) {
-        const parsedDoc = await this.parser.parse(rmlString);
-        const renderer = new PDFRenderer(parsedDoc, this.options);
+        const options = this._createOptions();
+        const parser = this._createParser(options);
+        const parsedDoc = await parser.parse(rmlString);
+        const renderer = new PDFRenderer(parsedDoc, options);
         return renderer.renderStream();
     }
 
@@ -92,7 +110,8 @@ export class RML2PDF {
      * @returns {Promise<Object>} - Parsed document structure
      */
     async parse(rmlString) {
-        return this.parser.parse(rmlString);
+        const options = this._createOptions();
+        return this._createParser(options).parse(rmlString);
     }
 }
 

@@ -330,6 +330,10 @@ export class FlowableParserRegistry {
         return this.parsers.get(type);
     }
 
+    getSupportedTypes() {
+        return Array.from(this.parsers.keys());
+    }
+
     parse(type, element) {
         const parser = this.getParser(type);
         if (parser) {

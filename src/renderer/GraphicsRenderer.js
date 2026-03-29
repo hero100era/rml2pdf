@@ -1,6 +1,5 @@
 import { parseColor } from "../utils/colors.js";
 import { ColorHelper } from "../utils/ColorHelper.js";
-import { fontManager } from "../utils/fonts.js";
 import { replacePlaceholders, createLogger, isPathInside } from "../utils/helpers.js";
 import { createYTransformer, transformRect, POINTS_TO_MM } from "../utils/coordinates.js";
 import { DEFAULT_BARCODE_HEIGHT } from "../utils/constants.js";
@@ -18,7 +17,9 @@ export class GraphicsRenderer {
     this.doc = doc;
     this.options = options;
     this.pageRenderer = null;
-    this.log = createLogger("GraphicsRenderer", this.options.debug);
+    this.renderContext = options.renderContext;
+    this.fontRegistry = this.renderContext?.fontRegistry;
+    this.log = createLogger("GraphicsRenderer", this.options.debug, this.options);
     this.colorHelper = new ColorHelper(doc);
     this.state = {
       fillColor: "black",
@@ -50,7 +51,7 @@ export class GraphicsRenderer {
    */
   _getFontAscent(fontName, fontSize) {
     try {
-      const resolvedFont = fontManager.resolveFont(fontName);
+      const resolvedFont = this.fontRegistry?.resolveFont(fontName) || fontName;
       this.doc.font(resolvedFont).fontSize(fontSize);
       const font = this.doc._font;
       if (font && font.ascender !== undefined) {
@@ -117,13 +118,13 @@ export class GraphicsRenderer {
       case "setFont":
         this.state.font = g.name;
         this.state.fontSize = g.size;
-        doc.font(fontManager.resolveFont(g.name)).fontSize(g.size);
+        doc.font(this.fontRegistry?.resolveFont(g.name) || g.name).fontSize(g.size);
         break;
 
       case "drawString":
       case "drawAlignedString":
         doc.save();
-        doc.font(fontManager.resolveFont(this.state.font)).fontSize(this.state.fontSize);
+        doc.font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font).fontSize(this.state.fontSize);
         this.applyFillColor(this.state.fillColor);
         const text = replacePlaceholders(g.text, context);
         let xPos = g.x;
@@ -141,7 +142,7 @@ export class GraphicsRenderer {
 
       case "drawCenteredString":
         doc.save();
-        doc.font(fontManager.resolveFont(this.state.font)).fontSize(this.state.fontSize);
+        doc.font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font).fontSize(this.state.fontSize);
         this.applyFillColor(this.state.fillColor);
         const cText = replacePlaceholders(g.text, context);
         const cWidth = doc.widthOfString(cText);
@@ -152,7 +153,7 @@ export class GraphicsRenderer {
 
       case "drawRightString":
         doc.save();
-        doc.font(fontManager.resolveFont(this.state.font)).fontSize(this.state.fontSize);
+        doc.font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font).fontSize(this.state.fontSize);
         this.applyFillColor(this.state.fillColor);
         const rText = replacePlaceholders(g.text, context);
         const rWidth = doc.widthOfString(rText);
@@ -436,7 +437,7 @@ export class GraphicsRenderer {
       const labelFont = style.fontName || this.state.font;
       const labelSize = style.fontSize || this.state.fontSize;
       const labelColor = style.textColor || this.state.fillColor;
-      doc.font(fontManager.resolveFont(labelFont)).fontSize(labelSize);
+      doc.font(this.fontRegistry?.resolveFont(labelFont) || labelFont).fontSize(labelSize);
       this.applyFillColor(labelColor);
       const textY = this._getTextBaselineY(y + size / 2 + labelSize / 2, labelFont, labelSize);
       doc.text(g.label, x + size + 4, textY, { lineBreak: false });
@@ -477,7 +478,7 @@ export class GraphicsRenderer {
       const labelFont = style.fontName || this.state.font;
       const labelSize = (style.fontSize || this.state.fontSize) * 0.8; // Labels are usually smaller
       const labelColor = style.textColor || this.state.fillColor;
-      doc.font(fontManager.resolveFont(labelFont)).fontSize(labelSize);
+      doc.font(this.fontRegistry?.resolveFont(labelFont) || labelFont).fontSize(labelSize);
       this.applyFillColor(labelColor);
       // Label is 2pt above the box
       const labelY = this._getTextBaselineY(y - 2, labelFont, labelSize);
@@ -491,7 +492,7 @@ export class GraphicsRenderer {
       let fontSize = style.fontSize || this.state.fontSize;
       const textColor = style.textColor || this.state.fillColor;
 
-      doc.font(fontManager.resolveFont(fontName)).fontSize(fontSize);
+      doc.font(this.fontRegistry?.resolveFont(fontName) || fontName).fontSize(fontSize);
       this.applyFillColor(textColor);
 
       const align = style.alignment || "left";
@@ -563,7 +564,7 @@ export class GraphicsRenderer {
       const labelFont = style.fontName || this.state.font;
       const labelSize = (style.fontSize || this.state.fontSize) * 0.8;
       const labelColor = style.textColor || this.state.fillColor;
-      doc.font(fontManager.resolveFont(labelFont)).fontSize(labelSize);
+      doc.font(this.fontRegistry?.resolveFont(labelFont) || labelFont).fontSize(labelSize);
       this.applyFillColor(labelColor);
       const labelY = this._getTextBaselineY(y - 2, labelFont, labelSize);
       doc.text(g.label, x, labelY, { lineBreak: false });
@@ -576,7 +577,7 @@ export class GraphicsRenderer {
       const fontSize = style.fontSize || height * 0.8;
       const textColor = style.textColor || "black";
 
-      doc.font(fontManager.resolveFont(fontName)).fontSize(fontSize);
+      doc.font(this.fontRegistry?.resolveFont(fontName) || fontName).fontSize(fontSize);
       this.applyFillColor(textColor);
 
       for (let i = 0; i < Math.min(text.length, count); i++) {
@@ -694,7 +695,7 @@ export class GraphicsRenderer {
       return;
     }
 
-    const resolvedFont = fontManager.resolveFont(fontName || "Helvetica");
+    const resolvedFont = this.fontRegistry?.resolveFont(fontName || "Helvetica") || fontName || "Helvetica";
     this.doc.font(resolvedFont).fontSize(fontSize || 12);
     this.doc.initForm();
     this.formState.initialized = true;
@@ -801,7 +802,7 @@ export class GraphicsRenderer {
     const fontName = g.fontName || this.state.font || "Helvetica";
     const fontSize = g.fontSize || this.state.fontSize || 12;
 
-    this.doc.font(fontManager.resolveFont(fontName)).fontSize(fontSize);
+    this.doc.font(this.fontRegistry?.resolveFont(fontName) || fontName).fontSize(fontSize);
 
     if (g.fillColor) {
       options.backgroundColor = this.resolveColor(g.fillColor, context.colors);
