@@ -114,7 +114,7 @@ export class ListRenderer {
     }
   }
 
-  render(list, x, y, width, context, pageRenderer = null) {
+  async render(list, x, y, width, context, pageRenderer = null) {
     const totalHeight = this.calculateHeight(list, width, context, pageRenderer);
     if (pageRenderer && pageRenderer.dryRun) {
       return totalHeight;
@@ -156,7 +156,7 @@ export class ListRenderer {
             ? this.paragraphRenderer
             : registry?.getRenderer(flowable.type);
         if (renderer) {
-          const height = renderer.render(
+          const height = await renderer.render(
             flowable,
             contentX,
             currentY + itemHeight,

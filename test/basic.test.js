@@ -4,6 +4,7 @@ import { parseColor } from "../src/utils/colors.js";
 import { fontManager } from "../src/utils/fonts.js";
 import PDFDocument from "pdfkit";
 import { PageRenderer } from "../src/renderer/PageRenderer.js";
+import { ListRenderer } from "../src/renderer/flowables/ListRenderer.js";
 
 describe("RML2PDF", () => {
     describe("Unit Conversion", () => {
@@ -218,6 +219,36 @@ describe("RML2PDF", () => {
 
             expect(buffer).toBeInstanceOf(Buffer);
             expect(buffer.length).toBeGreaterThan(0);
+        });
+
+        test("awaits async child flowables inside list items", async () => {
+            const doc = new PDFDocument();
+            const renderer = new ListRenderer(doc);
+            const asyncChildRenderer = {
+                calculateHeight: jest.fn(() => 24),
+                render: jest.fn(async () => 24),
+            };
+            const pageRenderer = {
+                dryRun: false,
+                rendererRegistry: {
+                    getRenderer: jest.fn((type) => (type === "illustration" ? asyncChildRenderer : null)),
+                },
+            };
+            const list = {
+                items: [
+                    {
+                        content: [{ type: "illustration" }],
+                    },
+                ],
+                start: 1,
+                spaceBefore: 0,
+                spaceAfter: 0,
+            };
+
+            const height = await renderer.render(list, 0, 0, 200, { colors: {} }, pageRenderer);
+
+            expect(height).toBe(24);
+            expect(asyncChildRenderer.render).toHaveBeenCalledTimes(1);
         });
 
         test("parses stylesheet listStyle definitions and applies them to lists", async () => {
