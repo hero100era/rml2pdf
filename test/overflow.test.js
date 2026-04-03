@@ -1,6 +1,5 @@
 import { RML2PDF } from "../src/index.js";
 import path from "path";
-import fs from "fs";
 
 describe("Image Overflow", () => {
     test("triggers frame break when image exceeds available height", async () => {

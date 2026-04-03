@@ -106,6 +106,84 @@ describe("Form Fields Rendering", () => {
         expect(pdfText).toContain("/TU (Full name)");
     });
 
+    test("interactive AcroForm output has a valid xref structure", async () => {
+        const rml = `
+        <document>
+          <template>
+            <pageTemplate id="main">
+              <pageGraphics>
+                <textField name="full_name" x="72" y="700" width="180" height="24" value="Jane Doe"/>
+                <checkboxField name="terms" x="72" y="660" size="18" checked="1"/>
+                <radioField name="contact" value="email" x="72" y="620" size="18" selected="1"/>
+                <radioField name="contact" value="phone" x="110" y="620" size="18"/>
+                <choiceField name="country" x="72" y="580" width="140" height="22" value="US">
+                  <choice label="United States" value="US"/>
+                  <choice label="Canada" value="CA"/>
+                </choiceField>
+                <listboxField name="roles" x="72" y="520" width="140" height="50" value="admin,user" fieldFlags="multiSelect">
+                  <choice label="Admin" value="admin"/>
+                  <choice label="User" value="user"/>
+                  <choice label="Viewer" value="viewer"/>
+                </listboxField>
+              </pageGraphics>
+              <frame id="main" x1="72" y1="72" width="451" height="300"/>
+            </pageTemplate>
+          </template>
+          <story>
+            <para>Interactive form field test</para>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
+        const buffer = await rml2pdf.fromString(rml);
+        const pdfText = buffer.toString("latin1");
+        const objectIds = [...pdfText.matchAll(/(\d+) 0 obj/g)].map((match) => Number(match[1]));
+        const duplicateIds = [...new Set(objectIds.filter((id, index) => objectIds.indexOf(id) !== index))];
+
+        expect(pdfText).not.toContain("000000null");
+        expect(duplicateIds).toEqual([]);
+    });
+
+    test("interactive AcroForm output stays valid when page count is computed", async () => {
+        const rml = `
+        <document>
+          <template>
+            <pageTemplate id="main">
+              <pageGraphics>
+                <textField name="full_name" x="72" y="700" width="180" height="24" value="Jane Doe"/>
+                <checkboxField name="terms" x="72" y="660" size="18" checked="1"/>
+                <radioField name="contact" value="email" x="72" y="620" size="18" selected="1"/>
+                <radioField name="contact" value="phone" x="110" y="620" size="18"/>
+                <choiceField name="country" x="72" y="580" width="140" height="22" value="US">
+                  <choice label="United States" value="US"/>
+                  <choice label="Canada" value="CA"/>
+                </choiceField>
+                <listboxField name="roles" x="72" y="520" width="140" height="50" value="admin,user" fieldFlags="multiSelect">
+                  <choice label="Admin" value="admin"/>
+                  <choice label="User" value="user"/>
+                  <choice label="Viewer" value="viewer"/>
+                </listboxField>
+              </pageGraphics>
+              <frame id="main" x1="72" y1="72" width="451" height="300"/>
+            </pageTemplate>
+          </template>
+          <story>
+            <para>Interactive form field test</para>
+          </story>
+        </document>
+        `;
+
+        const rml2pdf = new RML2PDF({ compress: false, computePageCount: true });
+        const buffer = await rml2pdf.fromString(rml);
+        const pdfText = buffer.toString("latin1");
+        const objectIds = [...pdfText.matchAll(/(\d+) 0 obj/g)].map((match) => Number(match[1]));
+        const duplicateIds = [...new Set(objectIds.filter((id, index) => objectIds.indexOf(id) !== index))];
+
+        expect(pdfText).not.toContain("000000null");
+        expect(duplicateIds).toEqual([]);
+    });
+
     test("textField defaults to single-line unless multiline is enabled", () => {
         const parser = new GraphicsParser();
 

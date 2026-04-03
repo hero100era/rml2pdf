@@ -4,10 +4,8 @@ import { createLogger } from "../../utils/helpers.js";
 import { getDiagnostics } from "../../runtime/Diagnostics.js";
 import {
   DEFAULT_TABLE_PADDING,
-  DEFAULT_TABLE_PADDING_LOOSE,
   DEFAULT_MIN_ROW_HEIGHT,
   DEFAULT_MIN_COL_WIDTH,
-  DEFAULT_SPACER_LENGTH,
   FALLBACK_FLOWABLE_HEIGHT,
   MIN_CONTENT_SPACE,
 } from "../../utils/constants.js";
@@ -291,6 +289,55 @@ export class TableRenderer {
     }
   }
 
+  _cellContainsOnlyNestedTables(cell) {
+    if (!cell?.content || cell.content.length === 0) {
+      return false;
+    }
+
+    return cell.content.every((flowable) => flowable?.type === "table");
+  }
+
+  _getCellDefaultPadding(cell, _context) {
+    if (this._cellContainsOnlyNestedTables(cell)) {
+      return 0;
+    }
+
+    return DEFAULT_TABLE_PADDING;
+  }
+
+  _cellHasExplicitPadding(cell) {
+    return ["leftPadding", "rightPadding", "topPadding", "bottomPadding"].some(
+      (key) => cell?.[key] != null
+    );
+  }
+
+  _finalizeCellStyle(cellStyle, cell, defaultPadding) {
+    const style = {
+      ...cellStyle,
+    };
+
+    if (this._cellContainsOnlyNestedTables(cell) && !this._cellHasExplicitPadding(cell)) {
+      style.leftPadding = 0;
+      style.rightPadding = 0;
+      style.topPadding = 0;
+      style.bottomPadding = 0;
+    }
+
+    if (cell?.leftPadding != null) style.leftPadding = cell.leftPadding;
+    if (cell?.rightPadding != null) style.rightPadding = cell.rightPadding;
+    if (cell?.topPadding != null) style.topPadding = cell.topPadding;
+    if (cell?.bottomPadding != null) style.bottomPadding = cell.bottomPadding;
+    if (cell?.align) style.align = cell.align;
+    if (cell?.valign) style.valign = String(cell.valign).toUpperCase();
+
+    style.leftPadding ??= defaultPadding;
+    style.rightPadding ??= defaultPadding;
+    style.topPadding ??= defaultPadding;
+    style.bottomPadding ??= defaultPadding;
+
+    return style;
+  }
+
   async render(table, x, y, width, context, pageRenderer = null) {
     if (!table.rows || table.rows.length === 0) {
       return (table.spaceBefore || 0) + (table.spaceAfter || 0);
@@ -519,7 +566,6 @@ export class TableRenderer {
 
     const registry = this._getRendererRegistry(pageRenderer);
     const rowHeights = [];
-    const defaultPadding = DEFAULT_TABLE_PADDING;
     const occupancy = new Set();
     const isOccupied = (r, c) => occupancy.has(`${r},${c}`);
     const markOccupied = (r, c, rs, cs) => {
@@ -546,7 +592,15 @@ export class TableRenderer {
 
         markOccupied(rowIdx, visualColIdx, rowspan, colspan);
 
-        const cellStyle = this.getCellStyle(commands, rowIdx, visualColIdx, table.rows.length, colWidths.length);
+        const defaultPadding = this._getCellDefaultPadding(cell, context);
+        const cellStyle = this._finalizeCellStyle(this.getCellStyle(
+          commands,
+          rowIdx,
+          visualColIdx,
+          table.rows.length,
+          colWidths.length,
+          defaultPadding
+        ), cell, defaultPadding);
 
         const padding = {
           left: cellStyle.leftPadding ?? defaultPadding,
@@ -640,7 +694,15 @@ export class TableRenderer {
 
       markOccupied(rowIdx, visualColIdx, rowspan, colspan);
 
-      const cellStyle = this.getCellStyle(commands, rowIdx, visualColIdx, numRows, colWidths.length);
+      const defaultPadding = this._getCellDefaultPadding(cell, context);
+      const cellStyle = this._finalizeCellStyle(this.getCellStyle(
+        commands,
+        rowIdx,
+        visualColIdx,
+        numRows,
+        colWidths.length,
+        defaultPadding
+      ), cell, defaultPadding);
 
       let currentCellX = tableX;
       for (let i = 0; i < visualColIdx; i++) {
@@ -671,10 +733,10 @@ export class TableRenderer {
 
       if (cell?.content && cell.content.length > 0) {
         const padding = {
-          left: cellStyle.leftPadding ?? DEFAULT_TABLE_PADDING_LOOSE,
-          right: cellStyle.rightPadding ?? DEFAULT_TABLE_PADDING_LOOSE,
-          top: cellStyle.topPadding ?? DEFAULT_TABLE_PADDING_LOOSE,
-          bottom: cellStyle.bottomPadding ?? DEFAULT_TABLE_PADDING_LOOSE,
+          left: cellStyle.leftPadding ?? defaultPadding,
+          right: cellStyle.rightPadding ?? defaultPadding,
+          top: cellStyle.topPadding ?? defaultPadding,
+          bottom: cellStyle.bottomPadding ?? defaultPadding,
         };
 
         const contentX = currentCellX + padding.left;
@@ -730,12 +792,12 @@ export class TableRenderer {
     }
   }
 
-  getCellStyle(commands, row, col, numRows, numCols) {
+  getCellStyle(commands, row, col, numRows, numCols, defaultPadding = DEFAULT_TABLE_PADDING) {
     const style = {
-      leftPadding: DEFAULT_TABLE_PADDING,
-      rightPadding: DEFAULT_TABLE_PADDING,
-      topPadding: DEFAULT_TABLE_PADDING,
-      bottomPadding: DEFAULT_TABLE_PADDING,
+      leftPadding: defaultPadding,
+      rightPadding: defaultPadding,
+      topPadding: defaultPadding,
+      bottomPadding: defaultPadding,
       align: "LEFT",
       valign: "TOP",
     };

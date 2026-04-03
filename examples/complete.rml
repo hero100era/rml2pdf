@@ -53,6 +53,7 @@
       <blockTopPadding length="4" start="0,0" stop="-1,-1"/>
       <blockBottomPadding length="4" start="0,0" stop="-1,-1"/>
     </blockTableStyle>
+
   </stylesheet>
 
   <story>
@@ -298,6 +299,7 @@ class RML2PDF {
     <para style="Heading3">Interactive Form Fields Inside a blockTable</para>
 
     <blockTable style="gridStyle" colWidths="110,115,110,116">
+
       <tr>
         <td><para><b>Field Type</b></para></td>
         <td><para><b>Example</b></para></td>

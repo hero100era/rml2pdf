@@ -2,6 +2,7 @@ import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
 import { Writable } from "stream";
+import { setImmediate } from "timers/promises";
 import { PageRenderer } from "./PageRenderer.js";
 import { createLogger, isPathInside } from "../utils/helpers.js";
 import { getRenderContext } from "../runtime/RenderContext.js";
@@ -114,14 +115,7 @@ export class PDFRenderer {
     }
 
     _finalizeDocument(doc) {
-        // PDFKit normally finalizes AcroForm refs during doc.end(), but when we
-        // build the document eagerly and consume it later, form refs can remain
-        // open after end(). In that case we explicitly close the form tree once.
         doc.end();
-
-        if (doc._waiting > 0 && doc._root?.data?.AcroForm) {
-            doc.endAcroForm();
-        }
     }
 
     /**

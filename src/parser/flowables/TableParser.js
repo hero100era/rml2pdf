@@ -79,8 +79,12 @@ export class TableParser {
             colspan: parseInt(attrs.colspan || "1", 10),
             rowspan: parseInt(attrs.rowspan || "1", 10),
             align: attrs.align,
-            valign: attrs.valign,
+            valign: attrs.vAlign || attrs.valign,
             background: attrs.background,
+            leftPadding: attrs.leftPadding != null ? toPoints(attrs.leftPadding) : undefined,
+            rightPadding: attrs.rightPadding != null ? toPoints(attrs.rightPadding) : undefined,
+            topPadding: attrs.topPadding != null ? toPoints(attrs.topPadding) : undefined,
+            bottomPadding: attrs.bottomPadding != null ? toPoints(attrs.bottomPadding) : undefined,
         };
     }
 

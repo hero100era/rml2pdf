@@ -493,4 +493,118 @@ describe("Table Rendering", () => {
         expect(contactSection).toContain("/phone");
         expect((contactSection.match(/\/Subtype \/Widget/g) || []).length).toBeGreaterThanOrEqual(2);
     });
+
+    test("nested table wrapper cells default to zero padding", () => {
+        const renderer = new TableRenderer({});
+        const nestedTableHeight = 30;
+        const calculateHeight = jest.fn().mockReturnValue(nestedTableHeight);
+        const pageRenderer = {
+            rendererRegistry: {
+                getRenderer(type) {
+                    if (type === "table") {
+                        return { calculateHeight };
+                    }
+                    return null;
+                },
+            },
+        };
+        const table = {
+            rows: [[{
+                content: [{ type: "table", rows: [] }],
+                colspan: 1,
+                rowspan: 1,
+            }]],
+        };
+
+        const rowHeights = renderer.calculateRowHeights(table, [100], [], {}, pageRenderer);
+
+        expect(rowHeights).toEqual([30]);
+        expect(calculateHeight).toHaveBeenCalledWith(
+            expect.objectContaining({ type: "table" }),
+            100,
+            expect.any(Object)
+        );
+    });
+
+    test("nested tables keep normal cell padding by default", () => {
+        const renderer = new TableRenderer({});
+        const pageRenderer = {
+            rendererRegistry: {
+                getRenderer() {
+                    return {
+                        calculateHeight() {
+                            return 30;
+                        },
+                    };
+                },
+            },
+        };
+        const nestedTable = {
+            rows: [[{
+                content: [{ type: "mock" }],
+                colspan: 1,
+                rowspan: 1,
+            }]],
+        };
+
+        const topLevelHeights = renderer.calculateRowHeights(nestedTable, [100], [], {}, pageRenderer);
+
+        expect(topLevelHeights).toEqual([34]);
+    });
+
+    test("nested table wrapper cells ignore broad style padding by default", () => {
+        const renderer = new TableRenderer({});
+        const cell = {
+            content: [{ type: "table", rows: [] }],
+            colspan: 1,
+            rowspan: 1,
+        };
+
+        const cellStyle = renderer._finalizeCellStyle(
+            renderer.getCellStyle(
+                [
+                    { type: "LEFTPADDING", value: 6, start: [0, 0], stop: [0, 0] },
+                    { type: "RIGHTPADDING", value: 6, start: [0, 0], stop: [0, 0] },
+                    { type: "TOPPADDING", value: 4, start: [0, 0], stop: [0, 0] },
+                    { type: "BOTTOMPADDING", value: 4, start: [0, 0], stop: [0, 0] },
+                ],
+                0,
+                0,
+                1,
+                1,
+                0
+            ),
+            cell,
+            0
+        );
+
+        expect(cellStyle.leftPadding).toBe(0);
+        expect(cellStyle.rightPadding).toBe(0);
+        expect(cellStyle.topPadding).toBe(0);
+        expect(cellStyle.bottomPadding).toBe(0);
+    });
+
+    test("td padding overrides nested table auto-collapse", () => {
+        const renderer = new TableRenderer({});
+        const cell = {
+            content: [{ type: "table", rows: [] }],
+            colspan: 1,
+            rowspan: 1,
+            leftPadding: 3,
+            rightPadding: 5,
+            topPadding: 7,
+            bottomPadding: 9,
+        };
+
+        const cellStyle = renderer._finalizeCellStyle(
+            renderer.getCellStyle([], 0, 0, 1, 1, 0),
+            cell,
+            0
+        );
+
+        expect(cellStyle.leftPadding).toBe(3);
+        expect(cellStyle.rightPadding).toBe(5);
+        expect(cellStyle.topPadding).toBe(7);
+        expect(cellStyle.bottomPadding).toBe(9);
+    });
 });

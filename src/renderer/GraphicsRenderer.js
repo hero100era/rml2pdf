@@ -28,10 +28,28 @@ export class GraphicsRenderer {
       fontSize: 12,
       lineWidth: 1,
     };
-    this.formState = {
-      initialized: false,
-      radioGroups: new Map(),
-    };
+    const formStateStore = this._getFormStateStore();
+    if (!formStateStore.has(doc)) {
+      formStateStore.set(doc, {
+        initialized: false,
+        radioGroups: new Map(),
+      });
+    }
+    this.formState = formStateStore.get(doc);
+  }
+
+  _getFormStateStore() {
+    if (this.renderContext) {
+      if (!this.renderContext.formStateByDocument) {
+        this.renderContext.formStateByDocument = new WeakMap();
+      }
+      return this.renderContext.formStateByDocument;
+    }
+
+    if (!GraphicsRenderer.formStateByDocument) {
+      GraphicsRenderer.formStateByDocument = new WeakMap();
+    }
+    return GraphicsRenderer.formStateByDocument;
   }
 
   applyFillColor(color) {

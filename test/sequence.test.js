@@ -1,6 +1,4 @@
 import RML2PDF from "../src/index.js";
-import { PDFRenderer } from "../src/renderer/index.js";
-import { DocumentParser } from "../src/parser/index.js";
 
 describe("Sequence Numbering", () => {
     test("should increment sequence only once per paragraph", async () => {
@@ -14,7 +12,7 @@ describe("Sequence Numbering", () => {
         `;
 
         const rml2pdf = new RML2PDF();
-        const parsedDoc = await rml2pdf.parse(rml);
+        await rml2pdf.parse(rml);
 
         // We want to inspect the context after rendering
         // But the context is internal to PageRenderer.

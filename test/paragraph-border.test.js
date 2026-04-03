@@ -1,6 +1,5 @@
 import { ParagraphRenderer } from "../src/renderer/flowables/ParagraphRenderer.js";
 import PDFDocument from "pdfkit";
-import { fontManager } from "../src/utils/fonts.js";
 
 describe("ParagraphRenderer Border and Padding", () => {
   let pdfDoc;
@@ -89,7 +88,7 @@ describe("ParagraphRenderer Border and Padding", () => {
     // Spy on drawBackground to check passed width
     let backgroundWidth = 0;
     let backgroundX = 0;
-    renderer.drawBackground = (x, y, w, h) => {
+    renderer.drawBackground = (x, y, w, _h) => {
       backgroundX = x;
       backgroundWidth = w;
     };

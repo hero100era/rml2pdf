@@ -1,5 +1,4 @@
 import { toPoints } from "../../utils/units.js";
-import { ensureArray } from "../../utils/helpers.js";
 
 /**
  * Parser for list elements (ul, ol)

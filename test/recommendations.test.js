@@ -80,14 +80,14 @@ describe("Recommendations Implementation", () => {
       `;
       const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
       const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
-      
+
       try {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
-        
+
         // Should have logged a security warning
-        const securityWarning = logSpy.mock.calls.find(call => 
-          call.some(arg => typeof arg === 'string' && arg.includes("Security Warning") && arg.includes("outside the base path"))
+        const securityWarning = logSpy.mock.calls.find(call =>
+          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("outside the base path"))
         );
         expect(securityWarning).toBeDefined();
       } finally {
@@ -144,13 +144,13 @@ describe("Recommendations Implementation", () => {
         </document>
       `;
       const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
-      
+
       try {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
-        
-        const securityWarning = logSpy.mock.calls.find(call => 
-          call.some(arg => typeof arg === 'string' && arg.includes("Security Warning") && arg.includes("outside the base path"))
+
+        const securityWarning = logSpy.mock.calls.find(call =>
+          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("outside the base path"))
         );
         expect(securityWarning).toBeDefined();
       } finally {

@@ -1,6 +1,5 @@
 import { replacePlaceholders, normalizeWhitespace } from "../../utils/helpers.js";
 import { expressionEvaluator } from "../../utils/expressions.js";
-import { parseColor } from "../../utils/colors.js";
 import { getDiagnostics } from "../../runtime/Diagnostics.js";
 
 const NAMED_UNICHARS = {
@@ -297,7 +296,7 @@ export class TextLayouter {
         case "bullet":
           this._warnUnsupportedInline(
             `bullet:${item.bulletFontName || ""}:${item.bulletFontSize || ""}:${item.bulletColor || ""}`,
-            `[TextLayouter] Warning: inline bullet is parsed but not implemented.`
+            "[TextLayouter] Warning: inline bullet is parsed but not implemented."
           );
           break;
 
@@ -558,7 +557,7 @@ export class TextLayouter {
       if (Number.isInteger(codePoint) && codePoint >= 0) {
         try {
           return String.fromCodePoint(codePoint);
-        } catch (_) {
+        } catch {
           return "";
         }
       }

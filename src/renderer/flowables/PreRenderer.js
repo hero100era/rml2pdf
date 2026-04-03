@@ -75,7 +75,7 @@ export class PreRenderer {
         const resolved = this.fontRegistry?.resolveFont(fontName) || fontName || fallback;
         try {
             doc.font(resolved);
-        } catch (error) {
+        } catch {
             if (!this._measurementFontWarnings.has(resolved)) {
                 this._measurementFontWarnings.add(resolved);
                 if (this.diagnostics?.warn) {
@@ -190,7 +190,7 @@ export class PreRenderer {
     }
 
     _drawPreContent(x, y, availableWidth, measurement, context) {
-        const { style, borders, lines, lineHeights, textWidth, totalTextHeight, drawHeight } = measurement;
+        const { style, borders, lines, lineHeights, textWidth, drawHeight } = measurement;
         const padding = borders.padding;
         const rectHeight = drawHeight;
         const boxWidth = availableWidth;

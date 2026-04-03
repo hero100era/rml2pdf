@@ -1,4 +1,4 @@
-import { ensureArray, parseBool, getTextContent } from "../utils/helpers.js";
+import { ensureArray, parseBool } from "../utils/helpers.js";
 import { toPoints, parsePageSize } from "../utils/units.js";
 import { StoryParser } from "./StoryParser.js";
 import { GraphicsParser } from "./GraphicsParser.js";

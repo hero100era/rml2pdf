@@ -45,7 +45,7 @@ export class ParagraphRenderer {
       this.doc
         .font(this.fontRegistry?.resolveFont(style.fontName || "Helvetica") || style.fontName || "Helvetica")
         .fontSize(fontSize);
-    } catch (_) {
+    } catch {
       return { trailingGap: optionsLineGap, descender: 0 };
     }
 
@@ -163,7 +163,7 @@ export class ParagraphRenderer {
     const resolved = this.fontRegistry?.resolveFont(fontName) || fontName || fallback;
     try {
       doc.font(resolved);
-    } catch (error) {
+    } catch {
       if (!this._measurementFontWarnings.has(resolved)) {
         this._measurementFontWarnings.add(resolved);
         this._warn(

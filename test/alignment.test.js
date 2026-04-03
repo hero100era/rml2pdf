@@ -1,5 +1,4 @@
 import { RML2PDF } from "../src/index.js";
-import path from "path";
 
 describe("Rich Text Alignment", () => {
     test("paragraph with rich text honors alignment", async () => {
