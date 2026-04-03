@@ -1,0 +1,1977 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE document SYSTEM "rml.dtd">
+<document filename="ship-status.pdf">
+
+  <!-- ============================================================ -->
+  <!-- STYLESHEET                                                    -->
+  <!-- ============================================================ -->
+  <stylesheet>
+    <!-- Colors -->
+    <color id="rinaBlue" RGB="#007FAD"/>
+    <color id="rinaDarkBlue" RGB="#00526E"/>
+    <color id="rinaLightBlue" RGB="#5BB4D4"/>
+    <color id="headerCyan" RGB="#009CC4"/>
+    <color id="footerGray" RGB="#666666"/>
+    <color id="lineGray" RGB="#CCCCCC"/>
+    <color id="tableHeaderBg" RGB="#E8F4F8"/>
+    <color id="sectionTeal" RGB="#007FAD"/>
+
+    <!-- Fonts -->
+    <paraStyle name="default" fontName="Helvetica" fontSize="8" leading="10"/>
+    <paraStyle name="title.cover" fontName="Helvetica-Bold" fontSize="28" leading="34" textColor="rinaDarkBlue"/>
+    <paraStyle name="title.cover.sub" fontName="Helvetica-BoldOblique" fontSize="12" leading="16" textColor="rinaDarkBlue"/>
+    <paraStyle name="title.header" fontName="Helvetica-Bold" fontSize="18" leading="22" textColor="headerCyan"/>
+    <paraStyle name="title.header.sub" fontName="Helvetica-BoldOblique" fontSize="10" leading="14" textColor="headerCyan"/>
+    <paraStyle name="shipname.header" fontName="Helvetica" fontSize="10" leading="12" alignment="RIGHT"/>
+    <paraStyle name="shipname.header.bold" fontName="Helvetica-Bold" fontSize="10" leading="12" alignment="RIGHT"/>
+
+    <paraStyle name="cover.toc" fontName="Helvetica-Oblique" fontSize="9" leading="13" textColor="black"/>
+    <paraStyle name="cover.toc.star" fontName="Helvetica-Oblique" fontSize="7" leading="10" textColor="black"/>
+
+    <paraStyle name="cover.info.label" fontName="Helvetica" fontSize="10" leading="14" alignment="RIGHT"/>
+    <paraStyle name="cover.info.value" fontName="Helvetica-Bold" fontSize="10" leading="14" alignment="RIGHT"/>
+    <paraStyle name="cover.shipname" fontName="Helvetica-Bold" fontSize="18" leading="22" alignment="RIGHT"/>
+    <paraStyle name="cover.shiptype" fontName="Helvetica" fontSize="10" leading="14" alignment="RIGHT"/>
+    <paraStyle name="cover.leonardo" fontName="Helvetica-Bold" fontSize="20" leading="24" textColor="headerCyan" alignment="RIGHT"/>
+
+    <paraStyle name="section.title" fontName="Helvetica-BoldOblique" fontSize="12" leading="16" textColor="sectionTeal"/>
+    <paraStyle name="section.title.large" fontName="Helvetica-BoldOblique" fontSize="14" leading="18" textColor="sectionTeal"/>
+
+    <paraStyle name="field.label" fontName="Helvetica" fontSize="8" leading="11" leftIndent="20"/>
+    <paraStyle name="field.value" fontName="Helvetica-Bold" fontSize="8" leading="11"/>
+    <paraStyle name="field.value.normal" fontName="Helvetica" fontSize="8" leading="11"/>
+
+    <paraStyle name="table.header" fontName="Helvetica-Bold" fontSize="7" leading="9"/>
+    <paraStyle name="table.cell" fontName="Helvetica" fontSize="7" leading="9"/>
+    <paraStyle name="table.cell.bold" fontName="Helvetica-Bold" fontSize="7" leading="9"/>
+
+    <paraStyle name="footnote" fontName="Helvetica" fontSize="6" leading="8"/>
+    <paraStyle name="footnote.italic" fontName="Helvetica-Oblique" fontSize="6" leading="8"/>
+
+    <paraStyle name="body" fontName="Helvetica" fontSize="8" leading="11"/>
+    <paraStyle name="body.bold" fontName="Helvetica-Bold" fontSize="8" leading="11"/>
+    <paraStyle name="body.italic" fontName="Helvetica-Oblique" fontSize="8" leading="11"/>
+    <paraStyle name="body.bolditalic" fontName="Helvetica-BoldOblique" fontSize="8" leading="11"/>
+    <paraStyle name="body.small" fontName="Helvetica" fontSize="7" leading="9"/>
+
+    <paraStyle name="contact.label" fontName="Helvetica-BoldOblique" fontSize="7" leading="9" textColor="white"/>
+    <paraStyle name="contact.value" fontName="Helvetica" fontSize="7" leading="9"/>
+
+    <paraStyle name="footer.left" fontName="Helvetica-Bold" fontSize="7" leading="9" textColor="footerGray"/>
+    <paraStyle name="footer.right" fontName="Helvetica" fontSize="6" leading="8" textColor="footerGray" alignment="RIGHT"/>
+    <paraStyle name="footer.page" fontName="Helvetica-BoldOblique" fontSize="8" leading="10" textColor="headerCyan" alignment="RIGHT"/>
+
+    <paraStyle name="center" fontName="Helvetica" fontSize="10" leading="14" alignment="CENTER"/>
+    <paraStyle name="center.bold" fontName="Helvetica-Bold" fontSize="10" leading="14" alignment="CENTER"/>
+    <paraStyle name="signature.text" fontName="Helvetica" fontSize="8" leading="11" alignment="CENTER"/>
+
+    <paraStyle name="bullet" fontName="Helvetica" fontSize="7" leading="9" bulletFontName="Symbol" bulletFontSize="6" leftIndent="15" bulletIndent="5"/>
+
+    <!-- Block table styles -->
+    <blockTableStyle id="headerTable">
+      <lineStyle kind="LINEBELOW" colorName="rinaLightBlue" start="0,0" stop="-1,0" thickness="2"/>
+      <blockValign value="BOTTOM"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="infoTable">
+      <lineStyle kind="LINEBELOW" colorName="lineGray" start="0,0" stop="-1,-1" thickness="0.5"/>
+      <blockValign value="TOP"/>
+      <blockLeftPadding length="20"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="certTable">
+      <lineStyle kind="LINEBELOW" colorName="lineGray" start="0,0" stop="-1,-1" thickness="0.5"/>
+      <lineStyle kind="LINEBELOW" colorName="black" start="0,0" stop="-1,0" thickness="1"/>
+      <blockValign value="TOP"/>
+      <blockBackground colorName="tableHeaderBg" start="0,0" stop="-1,0"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="surveyTable">
+      <lineStyle kind="LINEBELOW" colorName="lineGray" start="0,0" stop="-1,-1" thickness="0.5"/>
+      <lineStyle kind="LINEBELOW" colorName="black" start="0,0" stop="-1,0" thickness="1"/>
+      <blockValign value="TOP"/>
+      <blockBackground colorName="tableHeaderBg" start="0,0" stop="-1,0"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="memoHeaderTable">
+      <lineStyle kind="LINEBELOW" colorName="lineGray" start="0,0" stop="-1,-1" thickness="0.5"/>
+      <lineStyle kind="LINEBELOW" colorName="black" start="0,0" stop="-1,0" thickness="1"/>
+      <blockValign value="TOP"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="contactBox">
+      <lineStyle kind="BOX" colorName="black" start="0,0" stop="-1,-1" thickness="0.5"/>
+      <blockBackground colorName="headerCyan" start="0,0" stop="0,-1"/>
+      <blockValign value="TOP"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="coverInfoTable">
+      <lineStyle kind="LINEBELOW" colorName="lineGray" start="0,0" stop="-1,-1" thickness="0.5"/>
+      <blockValign value="MIDDLE"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="plainTable">
+      <blockValign value="TOP"/>
+    </blockTableStyle>
+
+    <blockTableStyle id="retroTable">
+      <lineStyle kind="LINEBELOW" colorName="lineGray" start="0,0" stop="-1,-1" thickness="0.5"/>
+      <lineStyle kind="LINEBELOW" colorName="black" start="0,0" stop="-1,0" thickness="1"/>
+      <blockValign value="TOP"/>
+    </blockTableStyle>
+
+  </stylesheet>
+
+  <!-- ============================================================ -->
+  <!-- PAGE TEMPLATES                                                -->
+  <!-- ============================================================ -->
+  <template pageSize="(595,842)" leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="60">
+
+    <!-- Cover page template (no header/footer) -->
+    <pageTemplate id="cover">
+      <frame id="coverFrame" x1="40" y1="60" width="515" height="722"/>
+    </pageTemplate>
+
+    <!-- Main content page template with header and footer -->
+    <pageTemplate id="main">
+      <pageGraphics>
+        <!-- RINA Logo top-left (placeholder) -->
+        <!-- <image file="rina_logo.png" x="40" y="770" width="80" height="50"/> -->
+        <fill color="#007FAD"/>
+        <setFont name="Helvetica-Bold" size="14"/>
+        <drawString x="40" y="800">RI</drawString>
+        <fill color="#00526E"/>
+        <drawString x="56" y="800">N</drawString>
+        <fill color="#007FAD"/>
+        <drawString x="68" y="800">A</drawString>
+
+        <!-- SHIP STATUS top-right -->
+        <fill color="#009CC4"/>
+        <setFont name="Helvetica-Bold" size="18"/>
+        <drawRightString x="555" y="800">SHIP STATUS</drawRightString>
+
+        <!-- Ship name line -->
+        <setFont name="Helvetica" size="9"/>
+        <fill color="black"/>
+        <setFont name="Helvetica-Bold" size="9"/>
+        <drawRightString x="555" y="785">Ship's Name: KIARA M</drawRightString>
+
+        <!-- Horizontal rule under header -->
+        <lineMode width="2"/>
+        <stroke color="#5BB4D4"/>
+        <lines>40 775 555 775</lines>
+
+        <!-- Date and IMO/RINA line -->
+        <setFont name="Helvetica" size="7"/>
+        <fill color="black"/>
+        <drawString x="40" y="765">Date of issue  </drawString>
+        <setFont name="Helvetica-Bold" size="7"/>
+        <drawString x="90" y="765">03Jul2025 09:10 UTC+2</drawString>
+        <setFont name="Helvetica" size="7"/>
+        <drawRightString x="555" y="765">RINA No. 104499</drawRightString>
+        <drawRightString x="470" y="765">IMO No. 9285823</drawRightString>
+
+        <!-- Thin line below date -->
+        <lineMode width="0.5"/>
+        <stroke color="#CCCCCC"/>
+        <lines>40 760 555 760</lines>
+
+        <!-- Footer -->
+        <lineMode width="0.5"/>
+        <stroke color="#CCCCCC"/>
+        <lines>40 55 555 55</lines>
+
+        <setFont name="Helvetica-Bold" size="7"/>
+        <fill color="#666666"/>
+        <drawString x="40" y="42">LeonardoINFO</drawString>
+
+        <setFont name="Helvetica" size="6"/>
+        <fill color="#666666"/>
+        <drawRightString x="555" y="45">For any enquiries please contact: India Marine</drawRightString>
+        <drawRightString x="555" y="38">Telephone : </drawRightString>
+        <drawRightString x="555" y="31">E-mail : india.marine@rina.org</drawRightString>
+        <drawRightString x="555" y="24">Direct fax line : </drawRightString>
+        <drawRightString x="555" y="17">www.rina.org</drawRightString>
+      </pageGraphics>
+      <frame id="mainFrame" x1="40" y1="60" width="515" height="695"/>
+    </pageTemplate>
+
+    <!-- Owner Info cover page -->
+    <pageTemplate id="coverOwner">
+      <frame id="coverOwnerFrame" x1="40" y1="60" width="515" height="722"/>
+    </pageTemplate>
+
+    <!-- Owner content page template -->
+    <pageTemplate id="mainOwner">
+      <pageGraphics>
+        <!-- RINA Logo placeholder -->
+        <fill color="#007FAD"/>
+        <setFont name="Helvetica-Bold" size="14"/>
+        <drawString x="40" y="800">RI</drawString>
+        <fill color="#00526E"/>
+        <drawString x="56" y="800">N</drawString>
+        <fill color="#007FAD"/>
+        <drawString x="68" y="800">A</drawString>
+
+        <!-- SHIP STATUS + subtitle -->
+        <fill color="#009CC4"/>
+        <setFont name="Helvetica-Bold" size="18"/>
+        <drawRightString x="555" y="800">SHIP STATUS</drawRightString>
+        <setFont name="Helvetica-BoldOblique" size="9"/>
+        <drawRightString x="555" y="788">INFORMATION FOR THE OWNER</drawRightString>
+
+        <setFont name="Helvetica" size="9"/>
+        <fill color="black"/>
+        <setFont name="Helvetica-Bold" size="9"/>
+        <drawRightString x="555" y="775">Ship's Name: KIARA M</drawRightString>
+
+        <lineMode width="2"/>
+        <stroke color="#5BB4D4"/>
+        <lines>40 768 555 768</lines>
+
+        <setFont name="Helvetica" size="7"/>
+        <fill color="black"/>
+        <drawString x="40" y="758">Date of issue  </drawString>
+        <setFont name="Helvetica-Bold" size="7"/>
+        <drawString x="90" y="758">03Jul2025 09:10 UTC+2</drawString>
+        <setFont name="Helvetica" size="7"/>
+        <drawRightString x="555" y="758">RINA No. 104499</drawRightString>
+        <drawRightString x="470" y="758">IMO No. 9285823</drawRightString>
+
+        <lineMode width="0.5"/>
+        <stroke color="#CCCCCC"/>
+        <lines>40 753 555 753</lines>
+
+        <!-- Footer -->
+        <lineMode width="0.5"/>
+        <stroke color="#CCCCCC"/>
+        <lines>40 55 555 55</lines>
+
+        <setFont name="Helvetica-Bold" size="7"/>
+        <fill color="#666666"/>
+        <drawString x="40" y="42">LeonardoINFO</drawString>
+
+        <setFont name="Helvetica" size="6"/>
+        <fill color="#666666"/>
+        <drawRightString x="555" y="45">For any enquiries please contact: India Marine</drawRightString>
+        <drawRightString x="555" y="38">Telephone : </drawRightString>
+        <drawRightString x="555" y="31">E-mail : india.marine@rina.org</drawRightString>
+        <drawRightString x="555" y="24">Direct fax line : </drawRightString>
+        <drawRightString x="555" y="17">www.rina.org</drawRightString>
+      </pageGraphics>
+      <frame id="mainOwnerFrame" x1="40" y1="60" width="515" height="688"/>
+    </pageTemplate>
+
+  </template>
+
+  <!-- ============================================================ -->
+  <!-- STORY (CONTENT)                                               -->
+  <!-- ============================================================ -->
+  <story>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 1: COVER PAGE - SHIP STATUS                            -->
+    <!-- ========================================================== -->
+    <setNextTemplate name="cover"/>
+
+    <!-- RINA logo placeholder at top right -->
+    <spacer length="40"/>
+    <!-- <illustration width="515" height="80">
+      <image file="rina_logo_large.png" x="380" y="0" width="120" height="75"/>
+    </illustration> -->
+    <para style="default" alignment="RIGHT">
+      <font size="30" color="#007FAD"><b>RI</b></font><font size="30" color="#00526E"><b>N</b></font><font size="30" color="#007FAD"><b>A</b></font>
+    </para>
+
+    <spacer length="40"/>
+
+    <!-- Title -->
+    <para style="title.cover">SHIP STATUS</para>
+
+    <spacer length="20"/>
+
+    <!-- Table of contents items -->
+    <para style="cover.toc">VESSEL INFORMATION</para>
+    <para style="cover.toc">REGISTERED OWNER</para>
+    <para style="cover.toc">SHIP MANAGER COMPANY (ISM COMPANY) (*)</para>
+    <para style="cover.toc">CLASS STATUS</para>
+    <para style="cover.toc">CERTIFICATES</para>
+    <para style="cover.toc">SURVEYS</para>
+    <para style="cover.toc">CONDITIONS (*)</para>
+    <para style="cover.toc">STATUS OF COMPLIANCE WITH RETROACTIVE REQUIREMENTS (*)</para>
+    <para style="cover.toc">BALLAST SPACES TO BE INSPECTED (*)</para>
+    <para style="cover.toc">DOUBLE-SIDE SKIN VOID SPACES BOUNDING CARGO HOLDS TO BE INSPECTED (*)</para>
+    <para style="cover.toc">CONTINUOUS SURVEY (*)</para>
+    <para style="cover.toc">LIST OF ITEMS MANAGED BY PMS REQUESTING SURVEYOR ATTENDANCE (*)</para>
+    <para style="cover.toc">LIST OF ITEMS MANAGED BY PMS (*)</para>
+    <para style="cover.toc">ITEM TO BE CARRIED OUT FOR THE COMPLETION OF THE PARTIAL SURVEYS (*)</para>
+
+    <spacer length="8"/>
+    <para style="cover.toc.star">(*) if any</para>
+
+    <!-- Leonardo INFO badge placeholder -->
+    <!-- <illustration width="515" height="60">
+      <image file="leonardo_info_badge.png" x="400" y="0" width="100" height="50"/>
+    </illustration> -->
+
+    <spacer length="10"/>
+
+    <!-- Divider line -->
+    <illustration width="515" height="4">
+      <lineMode width="2"/>
+      <stroke color="#009CC4"/>
+      <lines>0 2 515 2</lines>
+    </illustration>
+
+    <spacer length="20"/>
+
+    <!-- LeonardoINFO -->
+    <para style="cover.leonardo">LeonardoINFO</para>
+
+    <spacer length="30"/>
+
+    <!-- Ship name & type -->
+    <para style="cover.shipname">KIARA M</para>
+    <para style="cover.shiptype">oil tanker ESP - double hull</para>
+
+    <spacer length="20"/>
+
+    <!-- Info table -->
+    <blockTable style="coverInfoTable" colWidths="300,100,115">
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">RINA No.</para></td>
+        <td><para style="cover.info.value">104499</para></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">IMO No.</para></td>
+        <td><para style="cover.info.value">9285823</para></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">Protocol No.</para></td>
+        <td><para style="cover.info.value">MCHHK/SHU01/25/52929</para></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">Date of issue</para></td>
+        <td><para style="cover.info.value">03Jul2025</para></td>
+      </tr>
+    </blockTable>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 2: VESSEL INFORMATION                                  -->
+    <!-- ========================================================== -->
+    <setNextTemplate name="main"/>
+    <nextPage/>
+
+    <para style="section.title">VESSEL INFORMATION</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label">Flag</para></td>
+        <td><para style="field.value">Panama</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Call Sign</para></td>
+        <td><para style="field.value">3E2278</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Port of Registry-No.</para></td>
+        <td><para style="field.value">PANAMA - 55777-PEXT-2</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Date of build</para></td>
+        <td><para style="field.value">Oct2004</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Keel Laid</para></td>
+        <td><para style="field.value">01May2004</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Intl Tonnage</para></td>
+        <td><para style="field.value">161175</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">National Tonnage</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Deadweight</para></td>
+        <td><para style="field.value">319247</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Main Class Symbol</para></td>
+        <td><para style="field.value">C ✠</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Service Notation</para></td>
+        <td><para style="field.value">oil tanker ESP - double hull</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Service Notation description</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Navigation Notation</para></td>
+        <td><para style="field.value">unrestricted navigation</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Additional Notations</para></td>
+        <td><para style="field.value">✠ AUT-UMS; MON-SHAFT; SPM; VCS</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Other Societies</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="12"/>
+
+    <!-- REGISTERED OWNER -->
+    <para style="section.title">REGISTERED OWNER</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label">Name</para></td>
+        <td><para style="field.value">ARCTIC VOYAGER INC</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Address</para></td>
+        <td><para style="field.value">Trust Company Complex,
+Ajeltake Road, Ajeltake
+Island, Majuro, MH96960,
+Republic of Marshall</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">ZIP</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">City</para></td>
+        <td><para style="field.value">Majuro</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Country</para></td>
+        <td><para style="field.value">MARSHALL ISLANDS</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="12"/>
+
+    <!-- SHIP MANAGER COMPANY -->
+    <para style="section.title">SHIP MANAGER COMPANY (ISM COMPANY)</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label">Id company</para></td>
+        <td><para style="field.value">0182458</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Name</para></td>
+        <td><para style="field.value">BRIGHT MARINE SOLUTIONS CO.</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Address</para></td>
+        <td><para style="field.value">Office No. 1002, Kesar
+Building, Palm Beach
+Road, Sector 19, Navi
+Mumbai - 400705,
+Maharasht</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">ZIP</para></td>
+        <td><para style="field.value">400705</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">City</para></td>
+        <td><para style="field.value">Mumbai</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Country</para></td>
+        <td><para style="field.value">INDIA</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="15"/>
+
+    <!-- Contact box -->
+    <blockTable style="contactBox" colWidths="150,365">
+      <tr>
+        <td><para style="contact.label"><b><i>For any enquiries please contact:</i></b></para></td>
+        <td><para style="contact.value">India Marine
+Telephone :
+E-mail : india.marine@rina.org
+Direct fax line :</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 3: CLASS STATUS + CERTIFICATES                         -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title">CLASS STATUS</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="160,150,205">
+      <tr>
+        <td><para style="field.label">Date of entry into class</para></td>
+        <td><para style="field.value">19Apr2023</para></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Class period (years : months : days)</para></td>
+        <td><para style="field.value">5 : 0 : 0</para></td>
+        <td><para style="field.value.normal">running from: <b>19May2023</b></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Last survey reported</para></td>
+        <td><para style="field.value.normal">place: <b>Hong Kong</b></para></td>
+        <td><para style="field.value.normal">date: <b>02Jul2025</b> (*)</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="6"/>
+    <para style="footnote.italic">(*) ATTENTION: This Ship Status is updated to the date of issue (03Jul2025) except for any surveys carried out after 02Jul2025 (Last survey reported).</para>
+
+    <spacer length="8"/>
+    <blockTable style="plainTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label"><font color="#007FAD"><b>Class Next Due Date</b></font></para></td>
+        <td><para style="field.value">19May2026 <font name="Helvetica">(survey, maximum range included)</font></para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="4"/>
+    <para style="body.small">Continuous Survey Items and Forthcoming Class Requirements are excluded. For their due dates refer to the relevant document and pages.</para>
+
+    <spacer length="15"/>
+
+    <!-- CERTIFICATES -->
+    <para style="section.title">CERTIFICATES</para>
+    <spacer length="8"/>
+
+    <blockTable style="certTable" colWidths="155,45,45,65,45,55,55">
+      <tr>
+        <td><para style="table.header">TITLE</para></td>
+        <td><para style="table.header">REMARKS</para></td>
+        <td><para style="table.header">STATUS</para></td>
+        <td><para style="table.header">ABBREV</para></td>
+        <td><para style="table.header">PERIOD</para></td>
+        <td><para style="table.header">ISSUED</para></td>
+        <td><para style="table.header">EXPIRES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Class</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">CLASS</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Load Line (HSSC)</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">ILL H</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Cargo Ship Safety Construction (HSSC)</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">SC H</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Cargo Ship Safety Equipment (HSSC)</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">SE H</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Cargo Ship Safety Radio (HSSC)</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">SR H</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Maritime Labour Convention</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">MLC</para></td>
+        <td><para style="table.cell">INTERIM</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Jan2026</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">ISM Safety Management</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">SMC</para></td>
+        <td><para style="table.cell">INTERIM</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Jan2026</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Ship Security Certificate</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">ISSC</para></td>
+        <td><para style="table.cell">INTERIM</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Jan2026</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Garbage Pollution Prevention</para></td>
+        <td><para style="table.cell">(2) (1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">GARBAGE</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Air Pollution Prevention</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">IAPP</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Oil Pollution Prevention</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">IOPP</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Certificate on Inventory of Hazardous Materials (HKG Convention 2009)</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">RECYCL_HKC</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Sewage Pollution Prevention</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">ISPP</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Ballast Water Management</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">IBWM</para></td>
+        <td><para style="table.cell">SHORT</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">01Dec2025</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Anti-Fouling System</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">IAFSC</para></td>
+        <td><para style="table.cell">FULL</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">International Energy Efficiency Certificate</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">IEEC</para></td>
+        <td><para style="table.cell">FULL</para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Lifting Appliances ILO</para></td>
+        <td><para style="table.cell">(3)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">L.A. ILO</para></td>
+        <td><para style="table.cell">FULL</para></td>
+        <td><para style="table.cell">17Jan2023</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="8"/>
+    <para style="footnote">(1)  Surveys have been scheduled following the issue of a short term certificate. Due dates may change for the issue of the full term certificate</para>
+    <para style="footnote">(2)  Statement of compliance issued by RINA SERVICES S.p.A. not on behalf of the Flag Administration</para>
+    <para style="footnote">(3)  Certificate not issued by RINA SERVICES S.p.A.</para>
+    <spacer length="4"/>
+    <para style="bullet">Ship's class will be suspended in accordance with the provisions indicated in Part A, Ch 2, Sec 3, [1.2] of Rules for the Classification of Ships. Ship's class will be withdrawn in accordance with the provisions indicated in Part A, Ch 2, Sec 3, [1.3] of Rules for the Classification of Ships. Where applicable, additional class notations and/or service notations will be suspended/withdrawn in accordance with the provisions indicated in Part A, Ch 2, Sec 3, [1.4] of Rules for the Classification of Ships.</para>
+    <para style="bullet">Two Ship Status of the same ship can be compared only if the date and time of issue are the same. In the event of doubts concerning the interpretation of a Ship Status, those filed in RINA SERVICES S.p.A.'s database will prevail.</para>
+    <para style="bullet">When an initial/renewal survey is carried out and the relevant certificate is issued, this Status is provisional till the issue of the full term certificate</para>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 4: SIGNATURE PAGE                                      -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <spacer length="80"/>
+    <para style="center.bold">RINA SERVICES S.p.A.</para>
+
+    <spacer length="40"/>
+    <!-- Signature image placeholder -->
+    <!-- <illustration width="515" height="60">
+      <image file="signature.png" x="160" y="0" width="200" height="50"/>
+    </illustration> -->
+    <para style="center"><i>(signature)</i></para>
+
+    <spacer length="10"/>
+    <illustration width="515" height="2">
+      <lineMode width="1"/>
+      <stroke color="black"/>
+      <lines>160 1 400 1</lines>
+    </illustration>
+
+    <spacer length="4"/>
+    <para style="signature.text">Approved and Signed by Hu Siu Fun Stephen on 03Jul2025</para>
+
+    <spacer length="300"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 5: SURVEYS                                             -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title">SURVEYS</para>
+    <spacer length="6"/>
+    <para style="bullet">Survey due within the next 6 months: see • in the following table</para>
+    <para style="bullet">Outstanding conditions: No</para>
+
+    <spacer length="10"/>
+
+    <!-- CLASS SURVEYS -->
+    <para style="section.title">CLASS SURVEYS</para>
+    <spacer length="6"/>
+
+    <blockTable style="surveyTable" colWidths="55,110,50,60,60,120,50">
+      <tr>
+        <td><para style="table.header">SURVEYS</para></td>
+        <td><para style="table.header">TYPE</para></td>
+        <td><para style="table.header">REMARKS</para></td>
+        <td><para style="table.header">LAST DATE</para></td>
+        <td><para style="table.header">DUE DATE</para></td>
+        <td><para style="table.header">RANGE DATES</para></td>
+        <td><para style="table.header">STATUS</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Hull</para></td>
+        <td><para style="table.cell">Hull Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2027 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Hull Intermediate</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19Nov2025</para></td>
+        <td><para style="table.cell">20Feb2025 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Hull Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Bottom - Dry Condition at Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Bottom - Dry Condition</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">- 19May2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Machinery</para></td>
+        <td><para style="table.cell">Mach. Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2027 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Mach. Intermediate</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19Nov2025</para></td>
+        <td><para style="table.cell">20Feb2025 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Mach. Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">644a Boiler - Aux. boiler (fuel) (No.2,oil fired)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">- 19May2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">644b Boiler - Aux. boiler (fuel) (No.1,oil fired)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">- 19May2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">646a Boiler - Exhaust gas boiler</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">- 19May2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">631a.03 Tailshaft (cl.oil-keyless) Met.1 (withdr.+prop. removal) (Aft,single)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">25Aug2019</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">631a.03 Tailshaft (cl.oil-keyless) Met.2 (prop. removal) (Aft,single)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2038</para></td>
+        <td><para style="table.cell">20Feb2038 - 19May2038</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">631a.03 Tailshaft (cl.oil-keyless) Met.3 (Aft,single)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">25Aug2019</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="12"/>
+
+    <!-- STATUTORY SURVEYS -->
+    <para style="section.title">STATUTORY SURVEYS</para>
+    <spacer length="6"/>
+
+    <blockTable style="surveyTable" colWidths="55,110,50,60,60,120,50">
+      <tr>
+        <td><para style="table.header">SURVEYS</para></td>
+        <td><para style="table.header">TYPE</para></td>
+        <td><para style="table.header">REMARKS</para></td>
+        <td><para style="table.header">LAST DATE</para></td>
+        <td><para style="table.header">DUE DATE</para></td>
+        <td><para style="table.header">RANGE DATES</para></td>
+        <td><para style="table.header">STATUS</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">ILL H</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">SC H</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Intermediate</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2027</para></td>
+        <td><para style="table.cell">20Feb2027 - 19Aug2027</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">SE H</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Periodical</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2027</para></td>
+        <td><para style="table.cell">20Feb2027 - 19Aug2027</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">SR H</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Periodical</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">SMC</para></td>
+        <td><para style="table.cell">Interim Audit</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">First Issue</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">01Jan2026</para></td>
+        <td><para style="table.cell">- 01Jan2026</para></td>
+        <td><para style="table.cell">•</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">MLC</para></td>
+        <td><para style="table.cell">Interim Audit</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">First Issue</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">01Jan2026</para></td>
+        <td><para style="table.cell">- 01Jan2026</para></td>
+        <td><para style="table.cell">•</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">ISSC</para></td>
+        <td><para style="table.cell">Pre-Verification</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">First Issue</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">01Jan2026</para></td>
+        <td><para style="table.cell">- 01Jan2026</para></td>
+        <td><para style="table.cell">•</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 6: SURVEYS CONTINUED                                   -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title">SURVEYS</para>
+    <spacer length="8"/>
+
+    <blockTable style="surveyTable" colWidths="55,110,50,60,60,120,50">
+      <tr>
+        <td><para style="table.header">SURVEYS</para></td>
+        <td><para style="table.header">TYPE</para></td>
+        <td><para style="table.header">REMARKS</para></td>
+        <td><para style="table.header">LAST DATE</para></td>
+        <td><para style="table.header">DUE DATE</para></td>
+        <td><para style="table.header">RANGE DATES</para></td>
+        <td><para style="table.header">STATUS</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">GARBAGE</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">IAPP</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Intermediate</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2027</para></td>
+        <td><para style="table.cell">20Feb2027 - 19Aug2027</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">IOPP</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Intermediate</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2027</para></td>
+        <td><para style="table.cell">20Feb2027 - 19Aug2027</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">ISPP</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">RECYCL_HKC</para></td>
+        <td><para style="table.cell">First Issue (Initial)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19Apr2025</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">IAFSC</para></td>
+        <td><para style="table.cell">First Issue (Occasional)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">IBWM</para></td>
+        <td><para style="table.cell">Renewal</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2028</para></td>
+        <td><para style="table.cell">20Feb2028 - 19May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Intermediate</para></td>
+        <td><para style="table.cell">(1)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2026</para></td>
+        <td><para style="table.cell">20Feb2026 - 19Aug2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">Annual</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">19May2027</para></td>
+        <td><para style="table.cell">20Feb2027 - 19Aug2027</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">IEEC</para></td>
+        <td><para style="table.cell">First Issue (Occasional)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">-</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">L.A. ILO</para></td>
+        <td><para style="table.cell">383.01a CRANE ILO Test (port)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">15May2028</para></td>
+        <td><para style="table.cell">- 15May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">383.01b CRANE ILO Test (stbd)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">15May2028</para></td>
+        <td><para style="table.cell">- 15May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">452.01a CRANE ILO Test (Eng. Overhead Crane,aft)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">08May2028</para></td>
+        <td><para style="table.cell">- 08May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">563.01a CRANE ILO Test (Provision Crane,stbd)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">15May2028</para></td>
+        <td><para style="table.cell">- 15May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">563.01b CRANE ILO Test (Provision Crane,port)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">15May2028</para></td>
+        <td><para style="table.cell">- 15May2028</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">383.01a CRANE ILO Annual (port)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">02Jul2026</para></td>
+        <td><para style="table.cell">- 02Jul2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">383.01b CRANE ILO Annual (stbd)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">02Jul2026</para></td>
+        <td><para style="table.cell">- 02Jul2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">452.01a CRANE ILO Annual (Eng. Overhead Crane,aft)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">02Jul2026</para></td>
+        <td><para style="table.cell">- 02Jul2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">563.01a CRANE ILO Annual (Provision Crane,stbd)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">02Jul2026</para></td>
+        <td><para style="table.cell">- 02Jul2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">563.01b CRANE ILO Annual (Provision Crane,port)</para></td>
+        <td><para style="table.cell"></para></td>
+        <td><para style="table.cell">02Jul2025</para></td>
+        <td><para style="table.cell">02Jul2026</para></td>
+        <td><para style="table.cell">- 02Jul2026</para></td>
+        <td><para style="table.cell"></para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="6"/>
+    <para style="footnote">(1)  In lieu of the second or third annual survey, an intermediate or periodical survey has to be carried out</para>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 7: RETROACTIVE REQUIREMENTS                            -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title.large">STATUS OF COMPLIANCE WITH RETROACTIVE STATUTORY REQUIREMENTS</para>
+    <spacer length="8"/>
+
+    <para style="body.small">This list has been implemented in RINA SERVICES S.p.A. Ship Status as from 03/12/2005 (or as from the date of entry into class if subsequent).
+Retroactive requirements complied with before this date may not be listed hereinafter despite the vessel is in compliance.
+When statutory certificates are not issued by RINA SERVICES S.p.A., this information may not be available/complete.</para>
+
+    <spacer length="10"/>
+
+    <blockTable style="retroTable" colWidths="420,95">
+      <tr>
+        <td><para style="table.header"><u>The vessel complies with the following retroactive statutory requirements:</u></para></td>
+        <td><para style="table.header">Job</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">Amendment to Reg II-1/3-8 Towing and Mooring equipment - Res. MSC 474(102)</para></td>
+        <td><para style="table.cell">8 R</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">IBWMC - New format of Ballast Water Record Book: Res. MEPC.369(80)</para></td>
+        <td><para style="table.cell">13 R</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 8: BALLAST SPACES                                      -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title.large">BALLAST SPACES TO BE INSPECTED</para>
+    <spacer length="8"/>
+
+    <para style="body.small">List of the spaces used for salt water ballast. At the Class Hull Intermediate Survey an internal examination of all or representative ballast spaces is to be carried out depending on the ship's age (refer to RINA rules in force)</para>
+
+    <spacer length="10"/>
+
+    <para style="body">240.10a Fore peak (ballast) , Board N.: FPT , Fr.: 104 , Fr.: 124 , Coat. type: hard , Condition: good</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29a Ballast side tank with D.B. , Board N.: BWT No.1 , Fr.: 95 , Fr.Fore: 104 , Transv.: port , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29b Ballast side tank with D.B. , Board N.: BWT No.1 , Fr.: 95 , Fr.Fore: 104 , Transv.: stbd , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29c Ballast side tank with D.B. , Board N.: BWT No.2 , Fr.: 86 , Fr.Fore: 95 , Transv.: port , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29d Ballast side tank with D.B. , Board N.: BWT No.2 , Fr.: 86 , Fr.Fore: 95 , Transv.: stbd , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29e Ballast side tank with D.B. , Board N.: BWT No.3 , Fr.: 77 , Fr.Fore: 86 , Transv.: port , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29f Ballast side tank with D.B. , Board N.: BWT No.3 , Fr.: 77 , Fr.Fore: 86 , Transv.: stbd , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29g Ballast side tank with D.B. , Board N.: BWT No.4 , Fr.: 68 , Fr.Fore: 77 , Transv.: port , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29h Ballast side tank with D.B. , Board N.: BWT No.4 , Fr.: 68 , Fr.Fore: 77 , Transv.: stbd , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29i Ballast side tank with D.B. , Board N.: BWT No.5 , Fr.: 53 , Fr.Fore: 68 , Transv.: port , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">230.29j Ballast side tank with D.B. , Board N.: BWT No.5 , Fr.: 53 , Fr.Fore: 68 , Transv.: stbd , Coat. type: hard , Condition: good , Adjac. to heated tank: yes</para>
+    <spacer length="3"/>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="#CCCCCC"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="3"/>
+
+    <para style="body">210.01a Aft peak (ballast) , Board N.: APT , Fr.: -9 , Fr.: 16 , Coat. type: hard , Condition: good , Adjac.to heated tank: no</para>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 9: COVER - INFORMATION FOR THE OWNER                   -->
+    <!-- ========================================================== -->
+    <setNextTemplate name="coverOwner"/>
+    <nextPage/>
+
+    <!-- RINA logo placeholder -->
+    <spacer length="40"/>
+    <para style="default" alignment="RIGHT">
+      <font size="30" color="#007FAD"><b>RI</b></font><font size="30" color="#00526E"><b>N</b></font><font size="30" color="#007FAD"><b>A</b></font>
+    </para>
+
+    <spacer length="40"/>
+
+    <para style="title.cover">SHIP STATUS</para>
+    <para style="title.cover.sub">INFORMATION FOR THE OWNER</para>
+
+    <spacer length="20"/>
+
+    <para style="cover.toc">VESSEL INFORMATION</para>
+    <para style="cover.toc">REGISTERED OWNER</para>
+    <para style="cover.toc">SHIP MANAGER COMPANY (ISM COMPANY) (*)</para>
+    <para style="cover.toc">CLASS STATUS</para>
+    <para style="cover.toc">FORTHCOMING REQUIREMENTS (*)</para>
+    <para style="cover.toc">MEMORANDA (*)</para>
+
+    <spacer length="8"/>
+    <para style="cover.toc.star">(*) if any</para>
+
+    <spacer length="10"/>
+    <illustration width="515" height="4">
+      <lineMode width="2"/>
+      <stroke color="#009CC4"/>
+      <lines>0 2 515 2</lines>
+    </illustration>
+
+    <spacer length="20"/>
+    <para style="cover.leonardo">LeonardoINFO</para>
+
+    <spacer length="50"/>
+    <para style="cover.shipname">KIARA M</para>
+    <para style="cover.shiptype">oil tanker ESP - double hull</para>
+
+    <spacer length="20"/>
+
+    <blockTable style="coverInfoTable" colWidths="300,100,115">
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">RINA No.</para></td>
+        <td><para style="cover.info.value">104499</para></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">IMO No.</para></td>
+        <td><para style="cover.info.value">9285823</para></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">Protocol No.</para></td>
+        <td><para style="cover.info.value">MCHHK/SHU01/25/52930</para></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><para style="cover.info.label">Date of issue</para></td>
+        <td><para style="cover.info.value">03Jul2025</para></td>
+      </tr>
+    </blockTable>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 10: OWNER - VESSEL INFO + OWNER + MANAGER              -->
+    <!-- ========================================================== -->
+    <setNextTemplate name="mainOwner"/>
+    <nextPage/>
+
+    <para style="section.title">VESSEL INFORMATION</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label">Flag</para></td>
+        <td><para style="field.value">Panama</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Call Sign</para></td>
+        <td><para style="field.value">3E2278</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Port of Registry-No.</para></td>
+        <td><para style="field.value">PANAMA - 55777-PEXT-2</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Date of build</para></td>
+        <td><para style="field.value">Oct2004</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Keel Laid</para></td>
+        <td><para style="field.value">01May2004</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Intl Tonnage</para></td>
+        <td><para style="field.value">161175</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">National Tonnage</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Deadweight</para></td>
+        <td><para style="field.value">319247</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Main Class Symbol</para></td>
+        <td><para style="field.value">C ✠</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Service Notation</para></td>
+        <td><para style="field.value">oil tanker ESP - double hull</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Service Notation description</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Navigation Notation</para></td>
+        <td><para style="field.value">unrestricted navigation</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Additional Notations</para></td>
+        <td><para style="field.value">✠ AUT-UMS; MON-SHAFT; SPM; VCS</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Other Societies</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="12"/>
+    <para style="section.title">REGISTERED OWNER</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label">Name</para></td>
+        <td><para style="field.value">ARCTIC VOYAGER INC</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Address</para></td>
+        <td><para style="field.value">Trust Company Complex,
+Ajeltake Road, Ajeltake
+Island, Majuro, MH96960,
+Republic of Marshall</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">ZIP</para></td>
+        <td><para style="field.value"></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">City</para></td>
+        <td><para style="field.value">Majuro</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Country</para></td>
+        <td><para style="field.value">MARSHALL ISLANDS</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="12"/>
+    <para style="section.title">SHIP MANAGER COMPANY (ISM COMPANY)</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label">Id company</para></td>
+        <td><para style="field.value">0182458</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Name</para></td>
+        <td><para style="field.value">BRIGHT MARINE SOLUTIONS CO.</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Address</para></td>
+        <td><para style="field.value">Office No. 1002, Kesar
+Building, Palm Beach
+Road, Sector 19, Navi
+Mumbai - 400705,
+Maharasht</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">ZIP</para></td>
+        <td><para style="field.value">400705</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">City</para></td>
+        <td><para style="field.value">Mumbai</para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Country</para></td>
+        <td><para style="field.value">INDIA</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="15"/>
+
+    <blockTable style="contactBox" colWidths="150,365">
+      <tr>
+        <td><para style="contact.label"><b><i>For any enquiries please contact:</i></b></para></td>
+        <td><para style="contact.value">India Marine
+Telephone :
+E-mail : india.marine@rina.org
+Direct fax line :</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 11: OWNER - CLASS STATUS + SIGNATURE                   -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title">CLASS STATUS</para>
+    <spacer length="8"/>
+
+    <blockTable style="infoTable" colWidths="160,150,205">
+      <tr>
+        <td><para style="field.label">Date of entry into class</para></td>
+        <td><para style="field.value">19Apr2023</para></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Class period (years : months : days)</para></td>
+        <td><para style="field.value">5 : 0 : 0</para></td>
+        <td><para style="field.value.normal">running from: <b>19May2023</b></para></td>
+      </tr>
+      <tr>
+        <td><para style="field.label">Last survey reported</para></td>
+        <td><para style="field.value.normal">place: <b>Hong Kong</b></para></td>
+        <td><para style="field.value.normal">date: <b>02Jul2025</b> (*)</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="6"/>
+    <para style="footnote.italic">(*) ATTENTION: This Ship Status is updated to the date of issue (03Jul2025) except for any surveys carried out after 02Jul2025 (Last survey reported).</para>
+
+    <spacer length="8"/>
+    <blockTable style="plainTable" colWidths="140,375">
+      <tr>
+        <td><para style="field.label"><font color="#007FAD"><b>Class Next Due Date</b></font></para></td>
+        <td><para style="field.value">19May2026 <font name="Helvetica">(survey, maximum range included)</font></para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="4"/>
+    <para style="body.small">Continuous Survey Items and Forthcoming Class Requirements are excluded. For their due dates refer to the relevant document and pages.</para>
+
+    <spacer length="40"/>
+    <para style="center.bold">RINA SERVICES S.p.A.</para>
+
+    <spacer length="30"/>
+    <para style="center"><i>(signature)</i></para>
+
+    <spacer length="10"/>
+    <illustration width="515" height="2">
+      <lineMode width="1"/>
+      <stroke color="black"/>
+      <lines>160 1 400 1</lines>
+    </illustration>
+
+    <spacer length="4"/>
+    <para style="signature.text">Approved and Signed by Hu Siu Fun Stephen on 03Jul2025</para>
+
+
+    <!-- ========================================================== -->
+    <!-- PAGE 12: OWNER - CLASS MEMORANDA                            -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title.large">CLASS MEMORANDA</para>
+    <spacer length="10"/>
+
+    <!-- M.3.1.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.1.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">Certificate of Class</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">Equipment number</font></para>
+    <spacer length="4"/>
+    <para style="body">EQUIPMENT NUMBER:</para>
+    <para style="body">Provided on board:</para>
+    <para style="body">1. chain diameter:    114mm steel quality Q3 (Very high tensile strength steel).</para>
+    <para style="body">2. lengths       :    632.5m</para>
+    <para style="body">3. no. of anchors:    2 (x 16,125kg / HHP)</para>
+
+    <spacer length="12"/>
+
+    <!-- M.3.2.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.2.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">Certificate of Class</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">Tailshaft: clearances and wear-down gauges</font></para>
+    <spacer length="4"/>
+    <para style="body">Taken at : BIGA on 19/05/2023</para>
+    <para style="body">upper weardown: 78,00mm</para>
+    <para style="body">lower weardown: 77,10mm</para>
+
+    <spacer length="12"/>
+
+    <!-- M.3.3.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.3.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">Certificate of Class</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">Rudder: clearances</font></para>
+    <spacer length="4"/>
+    <para style="body">Taken at BIGA on 19/05/2023</para>
+    <para style="body">Lower pintle clearance: 4,84 mm</para>
+
+    <spacer length="12"/>
+
+    <!-- M.3.4.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.4.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">Certificate of Class</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">Hull Intermediate Survey for Oil Tankers ESP over 10 years of age</font></para>
+    <spacer length="4"/>
+    <para style="body">When the ship exceeds 10 years of age, the requirements of the hull intermediate survey are to be to the same extent as the previous class renewal survey of hull. However, pressure testing of cargo and ballast tanks and the requirements for longitudinal strength evaluation of Hull Girder as required in Ch 2 Sec 2 para 2.3.9 of Part A of RINA Rules are not required unless deemed necessary by the attending Surveyor. In application of the above:</para>
+    <para style="body">a) for ships between 10 and 15 years of age, an under water survey may be considered in lieu of a bottom survey in dry condition;</para>
+    <para style="body">b) for ships over 15 years of age, a bottom survey in dry condition is to be part of the intermediate survey. The overall and close-up surveys and thickness measurements, as applicable, of the lower portions of the cargo and ballast tanks are to be carried out in accordance with the applicable requirements for intermediate surveys, if not already performed. The lower portions of the cargo and ballast tanks are considered to be the parts below the light ballast waterline.</para>
+
+    <spacer length="12"/>
+
+    <!-- Overboard sea chest valves -->
+    <para style="body.bold">OVERBOARD SEA CHEST VALVES</para>
+    <illustration width="515" height="1"><lineMode width="0.5"/><stroke color="black"/><lines>0 0 515 0</lines></illustration>
+    <spacer length="4"/>
+    <para style="body">0 SHIP</para>
+    <blockTable style="plainTable" colWidths="100,200">
+      <tr>
+        <td><para style="body">Last opening up</para></td>
+        <td><para style="body.bold">19May2023</para></td>
+      </tr>
+    </blockTable>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 13: OWNER - STATUTORY MEMORANDA                        -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title.large">STATUTORY MEMORANDA</para>
+    <spacer length="8"/>
+
+    <!-- MARPOL ANNEX I -->
+    <para style="body.bold">MARPOL ANNEX I, Reg. 37.4 (Technical Advisor)</para>
+    <spacer length="4"/>
+    <para style="body">The ship is enrolled in a Rapid Response and Damage Assessment Program issued by the following provider: PSA MARINE BUREAU S.A.</para>
+    <para style="body">date of issuance of statement/certificate: 01Jul2025</para>
+    <para style="body">and therefore she is in compliance with Regulation 37.4 MARPOL Annex I as amended.</para>
+    <para style="body">In case of change of ownership or management, it is to be checked that the new owner/manager has requested the subject provider to continue the Technical Advisor service or to enroll the ship to the same service with RINA SERVICES S.p.A. or other provider and that RINA SERVICES S.p.A. or the other provider has confirmed the activation of the Technical Advisor service to the new owner/manager.</para>
+
+    <spacer length="10"/>
+
+    <!-- M.3.5.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.5.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">IOPP</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">CRUDE OIL WASHING (COW): to be verified</font></para>
+    <spacer length="4"/>
+    <para style="body">The effectiveness of the COW system is to be ascertained within one year after the tanker was first engaged in the trade of carrying crude oil or by the end of the third voyage carrying crude oil, whichever occurs later.</para>
+
+    <spacer length="10"/>
+
+    <!-- M.3.6.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.6.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">Others</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">Administrative fees imposed by Panama Administration for statutory activities carried out by the RO</font></para>
+    <spacer length="4"/>
+    <para style="body">In accordance with provisions of Panama Administration set in MMC 67, MMC 131, MMC 190 and MMC 324, ROs will collect from the Owners and remit to the Administration the fees imposed by the latter for the following activities:</para>
+    <para style="body">- Issue of full term certificate and/or conditional certificate  Fee 75 USD</para>
+    <para style="body">- Endorsement of Certificate  Fee 50 USD</para>
+    <para style="body">- Approval of Plans and Drawings  Fee 50 USD</para>
+    <para style="body">- Approval of the DMLC Part II  Fee 75 USD</para>
+    <para style="body">- Issue of Confirmation of compliance with MARPOL annex VI Regulation 22 (SEEMP)  Fee 75 USD</para>
+    <spacer length="4"/>
+    <para style="body">For tonnage and Crew inspection certificate (CICA) the fees are defined in MMC 67 and MMC 190 respectively.</para>
+
+    <spacer length="10"/>
+
+    <!-- M.3.7.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.7.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">SAFEQU H</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">SOLAS reg. III/20.11.1 and 20.11.2</font></para>
+    <spacer length="4"/>
+    <para style="body">Last date of thorough examination of lifesaving launching appliances and dynamic test of the winch brake:</para>
+    <para style="body">- Port &amp; Stbd. lifeboats: 28/06/2025</para>
+    <para style="body">Last date of thorough examination and operational test of lifeboats' on-load release gear: 28/06/2025</para>
+    <para style="body">Last date of 5-yearly overload dynamic test of the winch brake:</para>
+    <para style="body">- lifeboat: 22/01/2023</para>
+    <para style="body">- combined lifeboat &amp; rescue: 22/01/2023</para>
+    <para style="body">Last date of 5-yearly overload release test of on-load release gear:</para>
+    <para style="body">- lifeboat: 22/01/2023</para>
+    <para style="body">- combined lifeboat &amp; rescue: 22/01/2023</para>
+
+    <spacer length="10"/>
+
+    <!-- M.3.8.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.8.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">Others</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">ILO Cargo Gear Booklet</font></para>
+    <spacer length="4"/>
+    <para style="body">The rigging plan must be submitted for approval to issue the RINA cargo gear booklet.</para>
+
+    <spacer length="5"/>
+
+    <!-- ========================================================== -->
+    <!-- PAGE 14: OWNER - STATUTORY MEMORANDA (CONTINUED)            -->
+    <!-- ========================================================== -->
+    <nextPage/>
+
+    <para style="section.title.large">STATUTORY MEMORANDA</para>
+    <spacer length="10"/>
+
+    <!-- M.3.9.A -->
+    <blockTable style="memoHeaderTable" colWidths="60,155,100,200">
+      <tr>
+        <td><para style="table.header">CODE</para></td>
+        <td><para style="table.header">ISSUED AT</para></td>
+        <td><para style="table.header">ISSUED ON</para></td>
+        <td><para style="table.header">CERTIFICATES</para></td>
+      </tr>
+      <tr>
+        <td><para style="table.cell">M.3.9.A</para></td>
+        <td><para style="table.cell">Biga</para></td>
+        <td><para style="table.cell">19May2023</para></td>
+        <td><para style="table.cell">Others</para></td>
+      </tr>
+    </blockTable>
+    <para style="body"><b>SUBJECT:</b>  <font color="#007FAD">Load Line Plimsoll Mark</font></para>
+    <spacer length="4"/>
+    <para style="body">Authority mark, R I has been permanently marked on the ship sides as prescribed by the International Load Line Convention 1966 Reg. 7.</para>
+
+    <spacer length="5"/>
+
+  </story>
+</document>
