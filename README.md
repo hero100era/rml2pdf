@@ -161,7 +161,10 @@ const rml2pdf = new RML2PDF(options);
 |--------|------|---------|-------------|
 | `debug` | `boolean` | `false` | Enable debug logging |
 | `compress` | `boolean` | `true` | Compress PDF output |
+| `computePageCount` | `boolean` | `true` | Run a dry layout pass so `pageCount` placeholders are filled accurately |
 | `basePath` | `string` | `process.cwd()` | Base path for relative files |
+| `diagnostics` | `object` | `undefined` | Optional diagnostics sink with `debug()` / `warn()` methods |
+| `logger` | `object` | `console` | Logger used by the default diagnostics implementation |
 
 ### Methods
 
@@ -1772,6 +1775,7 @@ RML2PDF covers a useful subset of RML, but some tags and attributes are only par
 - `namedString discard="1"` is parsed, but does not currently change renderer behavior.
 - `<place>` supports only this subset of flowables:
   `para`, `blockTable`, `spacer`, `hr`, `pre`, `xpre`, `illustration`, `barCode`, and `image`.
+- Story-level `<link>` wrappers that span a page boundary only create an annotation for the first page segment.
 
 ### Font Registration Limitations
 
@@ -1821,6 +1825,9 @@ RML2PDF covers a useful subset of RML, but some tags and attributes are only par
 | `<condPageBreak>` | Conditional break |
 | `<keepTogether>` | Keep together |
 | `<keepInFrame>` | Constrain |
+| `<pageBreak>` | Page break |
+| `<frameBreak>` | Frame break |
+| `<setNextFrame>` | Change frame |
 | `<setNextTemplate>` | Change template |
 | `<indent>` | Indentation |
 | `<fixedSize>` | Fixed size container |
@@ -1829,10 +1836,14 @@ RML2PDF covers a useful subset of RML, but some tags and attributes are only par
 | `<pto>` | Page Turn Over |
 | `<topPadder>` | Top alignment |
 | `<namedString>` | Named value |
+| `<name>` | Assign named value |
+| `<alias>` | Assign alias |
+| `<setName>` | Assign named value |
 | `<bookmark>` | Bookmark target |
 | `<bookmarkPage>` | Bookmark destination |
 | `<outlineAdd>` | PDF Outline entry |
 | `<barCode>` | Barcode |
+| `<link>` | Link wrapper around child flowables |
 
 ### Inline
 
@@ -1847,13 +1858,19 @@ RML2PDF covers a useful subset of RML, but some tags and attributes are only par
 | `<font>` | Font change |
 | `<span>` | Style span |
 | `<a>` | Link |
+| `<setLink>` | Link |
 | `<br/>` | Line break |
 | `<pageNumber/>` | Page number |
 | `<pageCount/>` | Page count |
+| `<evalString>` | Evaluated expression |
+| `<unichar>` | Unicode character |
 | `<getName>` | Named value |
 | `<name>` | Set named value |
 | `<seq>` | Sequence |
+| `<seqDefault>` | Initialize sequence |
 | `<seqReset>` | Reset sequence |
+| `<seqFormat>` | Sequence format |
+| `<seqChain>` | Sequence dependency chain |
 
 ### Graphics
 
