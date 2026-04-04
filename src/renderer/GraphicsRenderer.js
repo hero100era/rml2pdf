@@ -140,7 +140,7 @@ export class GraphicsRenderer {
         break;
 
       case "drawString":
-      case "drawAlignedString":
+      case "drawAlignedString": {
         doc.save();
         doc.font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font).fontSize(this.state.fontSize);
         this.applyFillColor(this.state.fillColor);
@@ -157,8 +157,9 @@ export class GraphicsRenderer {
         doc.text(text, xPos, textY, { lineBreak: false });
         doc.restore();
         break;
+      }
 
-      case "drawCenteredString":
+      case "drawCenteredString": {
         doc.save();
         doc.font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font).fontSize(this.state.fontSize);
         this.applyFillColor(this.state.fillColor);
@@ -168,8 +169,9 @@ export class GraphicsRenderer {
         doc.text(cText, g.x - cWidth / 2, cTextY, { lineBreak: false });
         doc.restore();
         break;
+      }
 
-      case "drawRightString":
+      case "drawRightString": {
         doc.save();
         doc.font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font).fontSize(this.state.fontSize);
         this.applyFillColor(this.state.fillColor);
@@ -179,8 +181,9 @@ export class GraphicsRenderer {
         doc.text(rText, g.x - rWidth, rTextY, { lineBreak: false });
         doc.restore();
         break;
+      }
 
-      case "rect":
+      case "rect": {
         doc.save();
         const rectY = ty(g.y + g.height);
         if (g.round) {
@@ -197,8 +200,9 @@ export class GraphicsRenderer {
         }
         doc.restore();
         break;
+      }
 
-      case "circle":
+      case "circle": {
         doc.save();
         doc.circle(g.x, ty(g.y), g.radius);
         if (g.fill && g.stroke) {
@@ -210,8 +214,9 @@ export class GraphicsRenderer {
         }
         doc.restore();
         break;
+      }
 
-      case "ellipse":
+      case "ellipse": {
         doc.save();
         const eX = g.x + g.width / 2;
         const eY = ty(g.y + g.height / 2);
@@ -225,6 +230,7 @@ export class GraphicsRenderer {
         }
         doc.restore();
         break;
+      }
 
       case "line":
         doc.save();

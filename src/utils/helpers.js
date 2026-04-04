@@ -62,9 +62,13 @@ export function parseBool(value, defaultValue = false) {
  * @returns {*} The attribute value or default value
  */
 export function getAttr(element, name, defaultValue = null) {
-  if (!element) return defaultValue;
-  if (element.$ && element.$[name] !== undefined) return element.$[name];
-  if (element[name] !== undefined) return element[name];
+  if (!element || typeof name !== "string") return defaultValue;
+  if (element.$ && Object.prototype.hasOwnProperty.call(element.$, name)) {
+    return element.$[name];
+  }
+  if (Object.prototype.hasOwnProperty.call(element, name)) {
+    return element[name];
+  }
   return defaultValue;
 }
 
@@ -107,6 +111,7 @@ export function getTextContent(element) {
 /**
  * Performs a deep merge of two objects.
  * Nested objects are merged recursively, while other types are overwritten.
+ * Note: null values in source WILL overwrite target values (to allow unsetting).
  *
  * @param {Object} target - The target object to merge into
  * @param {Object} source - The source object to merge from
@@ -118,11 +123,16 @@ export function deepMerge(target, source) {
   if (!source) return result;
 
   for (const key of Object.keys(source)) {
-    if (source[key] !== null && source[key] !== undefined) {
-      if (typeof source[key] === "object" && !Array.isArray(source[key])) {
-        result[key] = deepMerge(result[key] || {}, source[key]);
+    const sourceValue = source[key];
+    if (sourceValue !== undefined) {
+      if (
+        sourceValue !== null &&
+        typeof sourceValue === "object" &&
+        !Array.isArray(sourceValue)
+      ) {
+        result[key] = deepMerge(result[key] || {}, sourceValue);
       } else {
-        result[key] = source[key];
+        result[key] = sourceValue;
       }
     }
   }

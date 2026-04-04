@@ -215,11 +215,20 @@ export function parseColor(color, customColors = {}) {
     if (str.startsWith("rgb")) {
         const match = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
         if (match) {
-            const r = parseFloat(match[1]);
-            const g = parseFloat(match[2]);
-            const b = parseFloat(match[3]);
-            // Check if values are 0-1 (normalized) or 0-255
-            const isNormalized = r <= 1 && g <= 1 && b <= 1;
+            const rStr = match[1];
+            const gStr = match[2];
+            const bStr = match[3];
+            const r = parseFloat(rStr);
+            const g = parseFloat(gStr);
+            const b = parseFloat(bStr);
+
+            // Heuristic to check if values are 0-1 (normalized) or 0-255.
+            // We check if any component has a decimal point.
+            // IMPORTANT: We only check the RGB components (match[1-3]), 
+            // as the alpha channel in RGBA often has a decimal point.
+            const hasDecimals = rStr.includes(".") || gStr.includes(".") || bStr.includes(".");
+            const isNormalized = (r <= 1 && g <= 1 && b <= 1) || hasDecimals;
+
             const rVal = isNormalized ? Math.round(r * 255) : r;
             const gVal = isNormalized ? Math.round(g * 255) : g;
             const bVal = isNormalized ? Math.round(b * 255) : b;

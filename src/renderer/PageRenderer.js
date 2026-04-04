@@ -38,6 +38,7 @@ export class PageRenderer {
         // so we can ensure the page is created exactly once later in renderWithOverflow.
         this._frameChanged = false;
         this._suppressOverflowAdvance = false;
+        this._suppressInlineForeground = false; // Set to true by PDFRenderer during main render
         this._annotationBoundsStack = [];
         this._warnedUnsupportedFeatures = new Set();
 
@@ -72,7 +73,11 @@ export class PageRenderer {
      */
     async startNewPage() {
         // Draw foreground graphics on the previous page before starting new one
-        if (this.pageNumber > 0 && !this.pendingPage) {
+        if (
+            this.pageNumber > 0 &&
+            !this.pendingPage &&
+            !this._suppressInlineForeground
+        ) {
             await this._drawForegroundGraphics();
         }
 
@@ -328,13 +333,6 @@ export class PageRenderer {
     }
 
     /**
-     * Draw page graphics (headers/footers)
-     */
-    drawPageGraphics() {
-        this._ensurePage();
-    }
-
-    /**
      * Draw background page graphics (first pageGraphics element)
      */
     async _drawBackgroundGraphics() {
@@ -534,7 +532,7 @@ export class PageRenderer {
                 if (element.discard) {
                     this._warnUnsupportedFeature(
                         `namedString:discard:${element.id || ""}`,
-                        "[PageRenderer] Warning: namedString discard=\"1\" is parsed but does not have distinct behavior in this renderer.",
+                        '[PageRenderer] Warning: namedString discard="1" is parsed but does not have distinct behavior in this renderer.',
                     );
                 }
                 this._setAliasValue(
@@ -880,8 +878,8 @@ export class PageRenderer {
             const style = preRenderer?.resolveStyle
                 ? preRenderer.resolveStyle(flowable, this.context)
                 : this.context.styles?.[flowable.style] ||
-                  this.context.styles?.Code ||
-                  {};
+                this.context.styles?.Code ||
+                {};
             return {
                 spaceBefore: style.spaceBefore || 0,
                 spaceAfter: style.spaceAfter || 0,
@@ -1187,7 +1185,7 @@ export class PageRenderer {
             this.context,
             this,
         );
-        imageRenderer.render(
+        await imageRenderer.render(
             imageFlowable,
             this.frameLeft,
             startY,
@@ -1401,5 +1399,14 @@ export class PageRenderer {
 
     _warnUnsupportedFeature(key, message) {
         this._warn(key, message);
+    }
+
+    /**
+     * Clean up resources
+     */
+    async cleanup() {
+        if (this.rendererRegistry) {
+            await this.rendererRegistry.cleanup();
+        }
     }
 }

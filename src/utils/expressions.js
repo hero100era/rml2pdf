@@ -9,7 +9,6 @@
 export class ExpressionEvaluator {
   constructor(diagnostics = null) {
     this.diagnostics = diagnostics;
-    this.variables = new Map();
     this.functions = new Map();
 
     // Register built-in functions
@@ -37,7 +36,9 @@ export class ExpressionEvaluator {
     this.functions.set("len", (s) => String(s).length);
     // Use slice instead of deprecated substr
     this.functions.set("substr", (s, start, len) =>
-      len !== undefined ? String(s).slice(start, start + len) : String(s).slice(start)
+      len !== undefined
+        ? String(s).slice(start, start + len)
+        : String(s).slice(start),
     );
 
     // Date functions
@@ -54,48 +55,17 @@ export class ExpressionEvaluator {
     this.functions.set("formatNumber", (num, decimals = 2) => {
       return Number(num).toFixed(decimals);
     });
-    this.functions.set(
-      "formatCurrency",
-      (num, symbol = "$", decimals = 2) => {
-        return (
-          symbol +
-          Number(num)
-            .toFixed(decimals)
-            .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-        );
-      },
-    );
+    this.functions.set("formatCurrency", (num, symbol = "$", decimals = 2) => {
+      return (
+        symbol +
+        Number(num)
+          .toFixed(decimals)
+          .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+      );
+    });
     this.functions.set("formatPercent", (num, decimals = 1) => {
       return (Number(num) * 100).toFixed(decimals) + "%";
     });
-  }
-
-  /**
-   * Set a variable
-   * @param {string} name - Variable name
-   * @param {*} value - Variable value
-   */
-  setVariable(name, value) {
-    this.variables.set(name, value);
-  }
-
-  /**
-   * Get a variable
-   * @param {string} name - Variable name
-   * @returns {*}
-   */
-  getVariable(name) {
-    return this.variables.get(name);
-  }
-
-  /**
-   * Set multiple variables
-   * @param {Object} vars - Variables object
-   */
-  setVariables(vars) {
-    for (const [name, value] of Object.entries(vars)) {
-      this.variables.set(name, value);
-    }
   }
 
   /**
@@ -118,7 +88,7 @@ export class ExpressionEvaluator {
 
     try {
       // Simple variable substitution first
-      let result = this.substituteVariables(expr, context);
+      const result = this.substituteVariables(expr, context);
 
       // If it looks like a calculation, try to evaluate
       if (/^[\d\s+\-*/().]+$/.test(result)) {
@@ -150,11 +120,8 @@ export class ExpressionEvaluator {
   substituteVariables(text, context = {}) {
     if (!text) return "";
 
-    // Combine context with stored variables
-    const allVars = {
-      ...Object.fromEntries(this.variables),
-      ...context,
-    };
+    // Combine context with stored variables (if any, though we aim for stateless now)
+    const allVars = context;
 
     // Replace {{variable}} syntax
     let result = text.replace(/\{\{(\w+)\}\}/g, (match, name) => {
@@ -175,18 +142,64 @@ export class ExpressionEvaluator {
   }
 
   /**
-   * Safely evaluate a math expression
+   * Safely evaluate a math expression using a recursive descent parser
    * @param {string} expr - Math expression
    * @returns {number}
    */
   evaluateMath(expr) {
-    // Only allow safe characters
-    const sanitized = expr.replace(/[^0-9+\-*/().\s]/g, "");
-
-    // Use Function constructor for evaluation (safer than eval)
     try {
-      const fn = new Function(`return (${sanitized})`);
-      return fn();
+      const tokens =
+        expr
+          .match(/\d+(\.\d+)?|[+\-*/()]|\s+/g)
+          ?.map((t) => t.trim())
+          .filter((t) => t.length > 0) || [];
+
+      if (tokens.length === 0) return NaN;
+
+      let pos = 0;
+
+      const parseExpression = () => {
+        let val = parseTerm();
+        while (
+          pos < tokens.length &&
+          (tokens[pos] === "+" || tokens[pos] === "-")
+        ) {
+          const op = tokens[pos++];
+          const right = parseTerm();
+          if (op === "+") val += right;
+          else val -= right;
+        }
+        return val;
+      };
+
+      const parseTerm = () => {
+        let val = parseFactor();
+        while (
+          pos < tokens.length &&
+          (tokens[pos] === "*" || tokens[pos] === "/")
+        ) {
+          const op = tokens[pos++];
+          const right = parseFactor();
+          if (op === "*") val *= right;
+          else val /= right;
+        }
+        return val;
+      };
+
+      const parseFactor = () => {
+        if (pos >= tokens.length) return 0;
+        const token = tokens[pos++];
+        if (token === "(") {
+          const val = parseExpression();
+          if (pos < tokens.length && tokens[pos] === ")") pos++;
+          return val;
+        }
+        if (token === "-") return -parseFactor();
+        return parseFloat(token);
+      };
+
+      const result = parseExpression();
+      return isNaN(result) ? NaN : result;
     } catch {
       return NaN;
     }
@@ -235,10 +248,8 @@ export class ExpressionEvaluator {
   evaluateCondition(condition, context = {}) {
     if (!condition) return true;
 
-    const allVars = {
-      ...Object.fromEntries(this.variables),
-      ...context,
-    };
+    // Combined context for substitution
+    const allVars = context;
 
     // Simple condition parsing
     const substituted = this.substituteVariables(condition, allVars);
@@ -281,5 +292,5 @@ export class ExpressionEvaluator {
   }
 }
 
-// Singleton instance
+// Singleton instance (now stateless regarding variables)
 export const expressionEvaluator = new ExpressionEvaluator();

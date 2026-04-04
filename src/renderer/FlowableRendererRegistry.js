@@ -31,4 +31,12 @@ export class FlowableRendererRegistry {
     getRenderer(type) {
         return this.renderers.get(type);
     }
+
+    async cleanup() {
+        for (const renderer of this.renderers.values()) {
+            if (typeof renderer.cleanup === "function") {
+                await renderer.cleanup();
+            }
+        }
+    }
 }

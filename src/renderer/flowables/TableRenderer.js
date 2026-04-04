@@ -47,10 +47,23 @@ export class TableRenderer {
   }
 
   _getStyleCommands(table, context) {
-    return [
+    // If commands are already cached on this table instance, reuse them
+    if (table.__cachedCommands) return table.__cachedCommands;
+
+    const commands = [
       ...(context.tableStyles?.[table.style]?.commands || []),
       ...(table.styleCommands || []),
     ];
+
+    // Cache the merged commands on the table object for stability
+    // This is safe because RML tables are typically fresh objects per render
+    try {
+      table.__cachedCommands = commands;
+    } catch {
+      // In case table is frozen
+    }
+
+    return commands;
   }
 
   _normalizeCoord(value, size) {
@@ -161,20 +174,23 @@ export class TableRenderer {
     return {
       ...table,
       rows: processedRows,
+      __isProcessed: true,
     };
   }
 
   _getProcessedTable(table, commands) {
     if (!this._processedTableCache.has(table)) {
-      this._processedTableCache.set(table, new WeakMap());
+      this._processedTableCache.set(table, new Map());
     }
 
     const tableCache = this._processedTableCache.get(table);
-    if (!tableCache.has(commands)) {
-      tableCache.set(commands, this._createProcessedTable(table, commands));
+    // Use a stable key for commands as they are referentially unstable
+    const commandsKey = JSON.stringify(commands);
+    if (!tableCache.has(commandsKey)) {
+      tableCache.set(commandsKey, this._createProcessedTable(table, commands));
     }
 
-    return tableCache.get(commands);
+    return tableCache.get(commandsKey);
   }
 
   _collectSpanRects(table) {
@@ -555,7 +571,8 @@ export class TableRenderer {
   }
 
   calculateRowHeights(table, colWidths, commands, context, pageRenderer = null) {
-    const cacheKey = JSON.stringify(colWidths);
+    // Include commands in cache key to be safe, although they are usually stable for a table
+    const cacheKey = JSON.stringify({ colWidths, commands });
     if (!this._heightCache.has(table)) {
       this._heightCache.set(table, new Map());
     }
@@ -757,14 +774,14 @@ export class TableRenderer {
         const valign = (cellStyle.valign || "TOP").toUpperCase();
         let contentY;
         if (valign === "MIDDLE" || valign === "BOTTOM") {
-            // For visual height calculation, we should ideally use the renderer's own logic
-            // but for simplicity we'll use totalContentHeight for now.
-            // Accurate visual height would need trailing metrics from the last flowable.
-            if (valign === "MIDDLE") {
-                contentY = y + padding.top + Math.max(0, (availableContentHeight - totalContentHeight) / 2);
-            } else {
-                contentY = y + totalCellHeight - padding.bottom - totalContentHeight;
-            }
+          // For visual height calculation, we should ideally use the renderer's own logic
+          // but for simplicity we'll use totalContentHeight for now.
+          // Accurate visual height would need trailing metrics from the last flowable.
+          if (valign === "MIDDLE") {
+            contentY = y + padding.top + Math.max(0, (availableContentHeight - totalContentHeight) / 2);
+          } else {
+            contentY = y + totalCellHeight - padding.bottom - totalContentHeight;
+          }
         } else {
           contentY = y + padding.top;
         }
@@ -772,19 +789,19 @@ export class TableRenderer {
         let flowableY = contentY;
 
         for (const flowable of cell.content) {
-            const renderer = registry?.getRenderer(flowable.type);
-            if (renderer) {
-                const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
-                const height = await renderer.render(
-                    styledFlowable,
-                    contentX,
-                    flowableY,
-                    contentWidth,
-                    context,
-                    pageRenderer
-                );
-                flowableY += height;
-            }
+          const renderer = registry?.getRenderer(flowable.type);
+          if (renderer) {
+            const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
+            const height = await renderer.render(
+              styledFlowable,
+              contentX,
+              flowableY,
+              contentWidth,
+              context,
+              pageRenderer
+            );
+            flowableY += height;
+          }
         }
       }
 

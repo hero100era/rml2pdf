@@ -4,6 +4,7 @@ import { StyleParser } from "./StyleParser.js";
 import { StoryParser } from "./StoryParser.js";
 import { parsePageSize } from "../utils/units.js";
 import { cmykToHex } from "../utils/colors.js";
+import { DEFAULT_MARGIN } from "../utils/constants.js";
 /**
  * Main document parser - coordinates parsing of all sections
  */
@@ -266,6 +267,7 @@ export class DocumentParser {
 
   createDefaultTemplate(doc) {
     const [width, height] = doc.pageSize;
+    const margin = DEFAULT_MARGIN;
     doc.templates.default = {
       id: "default",
       pageSize: doc.pageSize,
@@ -273,10 +275,10 @@ export class DocumentParser {
       frames: [
         {
           id: "default",
-          x: 72,
-          y: 72,
-          width: width - 144,
-          height: height - 144,
+          x: margin,
+          y: margin,
+          width: width - margin * 2,
+          height: height - margin * 2,
           leftPadding: 0,
           rightPadding: 0,
           topPadding: 0,

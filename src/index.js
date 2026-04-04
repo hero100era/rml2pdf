@@ -60,7 +60,7 @@ export class RML2PDF {
             basePath: path.dirname(absolutePath),
         });
 
-        const rmlString = fs.readFileSync(absolutePath, "utf-8");
+        const rmlString = await fs.promises.readFile(absolutePath, "utf-8");
         const parser = this._createParser(options);
         const parsedDoc = await parser.parse(rmlString);
         const renderer = new PDFRenderer(parsedDoc, options);
@@ -75,7 +75,7 @@ export class RML2PDF {
      */
     async toFile(rmlString, outputPath) {
         const pdfBuffer = await this.fromString(rmlString);
-        fs.writeFileSync(outputPath, pdfBuffer);
+        await fs.promises.writeFile(outputPath, pdfBuffer);
         return outputPath;
     }
 
@@ -87,7 +87,7 @@ export class RML2PDF {
      */
     async fileToFile(inputPath, outputPath) {
         const pdfBuffer = await this.fromFile(inputPath);
-        fs.writeFileSync(outputPath, pdfBuffer);
+        await fs.promises.writeFile(outputPath, pdfBuffer);
         return outputPath;
     }
 

@@ -531,7 +531,7 @@ export class StyleParser {
                     shaping: attrs.shaping || null,
                 };
 
-            case "blockRowBackground":
+            case "blockRowBackground": {
                 // Parse color list for alternating row backgrounds
                 const rowColors = [];
                 if (attrs.colorNames) {
@@ -545,8 +545,9 @@ export class StyleParser {
                     stop,
                     colors: rowColors,
                 };
+            }
 
-            case "blockColBackground":
+            case "blockColBackground": {
                 // Parse color list for alternating column backgrounds
                 const colColors = [];
                 if (attrs.colorNames) {
@@ -560,6 +561,7 @@ export class StyleParser {
                     stop,
                     colors: colColors,
                 };
+            }
 
             default:
                 return null;

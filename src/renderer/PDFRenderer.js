@@ -53,14 +53,22 @@ export class PDFRenderer {
     }
 
     /**
-     * Render to stream
+     * Render to stream. The caller must attach error listeners and pipe synchronously.
+     * @returns {PDFDocument} The PDF stream
      */
     renderStream() {
+        // Create the document immediately in this tick
         const doc = this.createDocument();
 
+        // Start processing. setImmediate allows the caller to attach 'error' and 'pipe' listeners
+        // before any actual writing happens on the stream.
         setImmediate(() => {
             this._renderDocument(doc).catch((error) => {
-                doc.emit("error", error);
+                if (doc.listenerCount("error") > 0) {
+                    doc.emit("error", error);
+                } else {
+                    this.log("Unhandled streaming render error:", error);
+                }
             });
         });
 
@@ -70,8 +78,14 @@ export class PDFRenderer {
     /**
      * Common rendering logic for buffer and stream
      * @private
+     * @param {PDFDocument} doc - The document instance to render into
+     * @returns {Promise<PDFDocument>}
      */
-    async _renderDocument(doc = this.createDocument()) {
+    async _renderDocument(doc) {
+        if (!doc) {
+            throw new Error("_renderDocument requires a doc instance");
+        }
+
         // Register custom fonts
         this.registerFonts(doc);
 
@@ -90,6 +104,10 @@ export class PDFRenderer {
             pageRenderer.setPageCount(null);
         }
 
+        // Inform pageRenderer that we will draw foreground graphics separately in post-processing
+        // to avoid double-drawing during the story render pass.
+        pageRenderer._suppressInlineForeground = true;
+
         // Start first page
         await pageRenderer.startNewPage();
 
@@ -101,7 +119,7 @@ export class PDFRenderer {
         // Update actual page count
         pageRenderer.setPageCount(pageRenderer.pageNumber);
 
-        // Post-process pages to fill in pageCount placeholders
+        // Post-process pages to fill in pageCount placeholders and draw foreground graphics
         const range = doc.bufferedPageRange();
         for (let i = range.start; i < range.start + range.count; i++) {
             doc.switchToPage(i);
@@ -110,6 +128,8 @@ export class PDFRenderer {
         }
 
         this._finalizeDocument(doc);
+
+        await pageRenderer.cleanup();
 
         return doc;
     }
@@ -140,7 +160,11 @@ export class PDFRenderer {
             await pageRenderer.renderFlowable(element);
         }
 
-        return pageRenderer.pageNumber;
+        const count = pageRenderer.pageNumber;
+        await pageRenderer.cleanup();
+        dummyDoc.end();
+
+        return count;
     }
 
     createDocument() {

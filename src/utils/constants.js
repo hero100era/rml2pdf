@@ -63,3 +63,8 @@ export const DEFAULT_PARAGRAPH_HEIGHT = 12;
  * Default link minimum height
  */
 export const DEFAULT_LINK_MIN_HEIGHT = 12;
+
+/**
+ * Default margins and layout
+ */
+export const DEFAULT_MARGIN = 72; // 1 inch in points

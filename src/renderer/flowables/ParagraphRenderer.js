@@ -631,4 +631,18 @@ export class ParagraphRenderer {
     }
     console.warn(message);
   }
+
+  /**
+   * Clean up resources
+   */
+  async cleanup() {
+    if (this._measurementDoc) {
+      try {
+        this._measurementDoc.end();
+      } catch {
+        // Ignore errors during cleanup
+      }
+      this._measurementDoc = null;
+    }
+  }
 }
