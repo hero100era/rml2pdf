@@ -224,7 +224,7 @@ export function parseColor(color, customColors = {}) {
 
             // Heuristic to check if values are 0-1 (normalized) or 0-255.
             // We check if any component has a decimal point.
-            // IMPORTANT: We only check the RGB components (match[1-3]), 
+            // IMPORTANT: We only check the RGB components (match[1-3]),
             // as the alpha channel in RGBA often has a decimal point.
             const hasDecimals = rStr.includes(".") || gStr.includes(".") || bStr.includes(".");
             const isNormalized = (r <= 1 && g <= 1 && b <= 1) || hasDecimals;

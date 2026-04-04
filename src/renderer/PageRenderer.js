@@ -532,7 +532,7 @@ export class PageRenderer {
                 if (element.discard) {
                     this._warnUnsupportedFeature(
                         `namedString:discard:${element.id || ""}`,
-                        '[PageRenderer] Warning: namedString discard="1" is parsed but does not have distinct behavior in this renderer.',
+                        "[PageRenderer] Warning: namedString discard=\"1\" is parsed but does not have distinct behavior in this renderer.",
                     );
                 }
                 this._setAliasValue(
