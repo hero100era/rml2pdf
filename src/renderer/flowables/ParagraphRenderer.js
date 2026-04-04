@@ -51,8 +51,8 @@ export class ParagraphRenderer {
                     this.fontRegistry?.resolveFont(
                         style.fontName || "Helvetica",
                     ) ||
-                        style.fontName ||
-                        "Helvetica",
+                    style.fontName ||
+                    "Helvetica",
                 )
                 .fontSize(fontSize);
         } catch {
@@ -593,9 +593,10 @@ export class ParagraphRenderer {
         if (!content) return false;
 
         for (const item of content) {
-            if (item.type !== "text" && item.type !== "lineBreak") {
+            if (item.type !== "text") {
                 if (
                     [
+                        "lineBreak",
                         "bold",
                         "italic",
                         "underline",
@@ -743,7 +744,7 @@ export class ParagraphRenderer {
         this.doc
             .font(
                 this.fontRegistry?.resolveFont(style.fontName) ||
-                    style.fontName,
+                style.fontName,
             )
             .fontSize(style.fontSize);
         this.applyFillColor(color);

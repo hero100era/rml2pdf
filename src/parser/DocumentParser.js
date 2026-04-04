@@ -139,6 +139,9 @@ export class DocumentParser {
             // Merge colors: docinit colors first, then stylesheet colors can override
             doc.colors = { ...doc.colors, ...styleResult.colors };
             doc.fonts = styleResult.fonts;
+            if (styleResult.fontRegistrations) {
+                doc.fontRegistrations.push(...styleResult.fontRegistrations);
+            }
             doc.aliases = styleResult.aliases;
         } else {
             doc.styles = this.styleParser.getDefaultStyles();

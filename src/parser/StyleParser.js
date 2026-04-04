@@ -103,6 +103,7 @@ export class StyleParser {
             boxStyles: {},
             colors: {},
             fonts: {},
+            fontRegistrations: [],
             aliases: {},
         };
 
@@ -216,10 +217,22 @@ export class StyleParser {
 
         let colorValue;
         if (attrs.RGB) {
-            const [r, g, b] = attrs.RGB.split(",").map((s) =>
+            const rgbParts = attrs.RGB.split(",").map((s) =>
                 parseFloat(s.trim()),
             );
-            colorValue = `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
+            if (rgbParts.length >= 3 && rgbParts.every((n) => !isNaN(n))) {
+                const isNormalized = rgbParts.every((n) => n >= 0 && n <= 1);
+                const r = Math.round(
+                    isNormalized ? rgbParts[0] * 255 : rgbParts[0],
+                );
+                const g = Math.round(
+                    isNormalized ? rgbParts[1] * 255 : rgbParts[1],
+                );
+                const b = Math.round(
+                    isNormalized ? rgbParts[2] * 255 : rgbParts[2],
+                );
+                colorValue = `rgb(${r}, ${g}, ${b})`;
+            }
         } else if (attrs.CMYK) {
             const [c, m, y, k] = attrs.CMYK.split(",").map((s) =>
                 parseFloat(s.trim()),
@@ -257,7 +270,7 @@ export class StyleParser {
         if (attrs.italic) variants.italic = attrs.italic;
         if (attrs.boldItalic) variants.boldItalic = attrs.boldItalic;
 
-        // Register each variant
+        // Register each variant as standalone font for direct access
         if (variants.normal) result.fonts[baseName] = { file: variants.normal };
         if (variants.bold)
             result.fonts[`${baseName}-Bold`] = { file: variants.bold };
@@ -267,6 +280,13 @@ export class StyleParser {
             result.fonts[`${baseName}-BoldItalic`] = {
                 file: variants.boldItalic,
             };
+
+        // Also register as a font family to wire up variant resolution
+        result.fontRegistrations.push({
+            type: "family",
+            name: baseName,
+            ...variants,
+        });
     }
 
     parseParaStyle(styleElement, result) {
@@ -515,7 +535,7 @@ export class StyleParser {
                     type: "ROUNDEDCORNERS",
                     radii:
                         rawRadii.length === 0 ||
-                        rawRadii[0].toLowerCase() === "none"
+                            rawRadii[0].toLowerCase() === "none"
                             ? []
                             : rawRadii.map((value) => toPoints(value)),
                 };

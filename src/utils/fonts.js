@@ -87,22 +87,42 @@ export class FontManager {
     registerFontFamily(familyName, variants) {
         const entry = {};
         if (variants.normal) {
-            this.customFonts.set(familyName, { filePath: variants.normal });
+            this.customFonts.set(familyName, {
+                filePath: variants.normal,
+                family: familyName,
+                bold: false,
+                italic: false,
+            });
             entry.normal = familyName;
         }
         if (variants.bold) {
             const name = `${familyName}-Bold`;
-            this.customFonts.set(name, { filePath: variants.bold });
+            this.customFonts.set(name, {
+                filePath: variants.bold,
+                family: familyName,
+                bold: true,
+                italic: false,
+            });
             entry.bold = name;
         }
         if (variants.italic) {
             const name = `${familyName}-Italic`;
-            this.customFonts.set(name, { filePath: variants.italic });
+            this.customFonts.set(name, {
+                filePath: variants.italic,
+                family: familyName,
+                bold: false,
+                italic: true,
+            });
             entry.italic = name;
         }
         if (variants.boldItalic) {
             const name = `${familyName}-BoldItalic`;
-            this.customFonts.set(name, { filePath: variants.boldItalic });
+            this.customFonts.set(name, {
+                filePath: variants.boldItalic,
+                family: familyName,
+                bold: true,
+                italic: true,
+            });
             entry.boldItalic = name;
         }
         this.fontFamilies.set(familyName, entry);
@@ -148,7 +168,7 @@ export class FontManager {
         if (this.fontFamilies.has(fontName)) {
             const variant =
                 this.fontFamilies.get(fontName)[
-                    this.getVariantKey(bold, italic)
+                this.getVariantKey(bold, italic)
                 ];
             if (variant) return variant;
         }

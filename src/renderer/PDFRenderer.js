@@ -353,10 +353,15 @@ export class PDFRenderer {
                                 }
 
                                 if (fs.existsSync(variantPath)) {
+                                    const variantSuffix =
+                                        variant === "boldItalic"
+                                            ? "BoldItalic"
+                                            : variant.charAt(0).toUpperCase() +
+                                            variant.slice(1);
                                     const variantName =
                                         variant === "normal"
                                             ? reg.name
-                                            : `${reg.name}-${variant}`;
+                                            : `${reg.name}-${variantSuffix}`;
                                     doc.registerFont(variantName, variantPath);
                                     variants[variant] = variantPath;
                                 } else {
