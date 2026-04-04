@@ -6,6 +6,7 @@ import { ImageParser } from "./flowables/ImageParser.js";
 import { PreParser } from "./flowables/PreParser.js";
 import { IllustrationParser } from "./flowables/IllustrationParser.js";
 import { ListParser } from "./flowables/ListParser.js";
+import { DEFAULT_MARGIN } from "../utils/constants.js";
 
 /**
  * Registry for flowable parsers to decouple StoryParser from specific implementations
@@ -17,11 +18,20 @@ export class FlowableParserRegistry {
 
         // Initialize sub-parsers
         this.paraParser = new ParagraphParser(storyParser.richTextParser);
-        this.tableParser = new TableParser(storyParser, storyParser.richTextParser, options);
+        this.tableParser = new TableParser(
+            storyParser,
+            storyParser.richTextParser,
+            options,
+        );
         this.imageParser = new ImageParser();
         this.preParser = new PreParser();
-        this.illustrationParser = new IllustrationParser(storyParser.graphicsParser);
-        this.listParser = new ListParser(storyParser, storyParser.richTextParser);
+        this.illustrationParser = new IllustrationParser(
+            storyParser.graphicsParser,
+        );
+        this.listParser = new ListParser(
+            storyParser,
+            storyParser.richTextParser,
+        );
 
         this.registerDefaultParsers();
     }
@@ -39,7 +49,9 @@ export class FlowableParserRegistry {
         this.register("blockTable", (el) => this.tableParser.parse(el));
         this.register("image", (el) => this.imageParser.parse(el));
         this.register("img", (el) => this.imageParser.parse(el));
-        this.register("illustration", (el) => this.illustrationParser.parse(el));
+        this.register("illustration", (el) =>
+            this.illustrationParser.parse(el),
+        );
         this.register("hr", (el) => {
             const attrs = el.$ || {};
             return {
@@ -78,7 +90,7 @@ export class FlowableParserRegistry {
             const attrs = el.$ || {};
             return {
                 type: "condPageBreak",
-                height: toPoints(attrs.height || 72),
+                height: toPoints(attrs.height || DEFAULT_MARGIN),
             };
         });
         this.register("keepTogether", (el) => ({
@@ -174,8 +186,12 @@ export class FlowableParserRegistry {
             return {
                 type: "imageAndFlowables",
                 imageName: attrs.imageName,
-                imageWidth: attrs.imageWidth ? toPoints(attrs.imageWidth) : null,
-                imageHeight: attrs.imageHeight ? toPoints(attrs.imageHeight) : null,
+                imageWidth: attrs.imageWidth
+                    ? toPoints(attrs.imageWidth)
+                    : null,
+                imageHeight: attrs.imageHeight
+                    ? toPoints(attrs.imageHeight)
+                    : null,
                 imageSide: attrs.imageSide || "left",
                 imagePadding: {
                     left: toPoints(attrs.imageLeftPadding || 0),
@@ -188,7 +204,9 @@ export class FlowableParserRegistry {
         });
         this.register("namedString", (el) => {
             const attrs = el.$ || {};
-            const content = this.storyParser.richTextParser.parse(el.$$ || el._text || el._);
+            const content = this.storyParser.richTextParser.parse(
+                el.$$ || el._text || el._,
+            );
             return {
                 type: "namedString",
                 id: attrs.id,
@@ -304,7 +322,9 @@ export class FlowableParserRegistry {
                 type: "link",
                 destination: attrs.destination,
                 url: attrs.url || attrs.href,
-                boxStrokeWidth: attrs.boxStrokeWidth ? toPoints(attrs.boxStrokeWidth) : null,
+                boxStrokeWidth: attrs.boxStrokeWidth
+                    ? toPoints(attrs.boxStrokeWidth)
+                    : null,
                 boxStrokeColor: attrs.boxStrokeColor,
                 boxStrokeDashArray: attrs.boxStrokeDashArray,
                 children: this.storyParser.parseFlowablesFromElement(el),

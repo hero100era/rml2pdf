@@ -20,7 +20,10 @@ export class ImageParser {
             mask: attrs.mask,
             maxWidth: attrs.maxWidth ? toPoints(attrs.maxWidth) : null,
             maxHeight: attrs.maxHeight ? toPoints(attrs.maxHeight) : null,
-            scaleDown: attrs.scaleDown !== undefined ? parseBool(attrs.scaleDown) : null,
+            scaleDown:
+                attrs.scaleDown !== undefined
+                    ? parseBool(attrs.scaleDown)
+                    : null,
         };
     }
 }

@@ -28,7 +28,11 @@ export class PreRenderer {
 
     render(pre, x, y, width, context, pageRenderer = null) {
         const effectiveWidth = this._getPreEffectiveWidth(width, pre);
-        const measurement = this._getPreMeasurement(pre, effectiveWidth, context);
+        const measurement = this._getPreMeasurement(
+            pre,
+            effectiveWidth,
+            context,
+        );
         const naturalHeight = measurement.totalHeight;
         const finalHeight = this._clampPreHeight(pre, naturalHeight);
 
@@ -36,13 +40,19 @@ export class PreRenderer {
             return finalHeight;
         }
 
-        const scaleFactor = this._computePreScaleFactor(finalHeight, naturalHeight);
+        const scaleFactor = this._computePreScaleFactor(
+            finalHeight,
+            naturalHeight,
+        );
         const style = measurement.style;
         const leftIndent = style.leftIndent || 0;
         const rightIndent = style.rightIndent || 0;
         const baseX = x + leftIndent;
         const baseY = y + (style.spaceBefore || 0);
-        const contentWidth = Math.max(effectiveWidth - leftIndent - rightIndent, 0);
+        const contentWidth = Math.max(
+            effectiveWidth - leftIndent - rightIndent,
+            0,
+        );
 
         if (scaleFactor < 1 && naturalHeight > 0) {
             this.doc.save();
@@ -51,7 +61,13 @@ export class PreRenderer {
             this._drawPreContent(0, 0, contentWidth, measurement, context);
             this.doc.restore();
         } else {
-            this._drawPreContent(baseX, baseY, contentWidth, measurement, context);
+            this._drawPreContent(
+                baseX,
+                baseY,
+                contentWidth,
+                measurement,
+                context,
+            );
         }
 
         return finalHeight;
@@ -59,20 +75,28 @@ export class PreRenderer {
 
     calculateHeight(pre, width, context) {
         const effectiveWidth = this._getPreEffectiveWidth(width, pre);
-        const measurement = this._getPreMeasurement(pre, effectiveWidth, context);
+        const measurement = this._getPreMeasurement(
+            pre,
+            effectiveWidth,
+            context,
+        );
         return this._clampPreHeight(pre, measurement.totalHeight);
     }
 
     _getMeasurementDoc() {
         if (!this._measurementDoc) {
             this._measurementDoc = new PDFDocument({ autoFirstPage: true });
-            this.fontRegistry?.registerDocumentFonts(this._measurementDoc, this.diagnostics);
+            this.fontRegistry?.registerDocumentFonts(
+                this._measurementDoc,
+                this.diagnostics,
+            );
         }
         return this._measurementDoc;
     }
 
     _applyMeasurementFont(doc, fontName, fallback = "Helvetica") {
-        const resolved = this.fontRegistry?.resolveFont(fontName) || fontName || fallback;
+        const resolved =
+            this.fontRegistry?.resolveFont(fontName) || fontName || fallback;
         try {
             doc.font(resolved);
         } catch {
@@ -80,11 +104,11 @@ export class PreRenderer {
                 this._measurementFontWarnings.add(resolved);
                 if (this.diagnostics?.warn) {
                     this.diagnostics.warn(
-                        `[PreRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`
+                        `[PreRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`,
                     );
                 } else {
                     console.warn(
-                        `[PreRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`
+                        `[PreRenderer] Warning: measurement font "${resolved}" unavailable; falling back to ${fallback}.`,
                     );
                 }
             }
@@ -102,22 +126,52 @@ export class PreRenderer {
     _getPreMeasurement(pre, width, context) {
         const style = this.resolveStyle(pre, context);
         const borderWidth = style.borderWidth || 0;
-        const borderTopWidth = style.borderTopWidth !== undefined ? style.borderTopWidth : borderWidth;
-        const borderBottomWidth = style.borderBottomWidth !== undefined ? style.borderBottomWidth : borderWidth;
-        const borderLeftWidth = style.borderLeftWidth !== undefined ? style.borderLeftWidth : borderWidth;
-        const borderRightWidth = style.borderRightWidth !== undefined ? style.borderRightWidth : borderWidth;
+        const borderTopWidth =
+            style.borderTopWidth !== undefined
+                ? style.borderTopWidth
+                : borderWidth;
+        const borderBottomWidth =
+            style.borderBottomWidth !== undefined
+                ? style.borderBottomWidth
+                : borderWidth;
+        const borderLeftWidth =
+            style.borderLeftWidth !== undefined
+                ? style.borderLeftWidth
+                : borderWidth;
+        const borderRightWidth =
+            style.borderRightWidth !== undefined
+                ? style.borderRightWidth
+                : borderWidth;
         const padding = style.borderPadding || 0;
 
-        const linesData = this._measurePreLines(pre, Math.max(
-            Math.max(width - (style.leftIndent || 0) - (style.rightIndent || 0), 0)
-                - (padding * 2) - borderLeftWidth - borderRightWidth,
-            0
-        ), style);
+        const linesData = this._measurePreLines(
+            pre,
+            Math.max(
+                Math.max(
+                    width - (style.leftIndent || 0) - (style.rightIndent || 0),
+                    0,
+                ) -
+                    padding * 2 -
+                    borderLeftWidth -
+                    borderRightWidth,
+                0,
+            ),
+            style,
+        );
 
-        const hasAnyVisibleBorder = style.backColor || borderWidth > 0 || borderTopWidth > 0 || borderBottomWidth > 0 || borderLeftWidth > 0 || borderRightWidth > 0;
-        const extraVertical = hasAnyVisibleBorder ? (padding * 2) + borderTopWidth + borderBottomWidth : 0;
+        const hasAnyVisibleBorder =
+            style.backColor ||
+            borderWidth > 0 ||
+            borderTopWidth > 0 ||
+            borderBottomWidth > 0 ||
+            borderLeftWidth > 0 ||
+            borderRightWidth > 0;
+        const extraVertical = hasAnyVisibleBorder
+            ? padding * 2 + borderTopWidth + borderBottomWidth
+            : 0;
         const drawHeight = linesData.totalTextHeight + extraVertical;
-        const totalHeight = (style.spaceBefore || 0) + drawHeight + (style.spaceAfter || 0);
+        const totalHeight =
+            (style.spaceBefore || 0) + drawHeight + (style.spaceAfter || 0);
 
         const measurement = {
             style,
@@ -159,7 +213,10 @@ export class PreRenderer {
         measureDoc.fontSize(fontSize);
 
         for (const line of lines) {
-            const h = measureDoc.heightOfString(line, { width: Math.max(textWidth, 0), lineBreak: false });
+            const h = measureDoc.heightOfString(line, {
+                width: Math.max(textWidth, 0),
+                lineBreak: false,
+            });
             const actualH = Math.max(leading, h);
             lineHeights.push(actualH);
             totalTextHeight += actualH;
@@ -190,7 +247,8 @@ export class PreRenderer {
     }
 
     _drawPreContent(x, y, availableWidth, measurement, context) {
-        const { style, borders, lines, lineHeights, textWidth, drawHeight } = measurement;
+        const { style, borders, lines, lineHeights, textWidth, drawHeight } =
+            measurement;
         const padding = borders.padding;
         const rectHeight = drawHeight;
         const boxWidth = availableWidth;
@@ -200,24 +258,43 @@ export class PreRenderer {
             const backColor = parseColor(style.backColor, context?.colors);
             this.applyFillColor(backColor);
             if (style.borderRadius) {
-                this.doc.roundedRect(x, y, boxWidth, rectHeight, style.borderRadius).fill();
+                this.doc
+                    .roundedRect(x, y, boxWidth, rectHeight, style.borderRadius)
+                    .fill();
             } else {
                 this.doc.rect(x, y, boxWidth, rectHeight).fill();
             }
             this.doc.restore();
         }
 
-        const hasAnyBorder = style.borderWidth || borders.top > 0 || borders.bottom > 0 || borders.left > 0 || borders.right > 0;
+        const hasAnyBorder =
+            style.borderWidth ||
+            borders.top > 0 ||
+            borders.bottom > 0 ||
+            borders.left > 0 ||
+            borders.right > 0;
         if (hasAnyBorder) {
             this.doc.save();
-            const borderColor = parseColor(style.borderColor || "black", context?.colors);
+            const borderColor = parseColor(
+                style.borderColor || "black",
+                context?.colors,
+            );
             this.applyStrokeColor(borderColor);
-            this.doc.lineWidth(style.borderWidth || borders.top || borders.bottom || borders.left || borders.right);
+            this.doc.lineWidth(
+                style.borderWidth ||
+                    borders.top ||
+                    borders.bottom ||
+                    borders.left ||
+                    borders.right,
+            );
             this.doc.rect(x, y, boxWidth, rectHeight).stroke();
             this.doc.restore();
         }
 
-        const textColor = parseColor(style.textColor || "black", context?.colors);
+        const textColor = parseColor(
+            style.textColor || "black",
+            context?.colors,
+        );
         this.applyFillColor(textColor);
 
         const textX = x + borders.left + padding;
@@ -225,18 +302,26 @@ export class PreRenderer {
 
         this.doc.save();
         this.doc
-            .font(this.fontRegistry?.resolveFont(style.fontName || "Courier") || style.fontName || "Courier")
+            .font(
+                this.fontRegistry?.resolveFont(style.fontName || "Courier") ||
+                    style.fontName ||
+                    "Courier",
+            )
             .fontSize(style.fontSize || 9);
         const entryCount = Math.min(lines.length, lineHeights.length);
         for (let i = 0; i < entryCount; i++) {
-            this.doc.text(lines[i], textX, textY, { width: textWidth, lineBreak: true });
+            this.doc.text(lines[i], textX, textY, {
+                width: textWidth,
+                lineBreak: true,
+            });
             textY += lineHeights[i];
         }
         this.doc.restore();
     }
 
     resolveStyle(pre, context) {
-        const baseStyle = context.styles?.[pre.style] || context.styles?.Code || {};
+        const baseStyle =
+            context.styles?.[pre.style] || context.styles?.Code || {};
         return {
             ...baseStyle,
             fontName: pre.fontName || baseStyle.fontName,

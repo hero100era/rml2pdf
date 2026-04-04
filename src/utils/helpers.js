@@ -14,13 +14,13 @@ import { getDiagnostics } from "../runtime/Diagnostics.js";
  * @returns {boolean} True if inside, false otherwise
  */
 export function isPathInside(basePath, targetPath) {
-  const resolvedBasePath = path.resolve(basePath);
-  const resolvedTargetPath = path.resolve(targetPath);
-  const relative = path.relative(resolvedBasePath, resolvedTargetPath);
-  return (
-    relative === "" ||
-    (!relative.startsWith("..") && !path.isAbsolute(relative))
-  );
+    const resolvedBasePath = path.resolve(basePath);
+    const resolvedTargetPath = path.resolve(targetPath);
+    const relative = path.relative(resolvedBasePath, resolvedTargetPath);
+    return (
+        relative === "" ||
+        (!relative.startsWith("..") && !path.isAbsolute(relative))
+    );
 }
 
 /**
@@ -33,8 +33,8 @@ export function isPathInside(basePath, targetPath) {
  * @returns {Array} An array containing the value or an empty array
  */
 export function ensureArray(value) {
-  if (!value) return [];
-  return Array.isArray(value) ? value : [value];
+    if (!value) return [];
+    return Array.isArray(value) ? value : [value];
 }
 
 /**
@@ -46,10 +46,10 @@ export function ensureArray(value) {
  * @returns {boolean} The parsed boolean value
  */
 export function parseBool(value, defaultValue = false) {
-  if (value === undefined || value === null) return defaultValue;
-  if (typeof value === "boolean") return value;
-  const str = String(value).toLowerCase().trim();
-  return str === "true" || str === "yes" || str === "1" || str === "on";
+    if (value === undefined || value === null) return defaultValue;
+    if (typeof value === "boolean") return value;
+    const str = String(value).toLowerCase().trim();
+    return str === "true" || str === "yes" || str === "1" || str === "on";
 }
 
 /**
@@ -62,14 +62,14 @@ export function parseBool(value, defaultValue = false) {
  * @returns {*} The attribute value or default value
  */
 export function getAttr(element, name, defaultValue = null) {
-  if (!element || typeof name !== "string") return defaultValue;
-  if (element.$ && Object.prototype.hasOwnProperty.call(element.$, name)) {
-    return element.$[name];
-  }
-  if (Object.prototype.hasOwnProperty.call(element, name)) {
-    return element[name];
-  }
-  return defaultValue;
+    if (!element || typeof name !== "string") return defaultValue;
+    if (element.$ && Object.prototype.hasOwnProperty.call(element.$, name)) {
+        return element.$[name];
+    }
+    if (Object.prototype.hasOwnProperty.call(element, name)) {
+        return element[name];
+    }
+    return defaultValue;
 }
 
 /**
@@ -80,32 +80,32 @@ export function getAttr(element, name, defaultValue = null) {
  * @returns {string} The concatenated text content
  */
 export function getTextContent(element) {
-  if (typeof element === "string") return element;
-  if (!element) return "";
+    if (typeof element === "string") return element;
+    if (!element) return "";
 
-  // If we have children array ($$), use it exclusively to preserve order and tags
-  if (element.$$) {
-    let text = "";
-    for (const child of element.$$) {
-      const name = child["#name"];
-      if (name === "__text__") {
-        text += child._text || child._ || "";
-      } else if (name === "pageNumber" || name === "pageCount") {
-        text += `<${name}/>`;
-      } else {
-        // For other elements (like formatting tags), get their text content
-        text += getTextContent(child);
-      }
+    // If we have children array ($$), use it exclusively to preserve order and tags
+    if (element.$$) {
+        let text = "";
+        for (const child of element.$$) {
+            const name = child["#name"];
+            if (name === "__text__") {
+                text += child._text || child._ || "";
+            } else if (name === "pageNumber" || name === "pageCount") {
+                text += `<${name}/>`;
+            } else {
+                // For other elements (like formatting tags), get their text content
+                text += getTextContent(child);
+            }
+        }
+        return text;
     }
+
+    // Fallback to simple text properties if no children array
+    let text = "";
+    if (element._text) text += element._text;
+    if (element._) text += element._;
+
     return text;
-  }
-
-  // Fallback to simple text properties if no children array
-  let text = "";
-  if (element._text) text += element._text;
-  if (element._) text += element._;
-
-  return text;
 }
 
 /**
@@ -118,26 +118,26 @@ export function getTextContent(element) {
  * @returns {Object} A new object containing the merged properties
  */
 export function deepMerge(target, source) {
-  const result = { ...target };
+    const result = { ...target };
 
-  if (!source) return result;
+    if (!source) return result;
 
-  for (const key of Object.keys(source)) {
-    const sourceValue = source[key];
-    if (sourceValue !== undefined) {
-      if (
-        sourceValue !== null &&
-        typeof sourceValue === "object" &&
-        !Array.isArray(sourceValue)
-      ) {
-        result[key] = deepMerge(result[key] || {}, sourceValue);
-      } else {
-        result[key] = sourceValue;
-      }
+    for (const key of Object.keys(source)) {
+        const sourceValue = source[key];
+        if (sourceValue !== undefined) {
+            if (
+                sourceValue !== null &&
+                typeof sourceValue === "object" &&
+                !Array.isArray(sourceValue)
+            ) {
+                result[key] = deepMerge(result[key] || {}, sourceValue);
+            } else {
+                result[key] = sourceValue;
+            }
+        }
     }
-  }
 
-  return result;
+    return result;
 }
 
 /**
@@ -148,16 +148,16 @@ export function deepMerge(target, source) {
  * @returns {Function} A logger function
  */
 export function createLogger(prefix, enabled = false, options = {}) {
-  const diagnostics = getDiagnostics(options);
-  return (...args) => {
-    if (enabled) {
-      if (diagnostics?.debug) {
-        diagnostics.debug(prefix, ...args);
-      } else {
-        console.log(`[${prefix}]`, ...args);
-      }
-    }
-  };
+    const diagnostics = getDiagnostics(options);
+    return (...args) => {
+        if (enabled) {
+            if (diagnostics?.debug) {
+                diagnostics.debug(prefix, ...args);
+            } else {
+                console.log(`[${prefix}]`, ...args);
+            }
+        }
+    };
 }
 
 /**
@@ -170,20 +170,23 @@ export function createLogger(prefix, enabled = false, options = {}) {
  * @returns {string} The string with placeholders replaced
  */
 export function replacePlaceholders(text, context = {}) {
-  if (!text) return "";
+    if (!text) return "";
 
-  const pageCount = context.pageCount !== null && context.pageCount !== undefined && context.pageCount !== 0
-    ? String(context.pageCount)
-    : "?";
+    const pageCount =
+        context.pageCount !== null &&
+        context.pageCount !== undefined &&
+        context.pageCount !== 0
+            ? String(context.pageCount)
+            : "?";
 
-  return text
-    .replace(/\{\{pageNumber\}\}/g, String(context.pageNumber || 1))
-    .replace(/\{\{pageCount\}\}/g, pageCount)
-    .replace(/<pageNumber\s*\/?>/gi, String(context.pageNumber || 1))
-    .replace(/<pageCount\s*\/?>/gi, pageCount)
-    .replace(/\{\{(\w+)\}\}/g, (match, name) => {
-      return context.aliases?.[name] || match;
-    });
+    return text
+        .replace(/\{\{pageNumber\}\}/g, String(context.pageNumber || 1))
+        .replace(/\{\{pageCount\}\}/g, pageCount)
+        .replace(/<pageNumber\s*\/?>/gi, String(context.pageNumber || 1))
+        .replace(/<pageCount\s*\/?>/gi, pageCount)
+        .replace(/\{\{(\w+)\}\}/g, (match, name) => {
+            return context.aliases?.[name] || match;
+        });
 }
 
 /**
@@ -193,7 +196,7 @@ export function replacePlaceholders(text, context = {}) {
  * @returns {string} The normalized text
  */
 export function normalizeWhitespace(text) {
-  if (!text) return "";
-  // Replace all whitespace sequences (including \r, \n, \t) with a single space
-  return text.replace(/\s+/g, " ");
+    if (!text) return "";
+    // Replace all whitespace sequences (including \r, \n, \t) with a single space
+    return text.replace(/\s+/g, " ");
 }

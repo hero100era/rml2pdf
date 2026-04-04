@@ -81,10 +81,22 @@ export class TableParser {
             align: attrs.align,
             valign: attrs.vAlign || attrs.valign,
             background: attrs.background,
-            leftPadding: attrs.leftPadding != null ? toPoints(attrs.leftPadding) : undefined,
-            rightPadding: attrs.rightPadding != null ? toPoints(attrs.rightPadding) : undefined,
-            topPadding: attrs.topPadding != null ? toPoints(attrs.topPadding) : undefined,
-            bottomPadding: attrs.bottomPadding != null ? toPoints(attrs.bottomPadding) : undefined,
+            leftPadding:
+                attrs.leftPadding != null
+                    ? toPoints(attrs.leftPadding)
+                    : undefined,
+            rightPadding:
+                attrs.rightPadding != null
+                    ? toPoints(attrs.rightPadding)
+                    : undefined,
+            topPadding:
+                attrs.topPadding != null
+                    ? toPoints(attrs.topPadding)
+                    : undefined,
+            bottomPadding:
+                attrs.bottomPadding != null
+                    ? toPoints(attrs.bottomPadding)
+                    : undefined,
         };
     }
 
@@ -94,23 +106,33 @@ export class TableParser {
 
         const flushGraphics = () => {
             if (pendingGraphics.length === 0) return;
-            content.push(this.createGraphicsCellFlowable(pendingGraphics.splice(0)));
+            content.push(
+                this.createGraphicsCellFlowable(pendingGraphics.splice(0)),
+            );
         };
 
         for (const child of ensureArray(cell.$$)) {
             const tagName = child?.["#name"];
             if (!tagName || tagName === "__text__") continue;
 
-            const parsedFlowable = this.storyParser.parseFlowable(tagName, child);
+            const parsedFlowable = this.storyParser.parseFlowable(
+                tagName,
+                child,
+            );
             if (parsedFlowable) {
                 flushGraphics();
                 content.push(...this.normalizeParsedItems(parsedFlowable));
                 continue;
             }
 
-            const parsedGraphic = this.storyParser.graphicsParser?.parseElement(tagName, child);
+            const parsedGraphic = this.storyParser.graphicsParser?.parseElement(
+                tagName,
+                child,
+            );
             if (parsedGraphic) {
-                pendingGraphics.push(...this.normalizeParsedItems(parsedGraphic));
+                pendingGraphics.push(
+                    ...this.normalizeParsedItems(parsedGraphic),
+                );
                 continue;
             }
 
@@ -168,8 +190,10 @@ export class TableParser {
         for (const graphic of graphics) {
             const x = graphic.x || 0;
             const y = graphic.y || 0;
-            const width = graphic.width || graphic.size || graphic.boxWidth || 0;
-            const height = graphic.height || graphic.size || graphic.boxHeight || 0;
+            const width =
+                graphic.width || graphic.size || graphic.boxWidth || 0;
+            const height =
+                graphic.height || graphic.size || graphic.boxHeight || 0;
 
             maxX = Math.max(maxX, x + width);
             maxY = Math.max(maxY, y + height);
@@ -190,7 +214,8 @@ export class TableParser {
             const cells = [...ensureArray(tr.td), ...ensureArray(tr.th)];
 
             for (const cell of cells) {
-                const text = typeof cell === "string" ? cell : getTextContent(cell);
+                const text =
+                    typeof cell === "string" ? cell : getTextContent(cell);
                 row.push({
                     content: [
                         {

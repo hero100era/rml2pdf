@@ -20,7 +20,11 @@ export class PDFRenderer {
         };
         this.renderContext = getRenderContext(this.options);
         this.options.renderContext = this.renderContext;
-        this.log = createLogger("PDFRenderer", this.options.debug, this.options);
+        this.log = createLogger(
+            "PDFRenderer",
+            this.options.debug,
+            this.options,
+        );
     }
 
     /**
@@ -146,11 +150,10 @@ export class PDFRenderer {
         const dummyDoc = this.createDocument();
         this.registerFonts(dummyDoc);
 
-        const pageRenderer = new PageRenderer(
-            dummyDoc,
-            this.parsedDoc,
-            { ...this.options, dryRun: true },
-        );
+        const pageRenderer = new PageRenderer(dummyDoc, this.parsedDoc, {
+            ...this.options,
+            dryRun: true,
+        });
 
         // Start first page
         await pageRenderer.startNewPage();
@@ -174,8 +177,7 @@ export class PDFRenderer {
             defaultTemplateName = this.parsedDoc.storyOptions.firstPageTemplate;
         }
 
-        const template =
-            this.parsedDoc.templates[defaultTemplateName];
+        const template = this.parsedDoc.templates[defaultTemplateName];
         const pageSize = template?.pageSize || [595, 842];
 
         const options = {
@@ -198,7 +200,10 @@ export class PDFRenderer {
 
     _flowableKeepWithNext(element) {
         if (!element) return false;
-        if (element.keepWithNext !== undefined && element.keepWithNext !== null) {
+        if (
+            element.keepWithNext !== undefined &&
+            element.keepWithNext !== null
+        ) {
             return Boolean(element.keepWithNext);
         }
 
@@ -217,14 +222,17 @@ export class PDFRenderer {
         for (let i = 0; i < story.length; i++) {
             const group = [story[i]];
 
-            while (i < story.length - 1 && this._flowableKeepWithNext(story[i])) {
+            while (
+                i < story.length - 1 &&
+                this._flowableKeepWithNext(story[i])
+            ) {
                 group.push(story[++i]);
             }
 
             batched.push(
                 group.length === 1
                     ? group[0]
-                    : { type: "keepTogether", children: group }
+                    : { type: "keepTogether", children: group },
             );
         }
 
@@ -246,8 +254,14 @@ export class PDFRenderer {
 
                 // Check for path confinement
                 if (!isPathInside(this.options.basePath, fontPath)) {
-                    this.log(`Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`);
-                    missingFonts.push({ name, path: fontPath, source: "stylesheet (restricted)" });
+                    this.log(
+                        `Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`,
+                    );
+                    missingFonts.push({
+                        name,
+                        path: fontPath,
+                        source: "stylesheet (restricted)",
+                    });
                     continue;
                 }
 
@@ -255,7 +269,11 @@ export class PDFRenderer {
                     doc.registerFont(name, fontPath);
                     fontRegistry.registerFont(name, fontPath);
                 } else {
-                    missingFonts.push({ name, path: fontPath, source: "stylesheet" });
+                    missingFonts.push({
+                        name,
+                        path: fontPath,
+                        source: "stylesheet",
+                    });
                 }
             } catch (e) {
                 this.log(`Error registering font ${name}:`, e);
@@ -269,13 +287,22 @@ export class PDFRenderer {
                     if (reg.type === "ttf" && reg.faceName && reg.fileName) {
                         let fontPath = reg.fileName;
                         if (!path.isAbsolute(fontPath)) {
-                            fontPath = path.join(this.options.basePath, fontPath);
+                            fontPath = path.join(
+                                this.options.basePath,
+                                fontPath,
+                            );
                         }
 
                         // Check for path confinement
                         if (!isPathInside(this.options.basePath, fontPath)) {
-                            this.log(`Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`);
-                            missingFonts.push({ name: reg.faceName, path: fontPath, source: "docinit (restricted)" });
+                            this.log(
+                                `Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`,
+                            );
+                            missingFonts.push({
+                                name: reg.faceName,
+                                path: fontPath,
+                                source: "docinit (restricted)",
+                            });
                             continue;
                         }
 
@@ -283,32 +310,61 @@ export class PDFRenderer {
                             doc.registerFont(reg.faceName, fontPath);
                             fontRegistry.registerFont(reg.faceName, fontPath);
                         } else {
-                            missingFonts.push({ name: reg.faceName, path: fontPath, source: "docinit" });
+                            missingFonts.push({
+                                name: reg.faceName,
+                                path: fontPath,
+                                source: "docinit",
+                            });
                         }
                     } else if (reg.type === "family" && reg.name) {
                         // Register font family with variants
                         const variants = {};
-                        for (const variant of ["normal", "bold", "italic", "boldItalic"]) {
+                        for (const variant of [
+                            "normal",
+                            "bold",
+                            "italic",
+                            "boldItalic",
+                        ]) {
                             if (reg[variant]) {
                                 let variantPath = reg[variant];
                                 if (!path.isAbsolute(variantPath)) {
-                                    variantPath = path.join(this.options.basePath, variantPath);
+                                    variantPath = path.join(
+                                        this.options.basePath,
+                                        variantPath,
+                                    );
                                 }
 
                                 // Check for path confinement
-                                if (!isPathInside(this.options.basePath, variantPath)) {
-                                    this.log(`Security Warning: Font variant path ${variantPath} is outside the base path and will be skipped.`);
-                                    missingFonts.push({ name: `${reg.name} (${variant})`, path: variantPath, source: "docinit family (restricted)" });
+                                if (
+                                    !isPathInside(
+                                        this.options.basePath,
+                                        variantPath,
+                                    )
+                                ) {
+                                    this.log(
+                                        `Security Warning: Font variant path ${variantPath} is outside the base path and will be skipped.`,
+                                    );
+                                    missingFonts.push({
+                                        name: `${reg.name} (${variant})`,
+                                        path: variantPath,
+                                        source: "docinit family (restricted)",
+                                    });
                                     continue;
                                 }
 
                                 if (fs.existsSync(variantPath)) {
                                     const variantName =
-                                        variant === "normal" ? reg.name : `${reg.name}-${variant}`;
+                                        variant === "normal"
+                                            ? reg.name
+                                            : `${reg.name}-${variant}`;
                                     doc.registerFont(variantName, variantPath);
                                     variants[variant] = variantPath;
                                 } else {
-                                    missingFonts.push({ name: `${reg.name} (${variant})`, path: variantPath, source: "docinit family" });
+                                    missingFonts.push({
+                                        name: `${reg.name} (${variant})`,
+                                        path: variantPath,
+                                        source: "docinit family",
+                                    });
                                 }
                             }
                         }
@@ -328,10 +384,15 @@ export class PDFRenderer {
         if (this.parsedDoc.fontMappings) {
             for (const mapping of this.parsedDoc.fontMappings) {
                 try {
-                    fontRegistry.registerFont(mapping.psName, null, mapping.faceName, {
-                        bold: mapping.bold === 1,
-                        italic: mapping.italic === 1,
-                    });
+                    fontRegistry.registerFont(
+                        mapping.psName,
+                        null,
+                        mapping.faceName,
+                        {
+                            bold: mapping.bold === 1,
+                            italic: mapping.italic === 1,
+                        },
+                    );
                 } catch (e) {
                     this.log("Error in font mapping:", e);
                 }
@@ -340,15 +401,21 @@ export class PDFRenderer {
 
         // Log missing fonts as a group if any
         if (missingFonts.length > 0) {
-            const fontList = missingFonts.map(f => `  - ${f.name}: ${f.path} (from ${f.source})`).join("\n");
-            diagnostics.warn(`[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`);
+            const fontList = missingFonts
+                .map((f) => `  - ${f.name}: ${f.path} (from ${f.source})`)
+                .join("\n");
+            diagnostics.warn(
+                `[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`,
+            );
         }
 
         if (unsupportedRegistrations.length > 0) {
             const registrationList = unsupportedRegistrations
                 .map((reg) => `  - ${reg.type}: ${JSON.stringify(reg)}`)
                 .join("\n");
-            diagnostics.warn(`[PDFRenderer] Warning: The following font registrations are parsed but not supported by this renderer:\n${registrationList}`);
+            diagnostics.warn(
+                `[PDFRenderer] Warning: The following font registrations are parsed but not supported by this renderer:\n${registrationList}`,
+            );
         }
     }
 }

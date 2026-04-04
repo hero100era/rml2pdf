@@ -297,10 +297,14 @@ export class StyleParser {
             style.bulletIndent = toPoints(attrs.bulletIndent);
         if (attrs.bulletColor) style.bulletColor = attrs.bulletColor;
         if (attrs.borderWidth) style.borderWidth = toPoints(attrs.borderWidth);
-        if (attrs.borderLeftWidth) style.borderLeftWidth = toPoints(attrs.borderLeftWidth);
-        if (attrs.borderRightWidth) style.borderRightWidth = toPoints(attrs.borderRightWidth);
-        if (attrs.borderTopWidth) style.borderTopWidth = toPoints(attrs.borderTopWidth);
-        if (attrs.borderBottomWidth) style.borderBottomWidth = toPoints(attrs.borderBottomWidth);
+        if (attrs.borderLeftWidth)
+            style.borderLeftWidth = toPoints(attrs.borderLeftWidth);
+        if (attrs.borderRightWidth)
+            style.borderRightWidth = toPoints(attrs.borderRightWidth);
+        if (attrs.borderTopWidth)
+            style.borderTopWidth = toPoints(attrs.borderTopWidth);
+        if (attrs.borderBottomWidth)
+            style.borderBottomWidth = toPoints(attrs.borderBottomWidth);
         if (attrs.borderColor) style.borderColor = attrs.borderColor;
         if (attrs.borderPadding)
             style.borderPadding = toPoints(attrs.borderPadding);
@@ -509,9 +513,11 @@ export class StyleParser {
                     .filter((value) => value.length > 0);
                 return {
                     type: "ROUNDEDCORNERS",
-                    radii: rawRadii.length === 0 || rawRadii[0].toLowerCase() === "none"
-                        ? []
-                        : rawRadii.map((value) => toPoints(value)),
+                    radii:
+                        rawRadii.length === 0 ||
+                        rawRadii[0].toLowerCase() === "none"
+                            ? []
+                            : rawRadii.map((value) => toPoints(value)),
                 };
             }
 
@@ -535,9 +541,13 @@ export class StyleParser {
                 // Parse color list for alternating row backgrounds
                 const rowColors = [];
                 if (attrs.colorNames) {
-                    rowColors.push(...attrs.colorNames.split(/[;\s]+/).filter((c) => c));
+                    rowColors.push(
+                        ...attrs.colorNames.split(/[;\s]+/).filter((c) => c),
+                    );
                 } else if (attrs.colors) {
-                    rowColors.push(...attrs.colors.split(/[;\s]+/).filter((c) => c));
+                    rowColors.push(
+                        ...attrs.colors.split(/[;\s]+/).filter((c) => c),
+                    );
                 }
                 return {
                     type: "ROWBACKGROUND",
@@ -551,9 +561,13 @@ export class StyleParser {
                 // Parse color list for alternating column backgrounds
                 const colColors = [];
                 if (attrs.colorNames) {
-                    colColors.push(...attrs.colorNames.split(/[;\s]+/).filter((c) => c));
+                    colColors.push(
+                        ...attrs.colorNames.split(/[;\s]+/).filter((c) => c),
+                    );
                 } else if (attrs.colors) {
-                    colColors.push(...attrs.colors.split(/[;\s]+/).filter((c) => c));
+                    colColors.push(
+                        ...attrs.colors.split(/[;\s]+/).filter((c) => c),
+                    );
                 }
                 return {
                     type: "COLBACKGROUND",

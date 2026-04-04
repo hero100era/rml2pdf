@@ -16,7 +16,10 @@ export class PreParser {
             dedent: parseBool(attrs.dedent, true),
             maxWidth: attrs.maxWidth ? toPoints(attrs.maxWidth) : null,
             maxHeight: attrs.maxHeight ? toPoints(attrs.maxHeight) : null,
-            scaleDown: attrs.scaleDown !== undefined ? parseBool(attrs.scaleDown) : null,
+            scaleDown:
+                attrs.scaleDown !== undefined
+                    ? parseBool(attrs.scaleDown)
+                    : null,
         };
     }
 

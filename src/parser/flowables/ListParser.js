@@ -30,7 +30,11 @@ export class ListParser {
         const items = [];
 
         // Manual check for li elements since ensureArray is usually for property access
-        const liList = element.li ? (Array.isArray(element.li) ? element.li : [element.li]) : [];
+        const liList = element.li
+            ? Array.isArray(element.li)
+                ? element.li
+                : [element.li]
+            : [];
 
         for (const li of liList) {
             const liAttrs = li.$ || {};

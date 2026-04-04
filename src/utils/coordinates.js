@@ -21,7 +21,7 @@ export const MM_TO_POINTS = 2.83464567;
  * @returns {number} Y position in PDF coordinates (from top)
  */
 export function rmlToPdfY(rmlY, pageHeight) {
-  return pageHeight - rmlY;
+    return pageHeight - rmlY;
 }
 
 /**
@@ -31,7 +31,7 @@ export function rmlToPdfY(rmlY, pageHeight) {
  * @returns {number} Y position in RML coordinates (from bottom)
  */
 export function pdfToRmlY(pdfY, pageHeight) {
-  return pageHeight - pdfY;
+    return pageHeight - pdfY;
 }
 
 /**
@@ -44,12 +44,12 @@ export function pdfToRmlY(pdfY, pageHeight) {
  * @returns {{x: number, y: number, width: number, height: number}} Rectangle in PDF coordinates
  */
 export function transformRect(x, rmlY, width, height, pageHeight) {
-  return {
-    x: x,
-    y: pageHeight - rmlY - height,
-    width: width,
-    height: height,
-  };
+    return {
+        x: x,
+        y: pageHeight - rmlY - height,
+        width: width,
+        height: height,
+    };
 }
 
 /**
@@ -59,7 +59,7 @@ export function transformRect(x, rmlY, width, height, pageHeight) {
  * @returns {function(number): number} Transformer function that takes rmlY and returns pdfY
  */
 export function createYTransformer(pageHeight) {
-  return (rmlY) => pageHeight - rmlY;
+    return (rmlY) => pageHeight - rmlY;
 }
 
 /**
@@ -71,7 +71,7 @@ export function createYTransformer(pageHeight) {
  * @returns {number} Y position for text baseline in PDF coordinates
  */
 export function getTextBaselineY(rmlY, pageHeight, fontSize, ascent = null) {
-  const pdfY = rmlToPdfY(rmlY, pageHeight);
-  const effectiveAscent = ascent ?? fontSize * 0.8;
-  return pdfY - effectiveAscent;
+    const pdfY = rmlToPdfY(rmlY, pageHeight);
+    const effectiveAscent = ascent ?? fontSize * 0.8;
+    return pdfY - effectiveAscent;
 }

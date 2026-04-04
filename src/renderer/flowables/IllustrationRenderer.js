@@ -9,7 +9,7 @@ export class IllustrationRenderer extends GraphicsContainerRenderer {
         super(pdfDoc, options);
     }
 
-  async render(illustration, x, y, width, context, pageRenderer = null) {
+    async render(illustration, x, y, width, context, pageRenderer = null) {
         const {
             height: illustrationHeight,
             spaceBefore,
@@ -22,15 +22,25 @@ export class IllustrationRenderer extends GraphicsContainerRenderer {
         }
 
         const illustrationWidth = illustration.width || 100;
-        const drawX = this.getAlignedX(x, width, illustrationWidth, illustration.align);
+        const drawX = this.getAlignedX(
+            x,
+            width,
+            illustrationWidth,
+            illustration.align,
+        );
         const drawY = y + spaceBefore;
 
         if (illustration.borderStrokeWidth) {
             this.doc.save();
-            const borderColor = parseColor(illustration.borderStrokeColor || "black", context.colors);
+            const borderColor = parseColor(
+                illustration.borderStrokeColor || "black",
+                context.colors,
+            );
             this.graphicsRenderer.applyStrokeColor(borderColor);
             this.doc.lineWidth(illustration.borderStrokeWidth);
-            this.doc.rect(drawX, drawY, illustrationWidth, illustrationHeight).stroke();
+            this.doc
+                .rect(drawX, drawY, illustrationWidth, illustrationHeight)
+                .stroke();
             this.doc.restore();
         }
 
@@ -41,13 +51,17 @@ export class IllustrationRenderer extends GraphicsContainerRenderer {
             illustrationWidth,
             illustrationHeight,
             context,
-            pageRenderer
+            pageRenderer,
         );
 
         return spaceBefore + illustrationHeight + spaceAfter;
     }
 
-  calculateHeight(illustration, _width, _context) {
-        return (illustration.spaceBefore || 0) + (illustration.height || 100) + (illustration.spaceAfter || 0);
-  }
+    calculateHeight(illustration, _width, _context) {
+        return (
+            (illustration.spaceBefore || 0) +
+            (illustration.height || 100) +
+            (illustration.spaceAfter || 0)
+        );
+    }
 }

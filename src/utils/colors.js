@@ -164,7 +164,7 @@ export function parseColor(color, customColors = {}) {
     // Use case-insensitive lookup
     const lowerStr = str.toLowerCase();
     const customColorKey = Object.keys(customColors).find(
-        (key) => key.toLowerCase() === lowerStr
+        (key) => key.toLowerCase() === lowerStr,
     );
     if (customColorKey) {
         return parseColor(customColors[customColorKey], customColors);
@@ -213,7 +213,9 @@ export function parseColor(color, customColors = {}) {
 
     // Parse rgb(r, g, b) or rgba(r, g, b, a) format
     if (str.startsWith("rgb")) {
-        const match = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+        const match = str.match(
+            /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+        );
         if (match) {
             const rStr = match[1];
             const gStr = match[2];
@@ -226,7 +228,8 @@ export function parseColor(color, customColors = {}) {
             // We check if any component has a decimal point.
             // IMPORTANT: We only check the RGB components (match[1-3]),
             // as the alpha channel in RGBA often has a decimal point.
-            const hasDecimals = rStr.includes(".") || gStr.includes(".") || bStr.includes(".");
+            const hasDecimals =
+                rStr.includes(".") || gStr.includes(".") || bStr.includes(".");
             const isNormalized = (r <= 1 && g <= 1 && b <= 1) || hasDecimals;
 
             const rVal = isNormalized ? Math.round(r * 255) : r;
@@ -234,10 +237,17 @@ export function parseColor(color, customColors = {}) {
             const bVal = isNormalized ? Math.round(b * 255) : b;
             // Check for alpha in rgba
             if (str.startsWith("rgba")) {
-                const alphaMatch = str.match(/rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)/);
+                const alphaMatch = str.match(
+                    /rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)/,
+                );
                 if (alphaMatch) {
                     const alpha = parseFloat(alphaMatch[1]);
-                    return { r: rVal / 255, g: gVal / 255, b: bVal / 255, alpha };
+                    return {
+                        r: rVal / 255,
+                        g: gVal / 255,
+                        b: bVal / 255,
+                        alpha,
+                    };
                 }
             }
             return `#${rVal.toString(16).padStart(2, "0")}${gVal.toString(16).padStart(2, "0")}${bVal.toString(16).padStart(2, "0")}`;
@@ -247,7 +257,9 @@ export function parseColor(color, customColors = {}) {
 
     // Parse cmyka(c, m, y, k, a) format (CMYK with alpha) - MUST come before cmyk
     if (str.startsWith("cmyka")) {
-        const match = str.match(/cmyka\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+        const match = str.match(
+            /cmyka\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+        );
         if (match) {
             const c = parseFloat(match[1]);
             const m = parseFloat(match[2]);
@@ -268,7 +280,9 @@ export function parseColor(color, customColors = {}) {
 
     // Parse pcmyka(C%, M%, Y%, K%, A%) format (percentage CMYK with alpha) - MUST come before pcmyk
     if (str.startsWith("pcmyka")) {
-        const match = str.match(/pcmyka\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+        const match = str.match(
+            /pcmyka\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+        );
         if (match) {
             const c = parseFloat(match[1]) / 100;
             const m = parseFloat(match[2]) / 100;
@@ -283,7 +297,9 @@ export function parseColor(color, customColors = {}) {
 
     // Parse cmyk(c, m, y, k) format
     if (str.startsWith("cmyk")) {
-        const match = str.match(/cmyk\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+        const match = str.match(
+            /cmyk\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+        );
         if (match) {
             const c = parseFloat(match[1]);
             const m = parseFloat(match[2]);
@@ -302,7 +318,9 @@ export function parseColor(color, customColors = {}) {
 
     // Parse pcmyk(C%, M%, Y%, K%) format (percentage CMYK)
     if (str.startsWith("pcmyk")) {
-        const match = str.match(/pcmyk\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+        const match = str.match(
+            /pcmyk\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+        );
         if (match) {
             const c = parseFloat(match[1]) / 100;
             const m = parseFloat(match[2]) / 100;

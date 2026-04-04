@@ -148,7 +148,7 @@ export class FontManager {
         if (this.fontFamilies.has(fontName)) {
             const variant =
                 this.fontFamilies.get(fontName)[
-                this.getVariantKey(bold, italic)
+                    this.getVariantKey(bold, italic)
                 ];
             if (variant) return variant;
         }
@@ -201,9 +201,15 @@ export class FontManager {
                     doc.registerFont(name, info.filePath);
                 } catch (error) {
                     if (diagnostics?.warn) {
-                        diagnostics.warn(`[FontManager] Warning: failed to register font "${name}" on measurement document:`, error.message);
+                        diagnostics.warn(
+                            `[FontManager] Warning: failed to register font "${name}" on measurement document:`,
+                            error.message,
+                        );
                     } else {
-                        console.warn(`[FontManager] Warning: failed to register font "${name}" on measurement document:`, error.message);
+                        console.warn(
+                            `[FontManager] Warning: failed to register font "${name}" on measurement document:`,
+                            error.message,
+                        );
                     }
                 }
             }
