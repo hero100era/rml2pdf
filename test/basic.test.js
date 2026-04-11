@@ -5,6 +5,7 @@ import { fontManager } from "../src/utils/fonts.js";
 import PDFDocument from "pdfkit";
 import { PageRenderer } from "../src/renderer/PageRenderer.js";
 import { ListRenderer } from "../src/renderer/flowables/ListRenderer.js";
+import { ContainerRenderer } from "../src/renderer/flowables/ContainerRenderer.js";
 
 describe("RML2PDF", () => {
     describe("Unit Conversion", () => {
@@ -732,7 +733,7 @@ describe("RML2PDF", () => {
 
         test("applies keepWithNext by batching flowables into keepTogether", async () => {
             const keepTogetherSpy = jest
-                .spyOn(PageRenderer.prototype, "renderKeepTogether");
+                .spyOn(ContainerRenderer.prototype, "_renderKeepTogether");
 
             try {
                 const rml = `
@@ -758,7 +759,12 @@ describe("RML2PDF", () => {
                             expect.objectContaining({ style: "Heading" }),
                             expect.objectContaining({ type: "para" }),
                         ]),
-                    })
+                    }),
+                    expect.any(Number),
+                    expect.any(Number),
+                    expect.any(Number),
+                    expect.any(Object),
+                    expect.any(Object)
                 );
             } finally {
                 keepTogetherSpy.mockRestore();

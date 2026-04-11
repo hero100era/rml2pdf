@@ -49,6 +49,55 @@ export class FlowableRendererRegistry {
             "illustration",
             new renderers.IllustrationRenderer(this.pdfDoc, this.options),
         );
+
+        // Control-flow actions
+        const actionRenderer = new renderers.ActionRenderer(
+            this.pdfDoc,
+            this.options,
+        );
+        this.register("pageBreak", actionRenderer);
+        this.register("frameBreak", actionRenderer);
+        this.register("setNextFrame", actionRenderer);
+        this.register("setNextTemplate", actionRenderer);
+        this.register("condPageBreak", actionRenderer);
+
+        // Containers and grouping
+        const containerRenderer = new renderers.ContainerRenderer(
+            this.pdfDoc,
+            this.options,
+        );
+        this.register("keepTogether", containerRenderer);
+        this.register("keepInFrame", containerRenderer);
+        this.register("indent", containerRenderer);
+        this.register("fixedSize", containerRenderer);
+        this.register("imageAndFlowables", containerRenderer);
+        this.register("topPadder", containerRenderer);
+
+        // Metadata and context
+        const metadataRenderer = new renderers.MetadataRenderer(
+            this.pdfDoc,
+            this.options,
+        );
+        this.register("namedString", metadataRenderer);
+        this.register("alias", metadataRenderer);
+        this.register("name", metadataRenderer);
+        this.register("setName", metadataRenderer);
+        this.register("seqReset", metadataRenderer);
+        this.register("bookmark", metadataRenderer);
+        this.register("outlineAdd", metadataRenderer);
+        this.register("bookmarkPage", metadataRenderer);
+        this.register("showIndex", metadataRenderer);
+        this.register("link", metadataRenderer);
+
+        // Specialized
+        this.register(
+            "barCode",
+            new renderers.BarcodeRenderer(this.pdfDoc, this.options),
+        );
+        this.register(
+            "pto",
+            new renderers.PTORenderer(this.pdfDoc, this.options),
+        );
     }
 
     register(type, renderer) {

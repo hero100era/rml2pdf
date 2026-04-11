@@ -753,7 +753,7 @@ Direct fax line :</para></td>
     <illustration width="515" height="2">
       <lineMode width="1"/>
       <stroke color="black"/>
-      <lines>160 1 400 1</lines>
+      <lines>150 1 400 1</lines>
     </illustration>
 
     <spacer length="4"/>

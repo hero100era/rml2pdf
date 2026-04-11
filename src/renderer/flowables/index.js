@@ -8,3 +8,8 @@ export { SpacerRenderer } from "./SpacerRenderer.js";
 export { HRRenderer } from "./HRRenderer.js";
 export { PreRenderer } from "./PreRenderer.js";
 export { IllustrationRenderer } from "./IllustrationRenderer.js";
+export { ActionRenderer } from "./ActionRenderer.js";
+export { ContainerRenderer } from "./ContainerRenderer.js";
+export { MetadataRenderer } from "./MetadataRenderer.js";
+export { BarcodeRenderer } from "./BarcodeRenderer.js";
+export { PTORenderer } from "./PTORenderer.js";
