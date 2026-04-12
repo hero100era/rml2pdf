@@ -331,6 +331,72 @@ describe("RML2PDF", () => {
             }
         });
 
+        test("parses docinit metadata, colors, font registrations, and mappings", async () => {
+            const rml = `
+            <document>
+              <docinit
+                title="Quarterly Report"
+                author="Rina"
+                subject="Operations"
+                keywords="shipping,report"
+                creator="tests"
+                producer="rml2pdf"
+                creationDate="2024-02-03T04:05:06Z"
+              >
+                <color id="brand" RGB="0.1,0.2,0.3"/>
+                <registerTTFont faceName="Body" fileName="fonts/body.ttf"/>
+                <registerFontFamily name="BodyFamily" normal="Body" bold="Body-Bold"/>
+                <registerCidFont faceName="HeiseiMin-W3"/>
+                <addMapping faceName="BodyFamily" bold="1" italic="0" psName="Body-Bold"/>
+              </docinit>
+              <story>
+                <para>Hello</para>
+              </story>
+            </document>
+          `;
+
+            const rml2pdf = new RML2PDF();
+            const parsed = await rml2pdf.parse(rml);
+
+            expect(parsed.info).toMatchObject({
+                Title: "Quarterly Report",
+                Author: "Rina",
+                Subject: "Operations",
+                Keywords: "shipping,report",
+                Creator: "tests",
+                Producer: "rml2pdf",
+            });
+            expect(parsed.info.CreationDate.toISOString()).toBe("2024-02-03T04:05:06.000Z");
+            expect(parsed.colors.brand).toBe("rgb(26, 51, 77)");
+            expect(parsed.fontRegistrations).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        type: "ttf",
+                        faceName: "Body",
+                        fileName: "fonts/body.ttf",
+                    }),
+                    expect.objectContaining({
+                        type: "family",
+                        name: "BodyFamily",
+                        normal: "Body",
+                        bold: "Body-Bold",
+                    }),
+                    expect.objectContaining({
+                        type: "cid",
+                        faceName: "HeiseiMin-W3",
+                    }),
+                ]),
+            );
+            expect(parsed.fontMappings).toEqual([
+                {
+                    faceName: "BodyFamily",
+                    bold: 1,
+                    italic: 0,
+                    psName: "Body-Bold",
+                },
+            ]);
+        });
+
         test("creates named destinations for bookmarks and bookmarkPage", async () => {
             const destinationSpy = jest
                 .spyOn(PDFDocument.prototype, "addNamedDestination")
@@ -821,6 +887,33 @@ describe("RML2PDF", () => {
             expect(parsed.story[2].style).toBe("Heading6");
             expect(parsed.styles.Heading4.fontSize).toBeGreaterThan(parsed.styles.Heading5.fontSize);
             expect(parsed.styles.Heading5.fontSize).toBeGreaterThan(parsed.styles.Heading6.fontSize);
+        });
+
+        test("parses container flowables in document order", async () => {
+            const rml = `
+        <document>
+          <story>
+            <keepTogether>
+              <para>First</para>
+              <spacer length="12"/>
+              <para>Second</para>
+            </keepTogether>
+          </story>
+        </document>
+      `;
+
+            const rml2pdf = new RML2PDF();
+            const parsed = await rml2pdf.parse(rml);
+
+            expect(parsed.story).toHaveLength(1);
+            expect(parsed.story[0]).toMatchObject({
+                type: "keepTogether",
+                children: [
+                    expect.objectContaining({ type: "para" }),
+                    expect.objectContaining({ type: "spacer", length: 12 }),
+                    expect.objectContaining({ type: "para" }),
+                ],
+            });
         });
     });
 });

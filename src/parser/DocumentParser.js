@@ -1,9 +1,9 @@
 import { parseStringPromise } from "xml2js";
+import { DocInitParser } from "./DocInitParser.js";
 import { TemplateParser } from "./TemplateParser.js";
 import { StyleParser } from "./StyleParser.js";
 import { StoryParser } from "./StoryParser.js";
 import { parsePageSize } from "../utils/units.js";
-import { cmykToHex } from "../utils/colors.js";
 import { DEFAULT_MARGIN } from "../utils/constants.js";
 /**
  * Main document parser - coordinates parsing of all sections
@@ -11,6 +11,7 @@ import { DEFAULT_MARGIN } from "../utils/constants.js";
 export class DocumentParser {
     constructor(options = {}) {
         this.options = options;
+        this.docInitParser = new DocInitParser(options);
         this.templateParser = new TemplateParser(options);
         this.styleParser = new StyleParser(options);
         this.storyParser = new StoryParser(options);
@@ -90,7 +91,7 @@ export class DocumentParser {
 
         // Parse docinit (metadata and font registration)
         if (docElement.docinit) {
-            this.parseDocinit(docElement.docinit, doc);
+            this.docInitParser.parse(docElement.docinit, doc);
         }
 
         // Parse encrypt (security)
@@ -165,146 +166,6 @@ export class DocumentParser {
 
         return doc;
     }
-
-    /**
-     * Parse docinit section for metadata and font registration
-     */
-    parseDocinit(docinit, doc) {
-        const initAttrs = docinit.$ || {};
-
-        // Parse metadata attributes - only include defined values to avoid PDFKit errors
-        const info = {};
-        if (initAttrs.title) info.Title = initAttrs.title;
-        if (initAttrs.author) info.Author = initAttrs.author;
-        if (initAttrs.subject) info.Subject = initAttrs.subject;
-        if (initAttrs.keywords) info.Keywords = initAttrs.keywords;
-        if (initAttrs.creator) info.Creator = initAttrs.creator;
-        if (initAttrs.producer) info.Producer = initAttrs.producer;
-        info.CreationDate = initAttrs.creationDate
-            ? new Date(initAttrs.creationDate)
-            : new Date();
-        doc.info = info;
-
-        // Parse child elements for font registration and other setup
-        if (docinit.$$) {
-            const handlers = {
-                registerTTFont: (attrs) => {
-                    if (attrs.faceName && attrs.fileName) {
-                        doc.fontRegistrations.push({
-                            type: "ttf",
-                            faceName: attrs.faceName,
-                            fileName: attrs.fileName,
-                        });
-                    }
-                },
-                registerFontFamily: (attrs) => {
-                    if (attrs.name) {
-                        doc.fontRegistrations.push({
-                            type: "family",
-                            name: attrs.name,
-                            normal: attrs.normal,
-                            bold: attrs.bold,
-                            italic: attrs.italic,
-                            boldItalic: attrs.boldItalic,
-                        });
-                    }
-                },
-                registerType1Face: (attrs) => {
-                    doc.fontRegistrations.push({
-                        type: "type1face",
-                        afmFile: attrs.afmFile,
-                        pfbFile: attrs.pfbFile,
-                    });
-                },
-                registerFont: (attrs) => {
-                    doc.fontRegistrations.push({
-                        type: "font",
-                        name: attrs.name,
-                        faceName: attrs.faceName,
-                        encName: attrs.encName,
-                    });
-                },
-                registerCidFont: (attrs) => {
-                    doc.fontRegistrations.push({
-                        type: "cid",
-                        faceName: attrs.faceName,
-                    });
-                },
-                addMapping: (attrs) => {
-                    doc.fontMappings.push({
-                        faceName: attrs.faceName,
-                        bold: parseInt(attrs.bold || "0", 10),
-                        italic: parseInt(attrs.italic || "0", 10),
-                        psName: attrs.psName,
-                    });
-                },
-                color: (attrs) => {
-                    const colorName = attrs.id || attrs.name;
-                    if (colorName) {
-                        let colorValue = null;
-                        if (attrs.value) {
-                            colorValue = attrs.value;
-                        } else if (attrs.RGB) {
-                            const rgbParts = attrs.RGB.split(",").map((s) =>
-                                parseFloat(s.trim()),
-                            );
-                            if (
-                                rgbParts.length >= 3 &&
-                                rgbParts.every((n) => !isNaN(n))
-                            ) {
-                                const isNormalized = rgbParts.every(
-                                    (n) => n >= 0 && n <= 1,
-                                );
-                                const r = Math.round(
-                                    isNormalized
-                                        ? rgbParts[0] * 255
-                                        : rgbParts[0],
-                                );
-                                const g = Math.round(
-                                    isNormalized
-                                        ? rgbParts[1] * 255
-                                        : rgbParts[1],
-                                );
-                                const b = Math.round(
-                                    isNormalized
-                                        ? rgbParts[2] * 255
-                                        : rgbParts[2],
-                                );
-                                colorValue = `rgb(${r}, ${g}, ${b})`;
-                            }
-                        } else if (attrs.CMYK) {
-                            const cmykParts = attrs.CMYK.split(",").map((s) =>
-                                parseFloat(s.trim()),
-                            );
-                            if (
-                                cmykParts.length >= 4 &&
-                                cmykParts.every((n) => !isNaN(n))
-                            ) {
-                                colorValue = cmykToHex(
-                                    cmykParts[0],
-                                    cmykParts[1],
-                                    cmykParts[2],
-                                    cmykParts[3],
-                                );
-                            }
-                        }
-                        if (colorValue) {
-                            doc.colors[colorName] = colorValue;
-                        }
-                    }
-                },
-            };
-
-            for (const child of docinit.$$) {
-                const tagName = child["#name"];
-                const handler = handlers[tagName];
-                if (handler) {
-                    handler(child.$ || {});
-                }
-            }
-        }
-    }
-
     createDefaultTemplate(doc) {
         const [width, height] = doc.pageSize;
         const margin = DEFAULT_MARGIN;

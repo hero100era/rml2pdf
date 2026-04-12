@@ -33,46 +33,20 @@ export class StoryParser {
 
     parse(storyElement) {
         if (!storyElement) return [];
-
-        const elements = [];
-
-        // Use ordered children if available
-        if (storyElement.$$) {
-            for (const child of storyElement.$$) {
-                const tagName = child["#name"];
-                if (tagName && tagName !== "__text__") {
-                    const parsed = this.parseFlowable(tagName, child);
-                    if (parsed) {
-                        elements.push(
-                            ...(Array.isArray(parsed) ? parsed : [parsed]),
-                        );
-                    } else {
-                        this._warnUnsupportedFlowable(tagName);
-                    }
-                }
-            }
-        } else {
-            // Fallback: parse known flowable types
-            elements.push(...this.parseFlowablesFromElement(storyElement));
-        }
-
-        return elements;
+        return this.parseFlowablesFromElement(storyElement);
     }
 
     parseFlowablesFromElement(parent) {
         const elements = [];
-        if (parent?.$$) {
-            for (const child of parent.$$) {
-                const tagName = child["#name"];
-                if (tagName && tagName !== "__text__") {
-                    const parsed = this.parseFlowable(tagName, child);
-                    if (parsed) {
-                        elements.push(
-                            ...(Array.isArray(parsed) ? parsed : [parsed]),
-                        );
-                    } else {
-                        this._warnUnsupportedFlowable(tagName);
-                    }
+
+        const orderedChildren = this._getOrderedFlowableChildren(parent);
+        if (orderedChildren) {
+            for (const [tagName, child] of orderedChildren) {
+                const parsed = this.parseFlowable(tagName, child);
+                if (parsed) {
+                    elements.push(...(Array.isArray(parsed) ? parsed : [parsed]));
+                } else {
+                    this._warnUnsupportedFlowable(tagName);
                 }
             }
             return elements;
@@ -94,6 +68,16 @@ export class StoryParser {
         }
 
         return elements;
+    }
+
+    _getOrderedFlowableChildren(parent) {
+        if (!parent?.$$) {
+            return null;
+        }
+
+        return parent.$$
+            .filter((child) => child["#name"] && child["#name"] !== "__text__")
+            .map((child) => [child["#name"], child]);
     }
 
     parseFlowable(type, element) {

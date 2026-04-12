@@ -15,7 +15,7 @@ export class BarcodeRenderer {
         return element.height || element.barHeight || DEFAULT_BARCODE_HEIGHT;
     }
 
-    async render(element, x, y, width, context, pageRenderer) {
+    async render(element, x, y, _width, _context, _pageRenderer) {
         const renderHeight = this.calculateHeight(element);
 
         const heightInMm =

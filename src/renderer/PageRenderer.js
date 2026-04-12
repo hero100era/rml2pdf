@@ -1,17 +1,12 @@
-import { GraphicsRenderer } from "./GraphicsRenderer.js";
+import { PageState } from "./PageState.js";
 import { FlowableRendererRegistry } from "./FlowableRendererRegistry.js";
-import { rmlToPdfY, POINTS_TO_MM } from "../utils/coordinates.js";
-import {
-    DEFAULT_BARCODE_HEIGHT,
-    DEFAULT_SPACER_LENGTH,
-    MIN_CONTENT_SPACE,
-} from "../utils/constants.js";
+import { DEFAULT_SPACER_LENGTH } from "../utils/constants.js";
 import { createLogger } from "../utils/helpers.js";
 import { getDiagnostics } from "../runtime/Diagnostics.js";
-import bwipjs from "bwip-js";
+import { BASIC_FLOWABLE_TYPES } from "../utils/flowable-manifest.js";
 
 /**
- * Manages page layout and rendering
+ * Orchestrates flowable layout and rendering, delegating page state to PageState.
  */
 export class PageRenderer {
     constructor(pdfDoc, parsedDoc, options = {}) {
@@ -20,36 +15,20 @@ export class PageRenderer {
         this.options = options;
         this.dryRun = options.dryRun || false;
 
+        // Initialize state manager
+        this.state = new PageState(pdfDoc, parsedDoc, options);
+
         // Initialize renderers
-        this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
         this.rendererRegistry = new FlowableRendererRegistry(pdfDoc, options);
         this.log = createLogger("PageRenderer", options.debug, options);
         this.diagnostics = getDiagnostics(options);
 
-        // State
-        this.currentTemplate = null;
-        this.currentFrame = null;
-        this.currentFrameIndex = 0;
-        this.pageNumber = 0;
-        this.nextTemplateName = null;
-        this.isPageEmpty = true;
-        this.pendingPage = false;
-        // Track whether a frame change/new page was requested during a render invocation,
-        // so we can ensure the page is created exactly once later in renderWithOverflow.
-        this._frameChanged = false;
+        // Orchestration state
         this._suppressOverflowAdvance = false;
-        this._suppressInlineForeground = false; // Set to true by PDFRenderer during main render
         this._annotationBoundsStack = [];
         this._warnedUnsupportedFeatures = new Set();
 
-        // Position tracking
-        this.currentY = 0;
-        this.frameTop = 0;
-        this.frameBottom = 0;
-        this.frameLeft = 0;
-        this.frameWidth = 0;
-
-        // Context for rendering (defensive defaults for missing parsedDoc properties)
+        // Context for rendering
         this.context = {
             styles: parsedDoc?.styles || {},
             tableStyles: parsedDoc?.tableStyles || {},
@@ -68,187 +47,57 @@ export class PageRenderer {
         this.ptoStack = [];
     }
 
+    // Property delegations to state
+    get pageNumber() { return this.state.pageNumber; }
+    set pageNumber(v) { this.state.pageNumber = v; }
+    get currentY() { return this.state.currentY; }
+    set currentY(v) { this.state.currentY = v; }
+    get frameTop() { return this.state.frameTop; }
+    set frameTop(v) { this.state.frameTop = v; }
+    get frameBottom() { return this.state.frameBottom; }
+    set frameBottom(v) { this.state.frameBottom = v; }
+    get frameLeft() { return this.state.frameLeft; }
+    set frameLeft(v) { this.state.frameLeft = v; }
+    get frameWidth() { return this.state.frameWidth; }
+    set frameWidth(v) { this.state.frameWidth = v; }
+    get currentTemplate() { return this.state.currentTemplate; }
+    set currentTemplate(v) { this.state.currentTemplate = v; }
+    get currentFrame() { return this.state.currentFrame; }
+    set currentFrame(v) { this.state.currentFrame = v; }
+    get currentFrameIndex() { return this.state.currentFrameIndex; }
+    set currentFrameIndex(v) { this.state.currentFrameIndex = v; }
+    get nextTemplateName() { return this.state.nextTemplateName; }
+    set nextTemplateName(v) { this.state.nextTemplateName = v; }
+    get isPageEmpty() { return this.state.isPageEmpty; }
+    set isPageEmpty(v) { this.state.isPageEmpty = v; }
+    get pendingPage() { return this.state.pendingPage; }
+    set pendingPage(v) { this.state.pendingPage = v; }
+
+    get _frameChanged() { return this.state.frameChanged; }
+    set _frameChanged(v) { this.state.frameChanged = v; }
+    get _suppressInlineForeground() { return this.state.suppressInlineForeground; }
+    set _suppressInlineForeground(v) { this.state.suppressInlineForeground = v; }
+
     /**
      * Start a new page
      */
     async startNewPage() {
-        // Draw foreground graphics on the previous page before starting new one
-        if (
-            this.pageNumber > 0 &&
-            !this.pendingPage &&
-            !this._suppressInlineForeground
-        ) {
-            await this._drawForegroundGraphics();
-        }
-
-        // If we already have a pending page that is empty, don't add another one
-        // and don't increment page count, JUST apply the template change if any.
-        if (this.pendingPage && this.isPageEmpty && this.pageNumber > 0) {
-            if (this.nextTemplateName) {
-                const template =
-                    this.parsedDoc.templates[this.nextTemplateName];
-                if (template) {
-                    this.currentTemplate = template;
-                }
-                this.nextTemplateName = null;
-                await this.setCurrentFrame(0);
-            }
-            return;
-        }
-
-        // Apply next template if set
-        if (this.nextTemplateName) {
-            const template = this.parsedDoc.templates[this.nextTemplateName];
-            if (template) {
-                this.currentTemplate = template;
-            }
-            this.nextTemplateName = null;
-        }
-
-        // Use default template if not set
-        if (!this.currentTemplate) {
-            this.currentTemplate =
-                this.parsedDoc.templates[this.parsedDoc.defaultTemplate];
-        }
-
-        this.pageNumber++;
-        this.context.pageNumber = this.pageNumber;
-        this.currentFrameIndex = 0;
-        this.isPageEmpty = true;
-        this.pendingPage = true;
-
-        // Set up frame state (needed for layout calcs)
-        await this.setCurrentFrame(0);
+        await this.state.startNewPage(this.context, this);
     }
 
     /**
      * Ensure the current pending page is actually added to the PDF
      */
     async _ensurePage() {
-        if (!this.pendingPage) return;
-
-        // Add page if PDFDocument supports it
-        if (typeof this.doc.addPage === "function") {
-            this.doc.addPage({
-                size: this.currentTemplate.pageSize,
-                margins: { top: 0, bottom: 0, left: 0, right: 0 },
-            });
-            const normalizedRotation =
-                (((this.currentTemplate?.rotation || 0) % 360) + 360) % 360;
-            if (
-                [90, 180, 270].includes(normalizedRotation) &&
-                this.doc.page?.dictionary?.data
-            ) {
-                this.doc.page.dictionary.data.Rotate = normalizedRotation;
-            } else if (normalizedRotation !== 0) {
-                this._warn(
-                    this._rotationWarningKey(),
-                    `[PageRenderer] Warning: pageTemplate rotation=${this.currentTemplate.rotation} is not a supported right-angle rotation.`,
-                );
-            }
-            // Ensure common test helpers that inspect `doc._pages` can find the internal buffer.
-            // PDFKit internally stores pages in `_pageBuffer`; make a shallow alias so tests
-            // referencing `doc._pages` behave consistently.
-            if (this.doc._pageBuffer) {
-                this.doc._pages = this.doc._pageBuffer;
-            }
-        }
-
-        this.pendingPage = false;
-
-        // Only attempt to draw page graphics and frame boundary if a real page exists and not in dryRun.
-        if (this.doc.page && !this.dryRun) {
-            // Draw background page graphics (first pageGraphics)
-            await this._drawBackgroundGraphics();
-
-            // Draw current frame boundary if needed
-            if (this.currentFrame) {
-                this._drawFrameBoundary(this.currentFrame);
-            }
-        }
+        await this.state.ensurePage(this.context, this);
     }
 
     _drawFrameBoundary(frame) {
-        if (!frame.showBoundary || this.dryRun) return;
-
-        const [, pageHeight] = this.currentTemplate.pageSize;
-
-        // Use centralized coordinate transformation
-        const rectY = rmlToPdfY(frame.y + frame.height, pageHeight);
-
-        this.doc.save();
-        this.doc.strokeColor("red").lineWidth(0.5);
-        this.doc.rect(frame.x, rectY, frame.width, frame.height).stroke();
-        this.doc.restore();
-    }
-
-    /**
-     * Set current frame by index or name
-     */
-    _activateFrame(indexOrName) {
-        const frames = this.currentTemplate.frames;
-
-        let index = indexOrName;
-
-        // If string, find frame by name
-        if (typeof indexOrName === "string") {
-            const namedIndex = frames.findIndex((f) => f.id === indexOrName);
-            index = namedIndex >= 0 ? namedIndex : 0;
-        }
-
-        this.currentFrame = frames[index];
-        this.currentFrameIndex = index;
-
-        const [, pageHeight] = this.currentTemplate.pageSize;
-        const frame = this.currentFrame;
-
-        // Ensure numeric padding and frame properties with sensible defaults to avoid NaN
-        const leftPadding = Number(frame.leftPadding ?? 0);
-        const rightPadding = Number(frame.rightPadding ?? 0);
-        const topPadding = Number(frame.topPadding ?? 0);
-        const bottomPadding = Number(frame.bottomPadding ?? 0);
-
-        const frameX = Number(frame.x ?? 0);
-        const frameY = Number(frame.y ?? 0);
-        const frameWidthVal = Number(frame.width ?? 0);
-        const frameHeightVal = Number(frame.height ?? 0);
-
-        // Calculate frame bounds in PDF coordinates (top-left origin)
-        this.frameLeft = frameX + leftPadding;
-        // Ensure frameWidth is non-negative
-        this.frameWidth = Math.max(
-            0,
-            frameWidthVal - leftPadding - rightPadding,
-        );
-
-        // RML y is from bottom, PDF y is from top - use centralized transformation
-        this.frameTop =
-            rmlToPdfY(frameY + frameHeightVal, pageHeight) + topPadding;
-        this.frameBottom = rmlToPdfY(frameY, pageHeight) - bottomPadding;
-
-        this.currentY = this.frameTop;
-
-        // Draw frame boundary if requested
-        if (frame.showBoundary && !this.pendingPage) {
-            this._drawFrameBoundary(frame);
-        }
+        this.state.drawFrameBoundary(frame);
     }
 
     async setCurrentFrame(indexOrName) {
-        const frames = this.currentTemplate.frames;
-
-        let index = indexOrName;
-        if (typeof indexOrName === "string") {
-            const namedIndex = frames.findIndex((f) => f.id === indexOrName);
-            index = namedIndex >= 0 ? namedIndex : 0;
-        }
-
-        if (index >= frames.length) {
-            await this.startNewPage();
-            return;
-        }
-
-        this._activateFrame(index);
+        await this.state.setCurrentFrame(indexOrName, this.context, this);
     }
 
     /**
@@ -268,7 +117,6 @@ export class PageRenderer {
         }
 
         // Mark that a frame transition was requested during rendering.
-        // This flag is used to avoid materializing the same pending page twice.
         this._frameChanged = true;
         await this.setCurrentFrame(this.currentFrameIndex + 1);
 
@@ -333,63 +181,29 @@ export class PageRenderer {
     }
 
     /**
-     * Draw background page graphics (first pageGraphics element)
+     * Draw background page graphics
      */
     async _drawBackgroundGraphics() {
-        if (!this.currentTemplate.pageGraphicsBackground) return;
-
-        const pageHeight = this.currentTemplate.pageSize[1];
-        await this.graphicsRenderer.render(
-            this.currentTemplate.pageGraphicsBackground,
-            pageHeight,
-            this.context,
-            this,
-        );
+        await this.state.drawBackgroundGraphics(this.context, this);
     }
 
     /**
-     * Draw foreground page graphics (second pageGraphics element)
+     * Draw foreground page graphics
      */
     async _drawForegroundGraphics() {
-        if (!this.currentTemplate.pageGraphicsForeground) return;
-
-        const pageHeight = this.currentTemplate.pageSize[1];
-        await this.graphicsRenderer.render(
-            this.currentTemplate.pageGraphicsForeground,
-            pageHeight,
-            this.context,
-            this,
-        );
+        await this.state.drawForegroundGraphics(this.context, this);
     }
 
     /**
      * Render a flowable element
-     * @returns {Promise<number>} Height consumed
      */
     async renderFlowable(element) {
         if (!element) return 0;
 
-        // Check if it's a standard flowable from the registry
         const renderer = this.rendererRegistry.getRenderer(element.type);
         if (!renderer) return 0;
 
-        // Only use renderWithOverflow for basic flowables that consume space
-        // and need frame/page break management. Containers and control types
-        // handle their own flow or don't consume space.
-        const basicFlowableTypes = new Set([
-            "para",
-            "table",
-            "image",
-            "list",
-            "spacer",
-            "hr",
-            "pre",
-            "illustration",
-            "barCode",
-            "cellGraphics",
-        ]);
-
-        if (!basicFlowableTypes.has(element.type)) {
+        if (!BASIC_FLOWABLE_TYPES.has(element.type)) {
             return renderer.render(
                 element,
                 this.frameLeft,
@@ -406,91 +220,83 @@ export class PageRenderer {
         const startPageNumber = this.pageNumber;
 
         const height = await this.renderWithOverflow(async () => {
-                const requiredHeight = await renderer.calculateHeight(
-                    element,
-                    this.frameWidth,
-                    this.context,
-                    this,
-                );
-                const suppressOverflowAdvance = this._suppressOverflowAdvance;
-                const availableHeight = this.getAvailableHeight();
+            const requiredHeight = await renderer.calculateHeight(
+                element,
+                this.frameWidth,
+                this.context,
+                this,
+            );
+            const suppressOverflowAdvance = this._suppressOverflowAdvance;
+            const availableHeight = this.getAvailableHeight();
 
-                // Move to next frame if it doesn't fit
-                if (availableHeight < requiredHeight && !this.isPageEmpty) {
-                    // If renderer supports splitting, try to split
-                    if (typeof renderer.split === "function") {
-                        const splitResult = await renderer.split(
-                            element,
-                            this.frameWidth,
-                            availableHeight,
-                            this.context,
-                            this,
-                        );
+            if (availableHeight < requiredHeight && !this.isPageEmpty) {
+                if (typeof renderer.split === "function") {
+                    const splitResult = await renderer.split(
+                        element,
+                        this.frameWidth,
+                        availableHeight,
+                        this.context,
+                        this,
+                    );
 
-                        if (
-                            splitResult &&
-                            splitResult.length === 2 &&
-                            splitResult[0]
-                        ) {
-                            const [fitPart, remainingPart] = splitResult;
-                            const height = await renderer.render(
-                                fitPart,
-                                this.frameLeft,
-                                this.currentY,
-                                this.frameWidth,
-                                this.context,
-                                this,
-                            );
-
-                            // We consumed some height, but we need to render the rest in the next frame
-                            this.currentY += height;
-                            this.isPageEmpty = false;
-
-                            if (suppressOverflowAdvance) {
-                                return height;
-                            }
-
-                            await this.nextFrame();
-                            if (this.pendingPage) await this._ensurePage();
-
-                            // Render the remaining part recursively
-                            return await this.renderFlowable(remainingPart);
-                        }
-                    }
-
-                    if (suppressOverflowAdvance) {
-                        return await renderer.render(
-                            element,
+                    if (splitResult && splitResult.length === 2 && splitResult[0]) {
+                        const [fitPart, remainingPart] = splitResult;
+                        const height = await renderer.render(
+                            fitPart,
                             this.frameLeft,
                             this.currentY,
                             this.frameWidth,
                             this.context,
                             this,
                         );
-                    }
 
-                    // If no split or split failed, move to next frame as before
-                    await this.nextFrame();
-                    if (this.pendingPage) await this._ensurePage();
+                        this.currentY += height;
+                        this.isPageEmpty = false;
+
+                        if (suppressOverflowAdvance) {
+                            return height;
+                        }
+
+                        await this.nextFrame();
+                        if (this.pendingPage) await this._ensurePage();
+
+                        return await this.renderFlowable(remainingPart);
+                    }
                 }
 
-                return await renderer.render(
-                    element,
-                    this.frameLeft,
-                    this.currentY,
-                    this.frameWidth,
-                    this.context,
-                    this,
-                );
-            });
-            this._recordAnnotationBounds(
-                startX,
-                startY,
-                startWidth,
-                height,
-                startPageNumber,
+                if (suppressOverflowAdvance) {
+                    return await renderer.render(
+                        element,
+                        this.frameLeft,
+                        this.currentY,
+                        this.frameWidth,
+                        this.context,
+                        this,
+                    );
+                }
+
+                await this.nextFrame();
+                if (this.pendingPage) await this._ensurePage();
+            }
+
+            return await renderer.render(
+                element,
+                this.frameLeft,
+                this.currentY,
+                this.frameWidth,
+                this.context,
+                this,
             );
-            return height;
+        });
+
+        this._recordAnnotationBounds(
+            startX,
+            startY,
+            startWidth,
+            height,
+            startPageNumber,
+        );
+        return height;
     }
 
     async renderWithOverflow(renderFn) {
@@ -501,9 +307,7 @@ export class PageRenderer {
             this.isPageEmpty = false;
         }
 
-        // Check if we've exceeded frame (respecting reserved space)
         if (this.currentY >= this.frameBottom - this._getReservedHeight()) {
-            // Only trigger a frame change if one wasn't already triggered inside renderFn
             if (!this._frameChanged && !this._suppressOverflowAdvance) {
                 await this.nextFrame();
                 if (this.pendingPage) await this._ensurePage();
@@ -567,15 +371,8 @@ export class PageRenderer {
         };
     }
 
-    /**
-     * Set total page count for placeholders
-     */
     setPageCount(count) {
         this.context.pageCount = count;
-    }
-
-    _rotationWarningKey() {
-        return `rotation:${this.currentTemplate?.id || "unknown"}:${this.currentTemplate?.rotation || 0}`;
     }
 
     _warn(key, message) {
@@ -594,9 +391,6 @@ export class PageRenderer {
         this._warn(key, message);
     }
 
-    /**
-     * Clean up resources
-     */
     async cleanup() {
         if (this.rendererRegistry) {
             await this.rendererRegistry.cleanup();
