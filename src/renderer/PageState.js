@@ -25,7 +25,7 @@ export class PageState {
         this.nextTemplateName = null;
         this.isPageEmpty = true;
         this.pendingPage = false;
-        
+
         // Track whether a frame change/new page was requested during a render invocation
         this.frameChanged = false;
         this.suppressInlineForeground = false;
@@ -116,7 +116,7 @@ export class PageState {
                     `[PageState] Warning: pageTemplate rotation=${this.currentTemplate.rotation} is not a supported right-angle rotation.`,
                 );
             }
-            
+
             if (this.doc._pageBuffer) {
                 this.doc._pages = this.doc._pageBuffer;
             }
