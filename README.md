@@ -1,6 +1,6 @@
 # RML2PDF
 
-A JavaScript library for generating PDF documents from RML (Report Markup Language). This is a side project vibe coding by AI, use it at your own risk. 
+A JavaScript library for generating PDF documents from RML (Report Markup Language). This is a side project vibe coding by AI, use it at your own risk.
 
 ## Table of Contents
 
@@ -53,13 +53,13 @@ RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is a
 
 ### Why RML?
 
-| Benefit | Description |
-|---------|-------------|
-| Separation of Concerns | Separate content from presentation |
-| Template-Based | Create reusable document templates |
-| Human-Readable | XML format is easy to read and edit |
-| Dynamic Content | Easy to generate programmatically |
-| Consistent Output | Same RML always produces same PDF |
+| Benefit                | Description                         |
+| ---------------------- | ----------------------------------- |
+| Separation of Concerns | Separate content from presentation  |
+| Template-Based         | Create reusable document templates  |
+| Human-Readable         | XML format is easy to read and edit |
+| Dynamic Content        | Easy to generate programmatically   |
+| Consistent Output      | Same RML always produces same PDF   |
 
 ---
 
@@ -103,8 +103,8 @@ bun run example
 ### Basic Example
 
 ```javascript
-import RML2PDF from 'rml2pdf';
-import fs from 'fs';
+import RML2PDF from "rml2pdf";
+import fs from "fs";
 
 const rml = `
 <document>
@@ -116,21 +116,21 @@ const rml = `
 
 const rml2pdf = new RML2PDF();
 const pdfBuffer = await rml2pdf.fromString(rml);
-fs.writeFileSync('hello.pdf', pdfBuffer);
+fs.writeFileSync("hello.pdf", pdfBuffer);
 ```
 
 ### From File
 
 ```javascript
-import RML2PDF from 'rml2pdf';
+import RML2PDF from "rml2pdf";
 
 const rml2pdf = new RML2PDF();
 
 // Generate buffer
-const pdfBuffer = await rml2pdf.fromFile('document.rml');
+const pdfBuffer = await rml2pdf.fromFile("document.rml");
 
 // Or convert directly
-await rml2pdf.fileToFile('input.rml', 'output.pdf');
+await rml2pdf.fileToFile("input.rml", "output.pdf");
 ```
 
 ### Minimal RML Document
@@ -157,14 +157,14 @@ const rml2pdf = new RML2PDF(options);
 
 #### Options
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `debug` | `boolean` | `false` | Enable debug logging |
-| `compress` | `boolean` | `true` | Compress PDF output |
-| `computePageCount` | `boolean` | `true` | Run a dry layout pass so `pageCount` placeholders are filled accurately |
-| `basePath` | `string` | `process.cwd()` | Base path for relative files |
-| `diagnostics` | `object` | `undefined` | Optional diagnostics sink with `debug()` / `warn()` methods |
-| `logger` | `object` | `console` | Logger used by the default diagnostics implementation |
+| Option             | Type      | Default         | Description                                                             |
+| ------------------ | --------- | --------------- | ----------------------------------------------------------------------- |
+| `debug`            | `boolean` | `false`         | Enable debug logging                                                    |
+| `compress`         | `boolean` | `true`          | Compress PDF output                                                     |
+| `computePageCount` | `boolean` | `true`          | Run a dry layout pass so `pageCount` placeholders are filled accurately |
+| `basePath`         | `string`  | `process.cwd()` | Base path for relative files                                            |
+| `diagnostics`      | `object`  | `undefined`     | Optional diagnostics sink with `debug()` / `warn()` methods             |
+| `logger`           | `object`  | `console`       | Logger used by the default diagnostics implementation                   |
 
 ### Methods
 
@@ -177,6 +177,7 @@ const pdfBuffer = await rml2pdf.fromString(rmlString);
 ```
 
 **Parameters:**
+
 - `rmlString` (string) - RML document
 
 **Returns:** `Promise<Buffer>` - PDF buffer
@@ -186,10 +187,11 @@ const pdfBuffer = await rml2pdf.fromString(rmlString);
 Generate PDF from RML file.
 
 ```javascript
-const pdfBuffer = await rml2pdf.fromFile('document.rml');
+const pdfBuffer = await rml2pdf.fromFile("document.rml");
 ```
 
 **Parameters:**
+
 - `filePath` (string) - Path to RML file
 
 **Returns:** `Promise<Buffer>` - PDF buffer
@@ -199,10 +201,11 @@ const pdfBuffer = await rml2pdf.fromFile('document.rml');
 Generate PDF and save to file.
 
 ```javascript
-await rml2pdf.toFile(rmlString, 'output.pdf');
+await rml2pdf.toFile(rmlString, "output.pdf");
 ```
 
 **Parameters:**
+
 - `rmlString` (string) - RML document
 - `outputPath` (string) - Output file path
 
@@ -213,10 +216,11 @@ await rml2pdf.toFile(rmlString, 'output.pdf');
 Convert RML file to PDF file.
 
 ```javascript
-await rml2pdf.fileToFile('input.rml', 'output.pdf');
+await rml2pdf.fileToFile("input.rml", "output.pdf");
 ```
 
 **Parameters:**
+
 - `inputPath` (string) - Input RML file
 - `outputPath` (string) - Output PDF file
 
@@ -228,10 +232,11 @@ Generate PDF as stream.
 
 ```javascript
 const stream = await rml2pdf.toStream(rmlString);
-stream.pipe(fs.createWriteStream('output.pdf'));
+stream.pipe(fs.createWriteStream("output.pdf"));
 ```
 
 **Parameters:**
+
 - `rmlString` (string) - RML document
 
 **Returns:** `Promise<PDFDocument>` - PDFKit stream
@@ -246,6 +251,7 @@ console.log(JSON.stringify(parsed, null, 2));
 ```
 
 **Parameters:**
+
 - `rmlString` (string) - RML document
 
 **Returns:** `Promise<Object>` - Parsed structure
@@ -261,7 +267,7 @@ RML documents are composed of several sections:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <document filename="output.pdf">
-  
+
   <!-- 1. Initialization (optional) -->
   <docinit>
     <!-- Metadata and font registrations -->
@@ -276,37 +282,37 @@ RML documents are composed of several sections:
   <template>
     <!-- Page templates, frames, headers/footers -->
   </template>
-  
+
   <!-- 4. Stylesheet Section (optional) -->
   <stylesheet>
     <!-- Paragraph styles, table styles, colors, fonts -->
   </stylesheet>
-  
+
   <!-- 5. Story Section (required) -->
   <story>
     <!-- Document content -->
   </story>
-  
+
 </document>
 ```
 
 ### Document Attributes
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
+| Attribute  | Description                     | Default      |
+| ---------- | ------------------------------- | ------------ |
 | `filename` | Output filename (informational) | `output.pdf` |
-| `pageSize` | Default page size | `A4` |
+| `pageSize` | Default page size               | `A4`         |
 
 ### Page Sizes
 
-| Name | Points | Inches |
-|------|--------|--------|
-| `A4` | 595 × 842 | 8.27 × 11.69 |
-| `A3` | 842 × 1190 | 11.69 × 16.54 |
-| `A5` | 420 × 595 | 5.83 × 8.27 |
-| `LETTER` | 612 × 792 | 8.5 × 11 |
-| `LEGAL` | 612 × 1008 | 8.5 × 14 |
-| `TABLOID` | 792 × 1224 | 11 × 17 |
+| Name      | Points     | Inches        |
+| --------- | ---------- | ------------- |
+| `A4`      | 595 × 842  | 8.27 × 11.69  |
+| `A3`      | 842 × 1190 | 11.69 × 16.54 |
+| `A5`      | 420 × 595  | 5.83 × 8.27   |
+| `LETTER`  | 612 × 792  | 8.5 × 11      |
+| `LEGAL`   | 612 × 1008 | 8.5 × 14      |
+| `TABLOID` | 792 × 1224 | 11 × 17       |
 
 Custom sizes:
 
@@ -329,10 +335,10 @@ The `<docinit>` section is used for document-wide settings that must be processe
 Set PDF document information via attributes:
 
 ```xml
-<docinit 
-  title="Annual Report" 
-  author="Acme Corp" 
-  subject="Financials" 
+<docinit
+  title="Annual Report"
+  author="Acme Corp"
+  subject="Financials"
   keywords="report, finance, 2024"
 />
 ```
@@ -345,9 +351,9 @@ Register custom TrueType fonts or font families:
 <docinit>
   <!-- Single font -->
   <registerTTFont faceName="Roboto" fileName="fonts/Roboto-Regular.ttf"/>
-  
+
   <!-- Font family with variants -->
-  <registerFontFamily 
+  <registerFontFamily
     name="Roboto"
     normal="fonts/Roboto-Regular.ttf"
     bold="fonts/Roboto-Bold.ttf"
@@ -365,23 +371,23 @@ Register custom TrueType fonts or font families:
 The `<encrypt>` section defines PDF security and permissions:
 
 ```xml
-<encrypt 
-  userPassword="password123" 
-  ownerPassword="admin" 
-  canPrint="false" 
-  canModify="false" 
+<encrypt
+  userPassword="password123"
+  ownerPassword="admin"
+  canPrint="false"
+  canModify="false"
   canCopy="true"
 />
 ```
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `userPassword` | Password required to open | None |
-| `ownerPassword` | Password required to change permissions | None |
-| `canPrint` | Allow printing | `true` |
-| `canModify` | Allow modification | `true` |
-| `canCopy` | Allow content copying | `true` |
-| `canAnnotate` | Allow annotations | `true` |
+| Attribute       | Description                             | Default |
+| --------------- | --------------------------------------- | ------- |
+| `userPassword`  | Password required to open               | None    |
+| `ownerPassword` | Password required to change permissions | None    |
+| `canPrint`      | Allow printing                          | `true`  |
+| `canModify`     | Allow modification                      | `true`  |
+| `canCopy`       | Allow content copying                   | `true`  |
+| `canAnnotate`   | Allow annotations                       | `true`  |
 
 ---
 
@@ -396,12 +402,12 @@ The `<encrypt>` section defines PDF security and permissions:
       <setFont name="Helvetica-Bold" size="12"/>
       <fill color="navy"/>
       <drawString x="72" y="800">Document Title</drawString>
-      
+
       <setFont name="Helvetica" size="9"/>
       <fill color="gray"/>
       <drawCenteredString x="297" y="30">Page {{pageNumber}}</drawCenteredString>
     </pageGraphics>
-    
+
     <frame id="content" x1="72" y1="72" width="451" height="700"/>
   </pageTemplate>
 </template>
@@ -409,20 +415,20 @@ The `<encrypt>` section defines PDF security and permissions:
 
 ### Frame Attributes
 
-| Attribute | Description | Required |
-|-----------|-------------|----------|
-| `id` | Frame identifier | No |
-| `x1` | Left edge position | Yes |
-| `y1` | Bottom edge position | Yes |
-| `width` | Frame width | Yes* |
-| `height` | Frame height | Yes* |
-| `x2` | Right edge (alternative to width) | No |
-| `y2` | Top edge (alternative to height) | No |
-| `leftPadding` | Left padding | No (0) |
-| `rightPadding` | Right padding | No (0) |
-| `topPadding` | Top padding | No (0) |
-| `bottomPadding` | Bottom padding | No (0) |
-| `showBoundary` | Draw border for debugging | No (false) |
+| Attribute       | Description                       | Required   |
+| --------------- | --------------------------------- | ---------- |
+| `id`            | Frame identifier                  | No         |
+| `x1`            | Left edge position                | Yes        |
+| `y1`            | Bottom edge position              | Yes        |
+| `width`         | Frame width                       | Yes\*      |
+| `height`        | Frame height                      | Yes\*      |
+| `x2`            | Right edge (alternative to width) | No         |
+| `y2`            | Top edge (alternative to height)  | No         |
+| `leftPadding`   | Left padding                      | No (0)     |
+| `rightPadding`  | Right padding                     | No (0)     |
+| `topPadding`    | Top padding                       | No (0)     |
+| `bottomPadding` | Bottom padding                    | No (0)     |
+| `showBoundary`  | Draw border for debugging         | No (false) |
 
 > **Note:** RML uses bottom-left origin coordinate system.
 
@@ -433,7 +439,7 @@ The `<encrypt>` section defines PDF security and permissions:
   <pageGraphics>
     <drawCenteredString x="297" y="800">Two Column Layout</drawCenteredString>
   </pageGraphics>
-  
+
   <frame id="left" x1="72" y1="72" width="220" height="700"/>
   <frame id="right" x1="310" y1="72" width="220" height="700"/>
 </pageTemplate>
@@ -453,7 +459,7 @@ The `<encrypt>` section defines PDF security and permissions:
     </pageGraphics>
     <frame id="content" x1="72" y1="72" width="451" height="650"/>
   </pageTemplate>
-  
+
   <pageTemplate id="regularPage">
     <pageGraphics>
       <setFont name="Helvetica" size="10"/>
@@ -471,10 +477,10 @@ Switch templates:
 ```xml
 <story>
   <para style="Title">Welcome</para>
-  
+
   <setNextTemplate name="regularPage"/>
   <nextPage/>
-  
+
   <para>Second page content...</para>
 </story>
 ```
@@ -493,19 +499,20 @@ Templates support 0-2 `pageGraphics` elements for rendering content behind and i
     <fill color="navy"/>
     <drawCenteredString x="297" y="800">DRAFT</drawCenteredString>
   </pageGraphics>
-  
+
   <!-- Second pageGraphics: rendered AFTER flowables (foreground) -->
   <pageGraphics>
     <fill color="red"/>
     <setFont name="Helvetica" size="10"/>
     <drawCenteredString x="297" y="30">CONFIDENTIAL</drawCenteredString>
   </pageGraphics>
-  
+
   <frame id="content" x1="72" y1="72" width="451" height="700"/>
 </pageTemplate>
 ```
 
 **Rendering Order:**
+
 1. Background pageGraphics (first element)
 2. Story flowables (paragraphs, tables, images, etc.)
 3. Foreground pageGraphics (second element)
@@ -520,7 +527,7 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
   <place x="500" y="30">
     <barCode code="https://example.com" type="qrcode" width="50" height="50"/>
   </place>
-  
+
   <!-- Place an image in the header -->
   <place x="72" y="780">
     <image file="logo.png" width="100" height="40"/>
@@ -529,6 +536,7 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
 ```
 
 **Supported flowables in place:**
+
 - `<para>` - Paragraphs
 - `<blockTable>` - Tables
 - `<spacer>` - Vertical spacing
@@ -548,7 +556,7 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
 
 ```xml
 <stylesheet>
-  <paraStyle 
+  <paraStyle
     name="Normal"
     fontName="Helvetica"
     fontSize="11"
@@ -557,8 +565,8 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
     textColor="black"
     spaceAfter="8"
   />
-  
-  <paraStyle 
+
+  <paraStyle
     name="Heading1"
     parent="Normal"
     fontName="Helvetica-Bold"
@@ -568,8 +576,8 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
     spaceAfter="8"
     textColor="navy"
   />
-  
-  <paraStyle 
+
+  <paraStyle
     name="Code"
     fontName="Courier"
     fontSize="9"
@@ -582,41 +590,41 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
 
 ### Paragraph Style Attributes
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `name` | Style name (required) | - |
-| `parent` | Parent style to inherit | - |
-| `fontName` | Font name | `Helvetica` |
-| `fontSize` | Font size (points) | `10` |
-| `leading` | Line height (points) | `fontSize * 1.2` |
-| `alignment` | `left`, `center`, `right`, `justify` | `left` |
-| `textColor` | Text color | `black` |
-| `backColor` | Background color | - |
-| `leftIndent` | Left indentation | `0` |
-| `rightIndent` | Right indentation | `0` |
-| `firstLineIndent` | First line indent | `0` |
-| `spaceBefore` | Space before | `0` |
-| `spaceAfter` | Space after | `0` |
-| `bulletFontName` | Bullet font | fontName |
-| `bulletFontSize` | Bullet size | fontSize |
-| `bulletIndent` | Bullet indent | `0` |
-| `bulletColor` | Bullet color | textColor |
-| `borderWidth` | Border width | - |
-| `borderColor` | Border color | `black` |
-| `borderPadding` | Border padding | `2` |
-| `borderRadius` | Border radius | `0` |
+| Attribute         | Description                          | Default          |
+| ----------------- | ------------------------------------ | ---------------- |
+| `name`            | Style name (required)                | -                |
+| `parent`          | Parent style to inherit              | -                |
+| `fontName`        | Font name                            | `Helvetica`      |
+| `fontSize`        | Font size (points)                   | `10`             |
+| `leading`         | Line height (points)                 | `fontSize * 1.2` |
+| `alignment`       | `left`, `center`, `right`, `justify` | `left`           |
+| `textColor`       | Text color                           | `black`          |
+| `backColor`       | Background color                     | -                |
+| `leftIndent`      | Left indentation                     | `0`              |
+| `rightIndent`     | Right indentation                    | `0`              |
+| `firstLineIndent` | First line indent                    | `0`              |
+| `spaceBefore`     | Space before                         | `0`              |
+| `spaceAfter`      | Space after                          | `0`              |
+| `bulletFontName`  | Bullet font                          | fontName         |
+| `bulletFontSize`  | Bullet size                          | fontSize         |
+| `bulletIndent`    | Bullet indent                        | `0`              |
+| `bulletColor`     | Bullet color                         | textColor        |
+| `borderWidth`     | Border width                         | -                |
+| `borderColor`     | Border color                         | `black`          |
+| `borderPadding`   | Border padding                       | `2`              |
+| `borderRadius`    | Border radius                        | `0`              |
 
 ### Built-in Styles
 
-| Style | Description |
-|-------|-------------|
-| `Normal` | Base paragraph style |
-| `Heading1` | Large heading |
-| `Heading2` | Medium heading |
-| `Heading3` | Small heading |
-| `Title` | Centered title |
-| `Code` | Monospace code |
-| `Bullet` | List items |
+| Style      | Description          |
+| ---------- | -------------------- |
+| `Normal`   | Base paragraph style |
+| `Heading1` | Large heading        |
+| `Heading2` | Medium heading       |
+| `Heading3` | Small heading        |
+| `Title`    | Centered title       |
+| `Code`     | Monospace code       |
+| `Bullet`   | List items           |
 
 ### Table Styles
 
@@ -636,18 +644,18 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
 
 ### Table Style Commands
 
-| Command | Description |
-|---------|-------------|
-| `blockFont` | Set font (name, size) |
-| `blockTextColor` | Text color |
-| `blockBackground` | Cell background |
-| `blockAlignment` | Horizontal alignment |
-| `blockValign` | Vertical alignment |
-| `blockLeftPadding` | Left padding |
-| `blockRightPadding` | Right padding |
-| `blockTopPadding` | Top padding |
-| `blockBottomPadding` | Bottom padding |
-| `lineStyle` | Grid lines |
+| Command              | Description           |
+| -------------------- | --------------------- |
+| `blockFont`          | Set font (name, size) |
+| `blockTextColor`     | Text color            |
+| `blockBackground`    | Cell background       |
+| `blockAlignment`     | Horizontal alignment  |
+| `blockValign`        | Vertical alignment    |
+| `blockLeftPadding`   | Left padding          |
+| `blockRightPadding`  | Right padding         |
+| `blockTopPadding`    | Top padding           |
+| `blockBottomPadding` | Bottom padding        |
+| `lineStyle`          | Grid lines            |
 
 **Cell Range Notation:**
 
@@ -657,15 +665,15 @@ Use `<place>` to position flowables at absolute coordinates within pageGraphics:
 
 **Line Style Kinds:**
 
-| Kind | Description |
-|------|-------------|
-| `GRID` | All lines |
-| `BOX` | Outer border |
-| `INNERGRID` | Inner lines |
-| `LINEABOVE` | Top line |
-| `LINEBELOW` | Bottom line |
-| `LINEBEFORE` | Left line |
-| `LINEAFTER` | Right line |
+| Kind         | Description  |
+| ------------ | ------------ |
+| `GRID`       | All lines    |
+| `BOX`        | Outer border |
+| `INNERGRID`  | Inner lines  |
+| `LINEABOVE`  | Top line     |
+| `LINEBELOW`  | Bottom line  |
+| `LINEBEFORE` | Left line    |
+| `LINEAFTER`  | Right line   |
 
 ### List Styles
 
@@ -695,24 +703,24 @@ Apply list styles using the `style` attribute:
 
 ### List Style Attributes
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `name` | Style name (required) | - |
-| `parent` | Parent style to inherit | - |
-| `bulletType` | Bullet type: `bullet`, `square`, `circle`, `dash`, `1`, `A`, `a`, `I`, `i` | `bullet` |
-| `bulletColor` | Bullet color | `black` |
-| `bulletFontName` | Bullet font | `Helvetica` |
-| `bulletFontSize` | Bullet size (points) | `10` |
-| `bulletAlign` | Bullet alignment | - |
-| `bulletOffsetY` | Bullet vertical offset | `0` |
-| `bulletDedent` | Bullet dedent | `0` |
-| `bulletDir` | Bullet direction | - |
-| `bulletFormat` | Bullet format string | - |
-| `leftIndent` | Left indentation | `18` |
-| `rightIndent` | Right indentation | `0` |
-| `spaceBefore` | Space before list | `0` |
-| `spaceAfter` | Space after list | `0` |
-| `start` | Starting number for ordered lists | `1` |
+| Attribute        | Description                                                                | Default     |
+| ---------------- | -------------------------------------------------------------------------- | ----------- |
+| `name`           | Style name (required)                                                      | -           |
+| `parent`         | Parent style to inherit                                                    | -           |
+| `bulletType`     | Bullet type: `bullet`, `square`, `circle`, `dash`, `1`, `A`, `a`, `I`, `i` | `bullet`    |
+| `bulletColor`    | Bullet color                                                               | `black`     |
+| `bulletFontName` | Bullet font                                                                | `Helvetica` |
+| `bulletFontSize` | Bullet size (points)                                                       | `10`        |
+| `bulletAlign`    | Bullet alignment                                                           | -           |
+| `bulletOffsetY`  | Bullet vertical offset                                                     | `0`         |
+| `bulletDedent`   | Bullet dedent                                                              | `0`         |
+| `bulletDir`      | Bullet direction                                                           | -           |
+| `bulletFormat`   | Bullet format string                                                       | -           |
+| `leftIndent`     | Left indentation                                                           | `18`        |
+| `rightIndent`    | Right indentation                                                          | `0`         |
+| `spaceBefore`    | Space before list                                                          | `0`         |
+| `spaceAfter`     | Space after list                                                           | `0`         |
+| `start`          | Starting number for ordered lists                                          | `1`         |
 
 **Note:** To style the text content of list items, use paragraph styles on the `<para>` elements inside `<li>`:
 
@@ -737,8 +745,8 @@ Apply list styles using the `style` attribute:
 ```xml
 <stylesheet>
   <registerFont name="MyFont" file="fonts/MyFont.ttf"/>
-  
-  <registerFontFamily 
+
+  <registerFontFamily
     name="Roboto"
     normal="fonts/Roboto-Regular.ttf"
     bold="fonts/Roboto-Bold.ttf"
@@ -909,13 +917,13 @@ Provides headers and trailers when a flowable (like a long table) spans multiple
 
 ### Special Characters
 
-| Character | Entity |
-|-----------|--------|
-| `<` | `&lt;` |
-| `>` | `&gt;` |
-| `&` | `&amp;` |
-| `"` | `&quot;` |
-| `'` | `&apos;` |
+| Character | Entity   |
+| --------- | -------- |
+| `<`       | `&lt;`   |
+| `>`       | `&gt;`   |
+| `&`       | `&amp;`  |
+| `"`       | `&quot;` |
+| `'`       | `&apos;` |
 
 ### Dynamic Content
 
@@ -1005,16 +1013,16 @@ Auto-incrementing counters for figures, tables, etc.
 
 ### Table Attributes
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `colWidths` | Column widths | Equal |
-| `rowHeights` | Row heights | Auto |
-| `style` | Table style name | - |
-| `repeatRows` | Header rows to repeat | `0` |
-| `hAlign` | `LEFT`, `CENTER`, `RIGHT` | `LEFT` |
-| `vAlign` | `TOP`, `MIDDLE`, `BOTTOM` | `TOP` |
-| `spaceBefore` | Space before | `0` |
-| `spaceAfter` | Space after | `0` |
+| Attribute     | Description               | Default |
+| ------------- | ------------------------- | ------- |
+| `colWidths`   | Column widths             | Equal   |
+| `rowHeights`  | Row heights               | Auto    |
+| `style`       | Table style name          | -       |
+| `repeatRows`  | Header rows to repeat     | `0`     |
+| `hAlign`      | `LEFT`, `CENTER`, `RIGHT` | `LEFT`  |
+| `vAlign`      | `TOP`, `MIDDLE`, `BOTTOM` | `TOP`   |
+| `spaceBefore` | Space before              | `0`     |
+| `spaceAfter`  | Space after               | `0`     |
 
 ### Rich Cell Content
 
@@ -1063,15 +1071,15 @@ Auto-incrementing counters for figures, tables, etc.
 
 ### Attributes
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `file` / `src` | Image path | - |
-| `width` | Width | Auto |
-| `height` | Height | Auto |
-| `align` | `left`, `center`, `right` | `left` |
-| `preserveAspectRatio` | Keep ratio | `true` |
-| `spaceBefore` | Space before | `0` |
-| `spaceAfter` | Space after | `0` |
+| Attribute             | Description               | Default |
+| --------------------- | ------------------------- | ------- |
+| `file` / `src`        | Image path                | -       |
+| `width`               | Width                     | Auto    |
+| `height`              | Height                    | Auto    |
+| `align`               | `left`, `center`, `right` | `left`  |
+| `preserveAspectRatio` | Keep ratio                | `true`  |
+| `spaceBefore`         | Space before              | `0`     |
+| `spaceAfter`          | Space after               | `0`     |
 
 **Supported formats:** PNG, JPEG, GIF
 
@@ -1101,22 +1109,22 @@ Auto-incrementing counters for figures, tables, etc.
 
 ### Attributes
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `bulletType` | Bullet style | `bullet`/`ordered` |
-| `start` | Starting number | `1` |
-| `leftIndent` | Indentation | `18` |
-| `bulletFontName` | Bullet font | `Helvetica` |
-| `bulletFontSize` | Bullet size | `10` |
+| Attribute        | Description     | Default            |
+| ---------------- | --------------- | ------------------ |
+| `bulletType`     | Bullet style    | `bullet`/`ordered` |
+| `start`          | Starting number | `1`                |
+| `leftIndent`     | Indentation     | `18`               |
+| `bulletFontName` | Bullet font     | `Helvetica`        |
+| `bulletFontSize` | Bullet size     | `10`               |
 
 ### Bullet Types
 
-| Type | Symbol |
-|------|--------|
-| `bullet` | • |
-| `circle` | ○ |
-| `square` | ■ |
-| `dash` | – |
+| Type     | Symbol |
+| -------- | ------ |
+| `bullet` | •      |
+| `circle` | ○      |
+| `square` | ■      |
+| `dash`   | –      |
 
 ```xml
 <ul bulletType="circle">
@@ -1282,12 +1290,12 @@ Graphics drawn on every page via `<pageGraphics>`.
         <setFont name="Helvetica-Bold" size="24"/>
         <fill color="navy"/>
         <drawString x="72" y="750">INVOICE</drawString>
-        
+
         <setFont name="Helvetica" size="10"/>
         <fill color="black"/>
         <drawRightString x="523" y="750">Invoice #: INV-001</drawRightString>
         <drawRightString x="523" y="738">Date: January 15, 2024</drawRightString>
-        
+
         <setFont name="Helvetica" size="9"/>
         <fill color="gray"/>
         <drawCenteredString x="297" y="30">Thank you for your business!</drawCenteredString>
@@ -1295,13 +1303,13 @@ Graphics drawn on every page via `<pageGraphics>`.
       <frame id="content" x1="72" y1="72" width="451" height="650"/>
     </pageTemplate>
   </template>
-  
+
   <stylesheet>
     <paraStyle name="CompanyName" fontName="Helvetica-Bold" fontSize="14"/>
     <paraStyle name="Address" fontName="Helvetica" fontSize="10" textColor="gray"/>
-    <paraStyle name="SectionTitle" fontName="Helvetica-Bold" fontSize="12" 
+    <paraStyle name="SectionTitle" fontName="Helvetica-Bold" fontSize="12"
                spaceBefore="16" spaceAfter="8"/>
-    
+
     <blockTableStyle id="invoiceTable">
       <blockBackground colorName="#f0f0f0" start="0,0" stop="-1,0"/>
       <blockFont name="Helvetica-Bold" start="0,0" stop="-1,0"/>
@@ -1312,19 +1320,19 @@ Graphics drawn on every page via `<pageGraphics>`.
       <blockBottomPadding length="8" start="0,0" stop="-1,-1"/>
     </blockTableStyle>
   </stylesheet>
-  
+
   <story>
     <para style="CompanyName">Acme Corporation</para>
     <para style="Address">123 Business Street, City, State 12345</para>
-    
+
     <spacer length="24"/>
-    
+
     <para style="SectionTitle">Bill To:</para>
     <para>John Smith</para>
     <para>456 Customer Lane, Town, State 67890</para>
-    
+
     <spacer length="24"/>
-    
+
     <blockTable style="invoiceTable" colWidths="250,80,80">
       <tr>
         <td><para>Description</para></td>
@@ -1347,9 +1355,9 @@ Graphics drawn on every page via `<pageGraphics>`.
         <td><para><b>$1,500.00</b></para></td>
       </tr>
     </blockTable>
-    
+
     <spacer length="36"/>
-    
+
     <para style="SectionTitle">Payment Terms:</para>
     <para>Payment due within 30 days.</para>
   </story>
@@ -1374,7 +1382,7 @@ Graphics drawn on every page via `<pageGraphics>`.
       </pageGraphics>
       <frame id="content" x1="72" y1="72" width="451" height="300"/>
     </pageTemplate>
-    
+
     <pageTemplate id="content">
       <pageGraphics>
         <setFont name="Helvetica" size="9"/>
@@ -1387,28 +1395,28 @@ Graphics drawn on every page via `<pageGraphics>`.
       <frame id="content" x1="72" y1="72" width="451" height="710"/>
     </pageTemplate>
   </template>
-  
+
   <stylesheet>
-    <paraStyle name="ChapterTitle" fontName="Helvetica-Bold" fontSize="24" 
+    <paraStyle name="ChapterTitle" fontName="Helvetica-Bold" fontSize="24"
                alignment="center" spaceBefore="100" spaceAfter="40" textColor="navy"/>
-    <paraStyle name="Body" fontName="Helvetica" fontSize="11" 
+    <paraStyle name="Body" fontName="Helvetica" fontSize="11"
                leading="16" spaceAfter="12" firstLineIndent="24"/>
   </stylesheet>
-  
+
   <story>
     <spacer length="200"/>
     <para alignment="center" fontSize="14" textColor="white">
       Prepared by Management
     </para>
-    
+
     <setNextTemplate name="content"/>
     <nextPage/>
-    
+
     <para style="ChapterTitle">Executive Summary</para>
     <para style="Body">
       This report provides a comprehensive overview of performance during 2024.
     </para>
-    
+
     <blockTable colWidths="200,120,120">
       <tr>
         <td><para><b>Metric</b></para></td>
@@ -1494,21 +1502,21 @@ Used for single-character sub-cells, often seen in official forms.
 
 ### Form Field Attributes
 
-| Attribute | Description | Elements |
-|-----------|-------------|----------|
-| `x`, `y` | Position (bottom-left) | All |
-| `label` | Label text (above or right) | All |
-| `boxStyle` | Name of style to apply | All |
-| `boxWidth` | Fixed width | All |
-| `boxHeight` | Fixed height | All |
-| `boxFillColor`| Background color | All |
-| `boxStrokeColor`| Border color | All |
-| `lineWidth` | Border thickness | All |
-| `checked` | `1` or `0` | `checkBox` |
-| `checkColor` | Color of the X mark | `checkBox` |
-| `shrinkToFit` | Auto-resize font (`1`/`0`) | `textBox` |
-| `count` | Number of character cells | `letterBoxes` |
-| `combHeight` | Divider height (0.0 to 1.0) | `letterBoxes` |
+| Attribute        | Description                 | Elements      |
+| ---------------- | --------------------------- | ------------- |
+| `x`, `y`         | Position (bottom-left)      | All           |
+| `label`          | Label text (above or right) | All           |
+| `boxStyle`       | Name of style to apply      | All           |
+| `boxWidth`       | Fixed width                 | All           |
+| `boxHeight`      | Fixed height                | All           |
+| `boxFillColor`   | Background color            | All           |
+| `boxStrokeColor` | Border color                | All           |
+| `lineWidth`      | Border thickness            | All           |
+| `checked`        | `1` or `0`                  | `checkBox`    |
+| `checkColor`     | Color of the X mark         | `checkBox`    |
+| `shrinkToFit`    | Auto-resize font (`1`/`0`)  | `textBox`     |
+| `count`          | Number of character cells   | `letterBoxes` |
+| `combHeight`     | Divider height (0.0 to 1.0) | `letterBoxes` |
 
 ### Interactive AcroForm Fields
 
@@ -1585,31 +1593,31 @@ Example inside a table cell:
 
 ### Interactive Field Attributes
 
-| Attribute | Description | Elements |
-|-----------|-------------|----------|
-| `name` | PDF field name / group name | All interactive |
-| `value` | Initial value | All interactive |
-| `x`, `y` | Position (bottom-left) | All interactive |
-| `width`, `height` | Widget size | `textField`, `choiceField`, `listboxField` |
-| `size` | Square widget size | `checkboxField`, `radioField` |
-| `fontName`, `fontSize` | Field text font | `textField`, `choiceField`, `listboxField` |
-| `tooltip` | Hover text | All interactive |
-| `fillColor` | Widget background | All interactive |
-| `textColor` | Text or mark color | All interactive |
-| `borderColor` | Border color | All interactive |
-| `borderWidth` | Border width | All interactive |
-| `borderStyle` | `solid`, `dashed`, `inset`, `bevelled`, `underlined` | All interactive |
-| `annotationFlags` | Blank-separated PDF annotation flags | All interactive |
-| `fieldFlags` | Blank-separated PDF field flags | All interactive |
-| `forceBorder` | Force border visibility | All interactive |
-| `relative` | Respect current transform | All interactive |
-| `maxlen` | Maximum text length | `textField`, `choiceField` |
-| `multiline` | Multiline text widget | `textField` |
-| `checked` | Initial checkbox state | `checkboxField` |
-| `selected` | Initial radio state | `radioField` |
-| `buttonStyle` | `check`, `cross`, `circle`, `star`, `diamond` | `checkboxField`, `radioField` |
-| `shape` | `square` or `circle` | `checkboxField`, `radioField` |
-| `options` | Fallback option list | `choiceField`, `listboxField` |
+| Attribute              | Description                                          | Elements                                   |
+| ---------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| `name`                 | PDF field name / group name                          | All interactive                            |
+| `value`                | Initial value                                        | All interactive                            |
+| `x`, `y`               | Position (bottom-left)                               | All interactive                            |
+| `width`, `height`      | Widget size                                          | `textField`, `choiceField`, `listboxField` |
+| `size`                 | Square widget size                                   | `checkboxField`, `radioField`              |
+| `fontName`, `fontSize` | Field text font                                      | `textField`, `choiceField`, `listboxField` |
+| `tooltip`              | Hover text                                           | All interactive                            |
+| `fillColor`            | Widget background                                    | All interactive                            |
+| `textColor`            | Text or mark color                                   | All interactive                            |
+| `borderColor`          | Border color                                         | All interactive                            |
+| `borderWidth`          | Border width                                         | All interactive                            |
+| `borderStyle`          | `solid`, `dashed`, `inset`, `bevelled`, `underlined` | All interactive                            |
+| `annotationFlags`      | Blank-separated PDF annotation flags                 | All interactive                            |
+| `fieldFlags`           | Blank-separated PDF field flags                      | All interactive                            |
+| `forceBorder`          | Force border visibility                              | All interactive                            |
+| `relative`             | Respect current transform                            | All interactive                            |
+| `maxlen`               | Maximum text length                                  | `textField`, `choiceField`                 |
+| `multiline`            | Multiline text widget                                | `textField`                                |
+| `checked`              | Initial checkbox state                               | `checkboxField`                            |
+| `selected`             | Initial radio state                                  | `radioField`                               |
+| `buttonStyle`          | `check`, `cross`, `circle`, `star`, `diamond`        | `checkboxField`, `radioField`              |
+| `shape`                | `square` or `circle`                                 | `checkboxField`, `radioField`              |
+| `options`              | Fallback option list                                 | `choiceField`, `listboxField`              |
 
 ### Interactive Choices and Params
 
@@ -1645,18 +1653,18 @@ RML2PDF supports a wide variety of 1D and 2D barcodes using the `bwip-js` librar
 
 ### Attributes
 
-| Attribute | Description | Default |
-|-----------|-------------|---------|
-| `code` / `value` | Data to encode | - |
-| `type` | Barcode type (code128, qrcode, datamatrix, etc.) | `code128` |
-| `width` | Width (points) | Auto |
-| `height` | Height (points) | Auto |
-| `barWidth` | Minimum bar width | `1` |
-| `barHeight` | Minimum bar height | Auto |
-| `text` | Show human-readable text | `true` |
-| `scale` | Scaling factor | `1` |
-| `rotate` | Rotation (0, 90, 180, 270) | `0` |
-| `align` | `left`, `center`, `right` | `center` |
+| Attribute        | Description                                      | Default   |
+| ---------------- | ------------------------------------------------ | --------- |
+| `code` / `value` | Data to encode                                   | -         |
+| `type`           | Barcode type (code128, qrcode, datamatrix, etc.) | `code128` |
+| `width`          | Width (points)                                   | Auto      |
+| `height`         | Height (points)                                  | Auto      |
+| `barWidth`       | Minimum bar width                                | `1`       |
+| `barHeight`      | Minimum bar height                               | Auto      |
+| `text`           | Show human-readable text                         | `true`    |
+| `scale`          | Scaling factor                                   | `1`       |
+| `rotate`         | Rotation (0, 90, 180, 270)                       | `0`       |
+| `align`          | `left`, `center`, `right`                        | `center`  |
 
 ---
 
@@ -1708,12 +1716,12 @@ Create interactive navigation in the PDF.
 
 **Standard fonts available:**
 
-| Family | Variants |
-|--------|----------|
+| Family    | Variants                            |
+| --------- | ----------------------------------- |
 | Helvetica | Regular, Bold, Oblique, BoldOblique |
-| Times | Roman, Bold, Italic, BoldItalic |
-| Courier | Regular, Bold, Oblique, BoldOblique |
-| Other | Symbol, ZapfDingbats |
+| Times     | Roman, Bold, Italic, BoldItalic     |
+| Courier   | Regular, Bold, Oblique, BoldOblique |
+| Other     | Symbol, ZapfDingbats                |
 
 ### Image Not Showing
 
@@ -1724,7 +1732,7 @@ Create interactive navigation in the PDF.
 3. Verify format (PNG, JPEG)
 
 ```javascript
-new RML2PDF({ basePath: '/path/to/assets' })
+new RML2PDF({ basePath: "/path/to/assets" });
 ```
 
 `basePath` is also a confinement boundary: relative assets are resolved from it, and absolute image/font paths outside that directory are intentionally blocked.
@@ -1743,12 +1751,12 @@ console.log(JSON.stringify(parsed, null, 2));
 ### Units
 
 | Unit | Points |
-|------|--------|
-| `pt` | 1 |
-| `in` | 72 |
-| `cm` | 28.35 |
-| `mm` | 2.835 |
-| `px` | 0.75 |
+| ---- | ------ |
+| `pt` | 1      |
+| `in` | 72     |
+| `cm` | 28.35  |
+| `mm` | 2.835  |
+| `px` | 0.75   |
 
 ### Colors
 
@@ -1789,128 +1797,128 @@ RML2PDF covers a useful subset of RML, but some tags and attributes are only par
 
 ### Document
 
-| Element | Description |
-|---------|-------------|
-| `<document>` | Root element |
-| `<template>` | Page templates |
-| `<pageTemplate>` | Page layout |
-| `<pageGraphics>` | Headers/footers |
-| `<frame>` | Content area |
-| `<stylesheet>` | Styles |
-| `<paraStyle>` | Paragraph styles |
-| `<blockTableStyle>` | Table styles |
-| `<listStyle>` | List styles |
-| `<boxStyle>` | Form field styles |
-| `<story>` | Content |
+| Element             | Description       |
+| ------------------- | ----------------- |
+| `<document>`        | Root element      |
+| `<template>`        | Page templates    |
+| `<pageTemplate>`    | Page layout       |
+| `<pageGraphics>`    | Headers/footers   |
+| `<frame>`           | Content area      |
+| `<stylesheet>`      | Styles            |
+| `<paraStyle>`       | Paragraph styles  |
+| `<blockTableStyle>` | Table styles      |
+| `<listStyle>`       | List styles       |
+| `<boxStyle>`        | Form field styles |
+| `<story>`           | Content           |
 
 ### Flowables
 
-| Element | Description |
-|---------|-------------|
-| `<para>` | Paragraph |
-| `<spacer>` | Vertical space |
-| `<blockTable>` | Table |
-| `<tr>` | Table row |
-| `<td>` | Table cell |
-| `<image>` | Image |
-| `<hr>` | Horizontal rule |
-| `<pre>` | Preformatted |
-| `<ul>` | Unordered list |
-| `<ol>` | Ordered list |
-| `<li>` | List item |
-| `<title>` | Title |
-| `<h1>`-`<h6>` | Headings |
-| `<nextPage>` | Page break |
-| `<nextFrame>` | Frame break |
-| `<condPageBreak>` | Conditional break |
-| `<keepTogether>` | Keep together |
-| `<keepInFrame>` | Constrain |
-| `<pageBreak>` | Page break |
-| `<frameBreak>` | Frame break |
-| `<setNextFrame>` | Change frame |
-| `<setNextTemplate>` | Change template |
-| `<indent>` | Indentation |
-| `<fixedSize>` | Fixed size container |
-| `<illustration>` | Graphics container |
-| `<imageAndFlowables>` | Text wrap around image |
-| `<pto>` | Page Turn Over |
-| `<topPadder>` | Top alignment |
-| `<namedString>` | Named value |
-| `<name>` | Assign named value |
-| `<alias>` | Assign alias |
-| `<setName>` | Assign named value |
-| `<bookmark>` | Bookmark target |
-| `<bookmarkPage>` | Bookmark destination |
-| `<outlineAdd>` | PDF Outline entry |
-| `<barCode>` | Barcode |
-| `<link>` | Link wrapper around child flowables |
+| Element               | Description                         |
+| --------------------- | ----------------------------------- |
+| `<para>`              | Paragraph                           |
+| `<spacer>`            | Vertical space                      |
+| `<blockTable>`        | Table                               |
+| `<tr>`                | Table row                           |
+| `<td>`                | Table cell                          |
+| `<image>`             | Image                               |
+| `<hr>`                | Horizontal rule                     |
+| `<pre>`               | Preformatted                        |
+| `<ul>`                | Unordered list                      |
+| `<ol>`                | Ordered list                        |
+| `<li>`                | List item                           |
+| `<title>`             | Title                               |
+| `<h1>`-`<h6>`         | Headings                            |
+| `<nextPage>`          | Page break                          |
+| `<nextFrame>`         | Frame break                         |
+| `<condPageBreak>`     | Conditional break                   |
+| `<keepTogether>`      | Keep together                       |
+| `<keepInFrame>`       | Constrain                           |
+| `<pageBreak>`         | Page break                          |
+| `<frameBreak>`        | Frame break                         |
+| `<setNextFrame>`      | Change frame                        |
+| `<setNextTemplate>`   | Change template                     |
+| `<indent>`            | Indentation                         |
+| `<fixedSize>`         | Fixed size container                |
+| `<illustration>`      | Graphics container                  |
+| `<imageAndFlowables>` | Text wrap around image              |
+| `<pto>`               | Page Turn Over                      |
+| `<topPadder>`         | Top alignment                       |
+| `<namedString>`       | Named value                         |
+| `<name>`              | Assign named value                  |
+| `<alias>`             | Assign alias                        |
+| `<setName>`           | Assign named value                  |
+| `<bookmark>`          | Bookmark target                     |
+| `<bookmarkPage>`      | Bookmark destination                |
+| `<outlineAdd>`        | PDF Outline entry                   |
+| `<barCode>`           | Barcode                             |
+| `<link>`              | Link wrapper around child flowables |
 
 ### Inline
 
-| Element | Description |
-|---------|-------------|
-| `<b>`, `<strong>` | Bold |
-| `<i>`, `<em>` | Italic |
-| `<u>` | Underline |
-| `<strike>`, `<s>` | Strikethrough |
-| `<super>`, `<sup>` | Superscript |
-| `<sub>` | Subscript |
-| `<font>` | Font change |
-| `<span>` | Style span |
-| `<a>` | Link |
-| `<setLink>` | Link |
-| `<br/>` | Line break |
-| `<pageNumber/>` | Page number |
-| `<pageCount/>` | Page count |
-| `<evalString>` | Evaluated expression |
-| `<unichar>` | Unicode character |
-| `<getName>` | Named value |
-| `<name>` | Set named value |
-| `<seq>` | Sequence |
-| `<seqDefault>` | Initialize sequence |
-| `<seqReset>` | Reset sequence |
-| `<seqFormat>` | Sequence format |
-| `<seqChain>` | Sequence dependency chain |
+| Element            | Description               |
+| ------------------ | ------------------------- |
+| `<b>`, `<strong>`  | Bold                      |
+| `<i>`, `<em>`      | Italic                    |
+| `<u>`              | Underline                 |
+| `<strike>`, `<s>`  | Strikethrough             |
+| `<super>`, `<sup>` | Superscript               |
+| `<sub>`            | Subscript                 |
+| `<font>`           | Font change               |
+| `<span>`           | Style span                |
+| `<a>`              | Link                      |
+| `<setLink>`        | Link                      |
+| `<br/>`            | Line break                |
+| `<pageNumber/>`    | Page number               |
+| `<pageCount/>`     | Page count                |
+| `<evalString>`     | Evaluated expression      |
+| `<unichar>`        | Unicode character         |
+| `<getName>`        | Named value               |
+| `<name>`           | Set named value           |
+| `<seq>`            | Sequence                  |
+| `<seqDefault>`     | Initialize sequence       |
+| `<seqReset>`       | Reset sequence            |
+| `<seqFormat>`      | Sequence format           |
+| `<seqChain>`       | Sequence dependency chain |
 
 ### Graphics
 
-| Element | Description |
-|---------|-------------|
-| `<fill>` | Fill color |
-| `<stroke>` | Stroke color |
-| `<setFont>` | Font |
-| `<drawString>` | Text |
-| `<drawCenteredString>` | Centered text |
-| `<drawRightString>` | Right text |
-| `<rect>` | Rectangle |
-| `<roundRect>` | Rounded rectangle |
-| `<circle>` | Circle |
-| `<ellipse>` | Ellipse |
-| `<wedge>` | Wedge / Pie slice |
-| `<arc>` | Arc |
-| `<polygon>` | Polygon |
-| `<star>` | Star |
-| `<line>` | Line |
-| `<lines>` | Multiple lines |
-| `<lineMode>` | Line style |
-| `<path>` | Path |
-| `<image>` | Image |
-| `<translate>` | Translate |
-| `<rotate>` | Rotate |
-| `<scale>` | Scale |
-| `<skew>` | Skew |
-| `<transform>` | Matrix transform |
-| `<saveState>` | Save state |
-| `<restoreState>` | Restore state |
-| `<barCode>` | Inline barcode |
-| `<checkBox>` | Form checkbox |
-| `<textBox>` | Form text input box |
-| `<letterBoxes>` | Form character cells |
-| `<textField>` | Interactive PDF text field |
-| `<checkboxField>` | Interactive PDF checkbox |
-| `<radioField>` | Interactive PDF radio button |
-| `<choiceField>` | Interactive PDF combo field |
-| `<listboxField>` | Interactive PDF list box |
+| Element                | Description                  |
+| ---------------------- | ---------------------------- |
+| `<fill>`               | Fill color                   |
+| `<stroke>`             | Stroke color                 |
+| `<setFont>`            | Font                         |
+| `<drawString>`         | Text                         |
+| `<drawCenteredString>` | Centered text                |
+| `<drawRightString>`    | Right text                   |
+| `<rect>`               | Rectangle                    |
+| `<roundRect>`          | Rounded rectangle            |
+| `<circle>`             | Circle                       |
+| `<ellipse>`            | Ellipse                      |
+| `<wedge>`              | Wedge / Pie slice            |
+| `<arc>`                | Arc                          |
+| `<polygon>`            | Polygon                      |
+| `<star>`               | Star                         |
+| `<line>`               | Line                         |
+| `<lines>`              | Multiple lines               |
+| `<lineMode>`           | Line style                   |
+| `<path>`               | Path                         |
+| `<image>`              | Image                        |
+| `<translate>`          | Translate                    |
+| `<rotate>`             | Rotate                       |
+| `<scale>`              | Scale                        |
+| `<skew>`               | Skew                         |
+| `<transform>`          | Matrix transform             |
+| `<saveState>`          | Save state                   |
+| `<restoreState>`       | Restore state                |
+| `<barCode>`            | Inline barcode               |
+| `<checkBox>`           | Form checkbox                |
+| `<textBox>`            | Form text input box          |
+| `<letterBoxes>`        | Form character cells         |
+| `<textField>`          | Interactive PDF text field   |
+| `<checkboxField>`      | Interactive PDF checkbox     |
+| `<radioField>`         | Interactive PDF radio button |
+| `<choiceField>`        | Interactive PDF combo field  |
+| `<listboxField>`       | Interactive PDF list box     |
 
 ---
 

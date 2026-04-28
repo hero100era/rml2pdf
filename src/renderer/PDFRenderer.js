@@ -11,359 +11,366 @@ import { getRenderContext } from "../runtime/RenderContext.js";
  * Main PDF renderer - orchestrates document generation
  */
 export class PDFRenderer {
-    constructor(parsedDoc, options = {}) {
-        this.parsedDoc = parsedDoc;
-        this.options = {
-            compress: true,
-            basePath: process.cwd(),
-            ...options,
-        };
-        this.renderContext = getRenderContext(this.options);
-        this.options.renderContext = this.renderContext;
-        this.log = createLogger(
-            "PDFRenderer",
-            this.options.debug,
-            this.options,
-        );
-    }
+  constructor(parsedDoc, options = {}) {
+    this.parsedDoc = parsedDoc;
+    this.options = {
+      compress: true,
+      basePath: process.cwd(),
+      ...options,
+    };
+    this.renderContext = getRenderContext(this.options);
+    this.options.renderContext = this.renderContext;
+    this.log = createLogger("PDFRenderer", this.options.debug, this.options);
+  }
 
-    /**
-     * Render to PDF buffer
-     */
-    async render() {
-        try {
-            const chunks = [];
-            const doc = this.createDocument();
-            const result = new Promise((resolve, reject) => {
-                const output = new Writable({
-                    write(chunk, _encoding, callback) {
-                        chunks.push(Buffer.from(chunk));
-                        callback();
-                    },
-                });
-
-                output.on("finish", () => resolve(Buffer.concat(chunks)));
-                output.on("error", reject);
-                doc.on("error", reject);
-                doc.pipe(output);
-            });
-
-            await this._renderDocument(doc);
-            return await result;
-        } catch (error) {
-            this.log("Render error:", error);
-            throw error;
-        }
-    }
-
-    /**
-     * Render to stream. The caller must attach error listeners and pipe synchronously.
-     * @returns {PDFDocument} The PDF stream
-     */
-    renderStream() {
-        // Create the document immediately in this tick
-        const doc = this.createDocument();
-
-        // Start processing. setImmediate allows the caller to attach 'error' and 'pipe' listeners
-        // before any actual writing happens on the stream.
-        setImmediate(() => {
-            this._renderDocument(doc).catch((error) => {
-                if (doc.listenerCount("error") > 0) {
-                    doc.emit("error", error);
-                } else {
-                    this.log("Unhandled streaming render error:", error);
-                }
-            });
+  /**
+   * Render to PDF buffer
+   */
+  async render() {
+    try {
+      const chunks = [];
+      const doc = this.createDocument();
+      const result = new Promise((resolve, reject) => {
+        const output = new Writable({
+          write(chunk, _encoding, callback) {
+            chunks.push(Buffer.from(chunk));
+            callback();
+          },
         });
 
-        return doc;
+        output.on("finish", () => resolve(Buffer.concat(chunks)));
+        output.on("error", reject);
+        doc.on("error", reject);
+        doc.pipe(output);
+      });
+
+      await this._renderDocument(doc);
+      return await result;
+    } catch (error) {
+      this.log("Render error:", error);
+      throw error;
     }
+  }
 
-    /**
-     * Common rendering logic for buffer and stream
-     * @private
-     * @param {PDFDocument} doc - The document instance to render into
-     * @returns {Promise<PDFDocument>}
-     */
-    async _renderDocument(doc) {
-        if (!doc) {
-            throw new Error("_renderDocument requires a doc instance");
-        }
+  /**
+   * Render to stream. The caller must attach error listeners and pipe synchronously.
+   * @returns {PDFDocument} The PDF stream
+   */
+  renderStream() {
+    // Create the document immediately in this tick
+    const doc = this.createDocument();
 
-        // Register custom fonts
-        this.registerFonts(doc);
-
-        // Create page renderer
-        const pageRenderer = new PageRenderer(
-            doc,
-            this.parsedDoc,
-            this.options,
-        );
-
-        // Calculate exact page count if requested
-        if (this.options.computePageCount) {
-            const pageCount = await this.calculatePageCount();
-            pageRenderer.setPageCount(pageCount);
+    // Start processing. setImmediate allows the caller to attach 'error' and 'pipe' listeners
+    // before any actual writing happens on the stream.
+    setImmediate(() => {
+      this._renderDocument(doc).catch((error) => {
+        if (doc.listenerCount("error") > 0) {
+          doc.emit("error", error);
         } else {
-            pageRenderer.setPageCount(null);
+          this.log("Unhandled streaming render error:", error);
         }
+      });
+    });
 
-        // Inform pageRenderer that we will draw foreground graphics separately in post-processing
-        // to avoid double-drawing during the story render pass.
-        pageRenderer._suppressInlineForeground = true;
+    return doc;
+  }
 
-        // Start first page
-        await pageRenderer.startNewPage();
-
-        // Render all story elements
-        for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
-            await pageRenderer.renderFlowable(element);
-        }
-
-        // Update actual page count
-        pageRenderer.setPageCount(pageRenderer.pageNumber);
-
-        // Post-process pages to fill in pageCount placeholders and draw foreground graphics
-        const range = doc.bufferedPageRange();
-        for (let i = range.start; i < range.start + range.count; i++) {
-            doc.switchToPage(i);
-            pageRenderer.context.pageNumber = i + 1;
-            await pageRenderer._drawForegroundGraphics();
-        }
-
-        this._finalizeDocument(doc);
-
-        await pageRenderer.cleanup();
-
-        return doc;
+  /**
+   * Common rendering logic for buffer and stream
+   * @private
+   * @param {PDFDocument} doc - The document instance to render into
+   * @returns {Promise<PDFDocument>}
+   */
+  async _renderDocument(doc) {
+    if (!doc) {
+      throw new Error("_renderDocument requires a doc instance");
     }
 
-    _finalizeDocument(doc) {
-        doc.end();
+    // Register custom fonts
+    this.registerFonts(doc);
+
+    // Create page renderer
+    const pageRenderer = new PageRenderer(doc, this.parsedDoc, this.options);
+
+    // Calculate exact page count if requested
+    if (this.options.computePageCount) {
+      const pageCount = await this.calculatePageCount();
+      pageRenderer.setPageCount(pageCount);
+    } else {
+      pageRenderer.setPageCount(null);
     }
 
-    /**
-     * Calculate exact page count by performing a dry run
-     */
-    async calculatePageCount() {
-        // Create a dummy document for layout calculation
-        const dummyDoc = this.createDocument();
-        this.registerFonts(dummyDoc);
+    // Inform pageRenderer that we will draw foreground graphics separately in post-processing
+    // to avoid double-drawing during the story render pass.
+    pageRenderer._suppressInlineForeground = true;
 
-        const pageRenderer = new PageRenderer(dummyDoc, this.parsedDoc, {
-            ...this.options,
-            dryRun: true,
-        });
+    // Start first page
+    await pageRenderer.startNewPage();
 
-        // Start first page
-        await pageRenderer.startNewPage();
-
-        // Render all story elements in dry run mode
-        for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
-            await pageRenderer.renderFlowable(element);
-        }
-
-        const count = pageRenderer.pageNumber;
-        await pageRenderer.cleanup();
-        dummyDoc.end();
-
-        return count;
+    // Render all story elements
+    for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
+      await pageRenderer.renderFlowable(element);
     }
 
-    createDocument() {
-        // Check for firstPageTemplate from story options
-        let defaultTemplateName = this.parsedDoc.defaultTemplate;
-        if (this.parsedDoc.storyOptions?.firstPageTemplate) {
-            defaultTemplateName = this.parsedDoc.storyOptions.firstPageTemplate;
-        }
+    // Update actual page count
+    pageRenderer.setPageCount(pageRenderer.pageNumber);
 
-        const template = this.parsedDoc.templates[defaultTemplateName];
-        const pageSize = template?.pageSize || [595, 842];
-
-        const options = {
-            size: pageSize,
-            margins: { top: 0, bottom: 0, left: 0, right: 0 },
-            autoFirstPage: false,
-            bufferPages: true,
-            compress: this.options.compress,
-            info: this.parsedDoc.info || {},
-        };
-
-        if (this.parsedDoc.encryption) {
-            options.userPassword = this.parsedDoc.encryption.userPassword;
-            options.ownerPassword = this.parsedDoc.encryption.ownerPassword;
-            options.permissions = this.parsedDoc.encryption.permissions;
-        }
-
-        return new PDFDocument(options);
+    // Post-process pages to fill in pageCount placeholders and draw foreground graphics
+    const range = doc.bufferedPageRange();
+    for (let i = range.start; i < range.start + range.count; i++) {
+      doc.switchToPage(i);
+      pageRenderer.context.pageNumber = i + 1;
+      await pageRenderer._drawForegroundGraphics();
     }
 
-    _flowableKeepWithNext(element) {
-        if (!element) return false;
-        if (
-            element.keepWithNext !== undefined &&
-            element.keepWithNext !== null
-        ) {
-            return Boolean(element.keepWithNext);
-        }
+    this._finalizeDocument(doc);
 
-        if (element.type === "para") {
-            const styleName = element.style || "Normal";
-            const style = this.parsedDoc.styles?.[styleName];
-            return Boolean(style?.keepWithNext);
-        }
+    await pageRenderer.cleanup();
 
-        return false;
+    return doc;
+  }
+
+  _finalizeDocument(doc) {
+    doc.end();
+  }
+
+  /**
+   * Calculate exact page count by performing a dry run
+   */
+  async calculatePageCount() {
+    // Create a dummy document for layout calculation
+    const dummyDoc = this.createDocument();
+    this.registerFonts(dummyDoc);
+
+    const pageRenderer = new PageRenderer(dummyDoc, this.parsedDoc, {
+      ...this.options,
+      dryRun: true,
+    });
+
+    // Start first page
+    await pageRenderer.startNewPage();
+
+    // Render all story elements in dry run mode
+    for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
+      await pageRenderer.renderFlowable(element);
     }
 
-    _buildStoryFlowables(story = []) {
-        const batched = [];
+    const count = pageRenderer.pageNumber;
+    await pageRenderer.cleanup();
+    dummyDoc.end();
 
-        for (let i = 0; i < story.length; i++) {
-            const group = [story[i]];
+    return count;
+  }
 
-            while (
-                i < story.length - 1 &&
-                this._flowableKeepWithNext(story[i])
-            ) {
-                group.push(story[++i]);
-            }
-
-            batched.push(
-                group.length === 1
-                    ? group[0]
-                    : { type: "keepTogether", children: group },
-            );
-        }
-
-        return batched;
+  createDocument() {
+    // Check for firstPageTemplate from story options
+    let defaultTemplateName = this.parsedDoc.defaultTemplate;
+    if (this.parsedDoc.storyOptions?.firstPageTemplate) {
+      defaultTemplateName = this.parsedDoc.storyOptions.firstPageTemplate;
     }
 
-    registerFonts(doc) {
-        const missingFonts = [];
-        const unsupportedRegistrations = [];
+    const template = this.parsedDoc.templates[defaultTemplateName];
+    const pageSize = template?.pageSize || [595, 842];
 
-        this._registerStylesheetFonts(doc, missingFonts);
-        this._registerDocinitFonts(doc, missingFonts, unsupportedRegistrations);
-        this._registerFontMappings();
-        this._reportFontIssues(missingFonts, unsupportedRegistrations);
+    const options = {
+      size: pageSize,
+      margins: { top: 0, bottom: 0, left: 0, right: 0 },
+      autoFirstPage: false,
+      bufferPages: true,
+      compress: this.options.compress,
+      info: this.parsedDoc.info || {},
+    };
+
+    if (this.parsedDoc.encryption) {
+      options.userPassword = this.parsedDoc.encryption.userPassword;
+      options.ownerPassword = this.parsedDoc.encryption.ownerPassword;
+      options.permissions = this.parsedDoc.encryption.permissions;
     }
 
-    _resolveFontPath(filePath) {
-        let resolved = filePath;
-        if (!path.isAbsolute(resolved)) {
-            resolved = path.join(this.options.basePath, resolved);
-        }
-        if (!isPathInside(this.options.basePath, resolved)) {
-            return { path: resolved, error: "restricted" };
-        }
-        if (!fs.existsSync(resolved)) {
-            return { path: resolved, error: "missing" };
-        }
-        return { path: resolved, error: null };
+    return new PDFDocument(options);
+  }
+
+  _flowableKeepWithNext(element) {
+    if (!element) return false;
+    if (element.keepWithNext !== undefined && element.keepWithNext !== null) {
+      return Boolean(element.keepWithNext);
     }
 
-    _registerStylesheetFonts(doc, missingFonts) {
-        const { fontRegistry } = this.renderContext;
-        for (const [name, fontInfo] of Object.entries(this.parsedDoc.fonts)) {
-            try {
-                const { path: fontPath, error } = this._resolveFontPath(fontInfo.file);
-                if (error) {
-                    this.renderContext.diagnostics.warn(`[PDFRenderer] Security: Font path outside base path will be skipped: ${fontPath}`);
-                    missingFonts.push({ name, path: fontPath, source: `stylesheet${error === "restricted" ? " (restricted)" : ""}` });
-                    continue;
-                }
-                doc.registerFont(name, fontPath);
-                fontRegistry.registerFont(name, fontPath);
-            } catch (e) {
-                this.renderContext.diagnostics.warn(`[PDFRenderer] Error registering font "${name}": ${e.message}`);
-            }
-        }
+    if (element.type === "para") {
+      const styleName = element.style || "Normal";
+      const style = this.parsedDoc.styles?.[styleName];
+      return Boolean(style?.keepWithNext);
     }
 
-    _registerDocinitFonts(doc, missingFonts, unsupportedRegistrations) {
-        if (!this.parsedDoc.fontRegistrations) return;
+    return false;
+  }
 
-        for (const reg of this.parsedDoc.fontRegistrations) {
-            try {
-                if (reg.type === "ttf" && reg.faceName && reg.fileName) {
-                    this._registerTtfFont(doc, reg, missingFonts);
-                } else if (reg.type === "family" && reg.name) {
-                    this._registerFontFamily(doc, reg, missingFonts);
-                } else if (reg.type) {
-                    unsupportedRegistrations.push(reg);
-                }
-            } catch (e) {
-                this.renderContext.diagnostics.warn(`[PDFRenderer] Error in font registration: ${e.message}`);
-            }
-        }
+  _buildStoryFlowables(story = []) {
+    const batched = [];
+
+    for (let i = 0; i < story.length; i++) {
+      const group = [story[i]];
+
+      while (i < story.length - 1 && this._flowableKeepWithNext(story[i])) {
+        group.push(story[++i]);
+      }
+
+      batched.push(group.length === 1 ? group[0] : { type: "keepTogether", children: group });
     }
 
-    _registerTtfFont(doc, reg, missingFonts) {
-        const { fontRegistry } = this.renderContext;
-        const { path: fontPath, error } = this._resolveFontPath(reg.fileName);
+    return batched;
+  }
+
+  registerFonts(doc) {
+    const missingFonts = [];
+    const unsupportedRegistrations = [];
+
+    this._registerStylesheetFonts(doc, missingFonts);
+    this._registerDocinitFonts(doc, missingFonts, unsupportedRegistrations);
+    this._registerFontMappings();
+    this._reportFontIssues(missingFonts, unsupportedRegistrations);
+  }
+
+  _resolveFontPath(filePath) {
+    let resolved = filePath;
+    if (!path.isAbsolute(resolved)) {
+      resolved = path.join(this.options.basePath, resolved);
+    }
+    if (!isPathInside(this.options.basePath, resolved)) {
+      return { path: resolved, error: "restricted" };
+    }
+    if (!fs.existsSync(resolved)) {
+      return { path: resolved, error: "missing" };
+    }
+    return { path: resolved, error: null };
+  }
+
+  _registerStylesheetFonts(doc, missingFonts) {
+    const { fontRegistry } = this.renderContext;
+    for (const [name, fontInfo] of Object.entries(this.parsedDoc.fonts)) {
+      try {
+        const { path: fontPath, error } = this._resolveFontPath(fontInfo.file);
         if (error) {
-            this.renderContext.diagnostics.warn(`[PDFRenderer] Security: Font path outside base path will be skipped: ${fontPath}`);
-            missingFonts.push({ name: reg.faceName, path: fontPath, source: `docinit${error === "restricted" ? " (restricted)" : ""}` });
-            return;
+          this.renderContext.diagnostics.warn(
+            `[PDFRenderer] Security: Font path outside base path will be skipped: ${fontPath}`,
+          );
+          missingFonts.push({
+            name,
+            path: fontPath,
+            source: `stylesheet${error === "restricted" ? " (restricted)" : ""}`,
+          });
+          continue;
         }
-        doc.registerFont(reg.faceName, fontPath);
-        fontRegistry.registerFont(reg.faceName, fontPath);
+        doc.registerFont(name, fontPath);
+        fontRegistry.registerFont(name, fontPath);
+      } catch (e) {
+        this.renderContext.diagnostics.warn(
+          `[PDFRenderer] Error registering font "${name}": ${e.message}`,
+        );
+      }
     }
+  }
 
-    _registerFontFamily(doc, reg, missingFonts) {
-        const { fontRegistry } = this.renderContext;
-        const variants = {};
-        for (const variant of ["normal", "bold", "italic", "boldItalic"]) {
-            if (!reg[variant]) continue;
-            const { path: variantPath, error } = this._resolveFontPath(reg[variant]);
-            if (error) {
-                this.renderContext.diagnostics.warn(`[PDFRenderer] Security: Font variant path outside base path will be skipped: ${variantPath}`);
-                missingFonts.push({ name: `${reg.name} (${variant})`, path: variantPath, source: `docinit family${error === "restricted" ? " (restricted)" : ""}` });
-                continue;
-            }
-            const variantSuffix = variant === "boldItalic" ? "BoldItalic" : variant.charAt(0).toUpperCase() + variant.slice(1);
-            const variantName = variant === "normal" ? reg.name : `${reg.name}-${variantSuffix}`;
-            doc.registerFont(variantName, variantPath);
-            variants[variant] = variantPath;
-        }
-        if (Object.keys(variants).length > 0) {
-            fontRegistry.registerFontFamily(reg.name, variants);
-        }
-    }
+  _registerDocinitFonts(doc, missingFonts, unsupportedRegistrations) {
+    if (!this.parsedDoc.fontRegistrations) return;
 
-    _registerFontMappings() {
-        if (!this.parsedDoc.fontMappings) return;
-        const { fontRegistry } = this.renderContext;
-        for (const mapping of this.parsedDoc.fontMappings) {
-            try {
-                fontRegistry.registerFont(mapping.psName, null, mapping.faceName, {
-                    bold: mapping.bold === 1,
-                    italic: mapping.italic === 1,
-                });
-            } catch (e) {
-                this.renderContext.diagnostics.warn(`[PDFRenderer] Error in font mapping: ${e.message}`);
-            }
+    for (const reg of this.parsedDoc.fontRegistrations) {
+      try {
+        if (reg.type === "ttf" && reg.faceName && reg.fileName) {
+          this._registerTtfFont(doc, reg, missingFonts);
+        } else if (reg.type === "family" && reg.name) {
+          this._registerFontFamily(doc, reg, missingFonts);
+        } else if (reg.type) {
+          unsupportedRegistrations.push(reg);
         }
+      } catch (e) {
+        this.renderContext.diagnostics.warn(
+          `[PDFRenderer] Error in font registration: ${e.message}`,
+        );
+      }
     }
+  }
 
-    _reportFontIssues(missingFonts, unsupportedRegistrations) {
-        const { diagnostics } = this.renderContext;
-        if (missingFonts.length > 0) {
-            const fontList = missingFonts
-                .map((f) => `  - ${f.name}: ${f.path} (from ${f.source})`)
-                .join("\n");
-            diagnostics.warn(
-                `[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`,
-            );
-        }
-        if (unsupportedRegistrations.length > 0) {
-            const registrationList = unsupportedRegistrations
-                .map((reg) => `  - ${reg.type}: ${JSON.stringify(reg)}`)
-                .join("\n");
-            diagnostics.warn(
-                `[PDFRenderer] Warning: The following font registrations are parsed but not supported by this renderer:\n${registrationList}`,
-            );
-        }
+  _registerTtfFont(doc, reg, missingFonts) {
+    const { fontRegistry } = this.renderContext;
+    const { path: fontPath, error } = this._resolveFontPath(reg.fileName);
+    if (error) {
+      this.renderContext.diagnostics.warn(
+        `[PDFRenderer] Security: Font path outside base path will be skipped: ${fontPath}`,
+      );
+      missingFonts.push({
+        name: reg.faceName,
+        path: fontPath,
+        source: `docinit${error === "restricted" ? " (restricted)" : ""}`,
+      });
+      return;
     }
+    doc.registerFont(reg.faceName, fontPath);
+    fontRegistry.registerFont(reg.faceName, fontPath);
+  }
+
+  _registerFontFamily(doc, reg, missingFonts) {
+    const { fontRegistry } = this.renderContext;
+    const variants = {};
+    for (const variant of ["normal", "bold", "italic", "boldItalic"]) {
+      if (!reg[variant]) continue;
+      const { path: variantPath, error } = this._resolveFontPath(reg[variant]);
+      if (error) {
+        this.renderContext.diagnostics.warn(
+          `[PDFRenderer] Security: Font variant path outside base path will be skipped: ${variantPath}`,
+        );
+        missingFonts.push({
+          name: `${reg.name} (${variant})`,
+          path: variantPath,
+          source: `docinit family${error === "restricted" ? " (restricted)" : ""}`,
+        });
+        continue;
+      }
+      const variantSuffix =
+        variant === "boldItalic"
+          ? "BoldItalic"
+          : variant.charAt(0).toUpperCase() + variant.slice(1);
+      const variantName = variant === "normal" ? reg.name : `${reg.name}-${variantSuffix}`;
+      doc.registerFont(variantName, variantPath);
+      variants[variant] = variantPath;
+    }
+    if (Object.keys(variants).length > 0) {
+      fontRegistry.registerFontFamily(reg.name, variants);
+    }
+  }
+
+  _registerFontMappings() {
+    if (!this.parsedDoc.fontMappings) return;
+    const { fontRegistry } = this.renderContext;
+    for (const mapping of this.parsedDoc.fontMappings) {
+      try {
+        fontRegistry.registerFont(mapping.psName, null, mapping.faceName, {
+          bold: mapping.bold === 1,
+          italic: mapping.italic === 1,
+        });
+      } catch (e) {
+        this.renderContext.diagnostics.warn(`[PDFRenderer] Error in font mapping: ${e.message}`);
+      }
+    }
+  }
+
+  _reportFontIssues(missingFonts, unsupportedRegistrations) {
+    const { diagnostics } = this.renderContext;
+    if (missingFonts.length > 0) {
+      const fontList = missingFonts
+        .map((f) => `  - ${f.name}: ${f.path} (from ${f.source})`)
+        .join("\n");
+      diagnostics.warn(
+        `[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`,
+      );
+    }
+    if (unsupportedRegistrations.length > 0) {
+      const registrationList = unsupportedRegistrations
+        .map((reg) => `  - ${reg.type}: ${JSON.stringify(reg)}`)
+        .join("\n");
+      diagnostics.warn(
+        `[PDFRenderer] Warning: The following font registrations are parsed but not supported by this renderer:\n${registrationList}`,
+      );
+    }
+  }
 }

@@ -3,8 +3,8 @@ import PDFDocument from "pdfkit";
 import { ParagraphRenderer } from "../src/renderer/flowables/ParagraphRenderer.js";
 
 describe("Paragraph Rendering", () => {
-    test("renders rich text formatting tags", async () => {
-        const rml = `
+  test("renders rich text formatting tags", async () => {
+    const rml = `
         <document>
           <story>
             <para>
@@ -19,14 +19,14 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("renders dynamic content and sequences", async () => {
-        const rml = `
+  test("renders dynamic content and sequences", async () => {
+    const rml = `
         <document>
           <story>
             <para>Page <pageNumber/> of <pageCount/></para>
@@ -40,13 +40,13 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+  });
 
-    test("seqDefault initializes named sequences without output", async () => {
-        const rml = `
+  test("seqDefault initializes named sequences without output", async () => {
+    const rml = `
         <document>
           <story>
             <para><seqDefault id="chapter"/>Chapter <seq id="chapter"/></para>
@@ -55,20 +55,18 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
 
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("renders setLink as an inline hyperlink", async () => {
-        const linkSpy = jest
-            .spyOn(PDFDocument.prototype, "link")
-            .mockImplementation(() => {});
+  test("renders setLink as an inline hyperlink", async () => {
+    const linkSpy = jest.spyOn(PDFDocument.prototype, "link").mockImplementation(() => {});
 
-        try {
-            const rml = `
+    try {
+      const rml = `
         <document>
           <story>
             <para>Before <setLink destination="https://example.com">Example</setLink> After</para>
@@ -76,28 +74,27 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(linkSpy).toHaveBeenCalledWith(
-                expect.any(Number),
-                expect.any(Number),
-                expect.any(Number),
-                expect.any(Number),
-                "https://example.com",
-            );
-        } finally {
-            linkSpy.mockRestore();
-        }
-    });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(linkSpy).toHaveBeenCalledWith(
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Number),
+        "https://example.com",
+      );
+    } finally {
+      linkSpy.mockRestore();
+    }
+  });
 
-    test("renders greek inline runs with the Symbol font", async () => {
-        const fontSpy = jest
-            .spyOn(PDFDocument.prototype, "font");
+  test("renders greek inline runs with the Symbol font", async () => {
+    const fontSpy = jest.spyOn(PDFDocument.prototype, "font");
 
-        try {
-            const rml = `
+    try {
+      const rml = `
         <document>
           <story>
             <para>Formula <greek>abgd</greek></para>
@@ -105,19 +102,19 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(fontSpy).toHaveBeenCalledWith("Symbol");
-        } finally {
-            fontSpy.mockRestore();
-        }
-    });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(fontSpy).toHaveBeenCalledWith("Symbol");
+    } finally {
+      fontSpy.mockRestore();
+    }
+  });
 
-    test("nobr keeps inline content as a no-break segment", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+  test("nobr keeps inline content as a no-break segment", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>Prefix <nobr>alpha beta</nobr> suffix</para>
@@ -125,31 +122,31 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 40, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const noBreakSegment = lines
-            .flatMap((line) => line.segments)
-            .find((segment) => segment.text === "alpha beta");
-
-        expect(noBreakSegment).toBeDefined();
-        expect(noBreakSegment.noBreak).toBe(true);
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 40, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("warns when inline onDraw is parsed but unsupported", async () => {
-        const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const noBreakSegment = lines
+      .flatMap((line) => line.segments)
+      .find((segment) => segment.text === "alpha beta");
 
-        try {
-            const rml = `
+    expect(noBreakSegment).toBeDefined();
+    expect(noBreakSegment.noBreak).toBe(true);
+  });
+
+  test("warns when inline onDraw is parsed but unsupported", async () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    try {
+      const rml = `
         <document>
           <story>
             <para>Before <onDraw name="marker" label="x"/> After</para>
@@ -157,21 +154,19 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(warnSpy).toHaveBeenCalledWith(
-                expect.stringContaining("inline onDraw")
-            );
-        } finally {
-            warnSpy.mockRestore();
-        }
-    });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("inline onDraw"));
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
 
-    test("supports inline name definitions with nested text content", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+  test("supports inline name definitions with nested text content", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>The project <name id="version">1.2.0</name> is ready.</para>
@@ -180,26 +175,26 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const context = {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        };
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const context = {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
+    };
 
-        renderer.textLayouter.layoutLines(para.content, 300, style, context);
+    renderer.textLayouter.layoutLines(para.content, 300, style, context);
 
-        expect(context.aliases.version).toBe("1.2.0");
-    });
+    expect(context.aliases.version).toBe("1.2.0");
+  });
 
-    test("getName uses its default value when no alias exists", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+  test("getName uses its default value when no alias exists", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>Value: <getName id="missing" default="fallback"/></para>
@@ -207,30 +202,30 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const text = lines
-            .flatMap((line) => line.segments)
-            .filter((segment) => segment.type === "text")
-            .map((segment) => segment.text)
-            .join("");
-
-        expect(text).toContain("fallback");
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("getName resolves indexed named values via indexName", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+    const text = lines
+      .flatMap((line) => line.segments)
+      .filter((segment) => segment.type === "text")
+      .map((segment) => segment.text)
+      .join("");
+
+    expect(text).toContain("fallback");
+  });
+
+  test("getName resolves indexed named values via indexName", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>Value: <getName id="chapters" indexName="currentChapter" default="missing"/></para>
@@ -238,36 +233,36 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {
-                currentChapter: "2",
-                chapters: {
-                    1: "Intro",
-                    2: "Methods",
-                },
-            },
-        });
-
-        const text = lines
-            .flatMap((line) => line.segments)
-            .filter((segment) => segment.type === "text")
-            .map((segment) => segment.text)
-            .join("");
-
-        expect(text).toContain("Methods");
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {
+        currentChapter: "2",
+        chapters: {
+          1: "Intro",
+          2: "Methods",
+        },
+      },
     });
 
-    test("evalString evaluates nested inline paragraph content", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+    const text = lines
+      .flatMap((line) => line.segments)
+      .filter((segment) => segment.type === "text")
+      .map((segment) => segment.text)
+      .join("");
+
+    expect(text).toContain("Methods");
+  });
+
+  test("evalString evaluates nested inline paragraph content", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>Result: <evalString default="XXXX"><pageNumber/> + 2</evalString></para>
@@ -275,30 +270,30 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 3,
-            pageCount: 10,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const text = lines
-            .flatMap((line) => line.segments)
-            .filter((segment) => segment.type === "text")
-            .map((segment) => segment.text)
-            .join("");
-
-        expect(text).toContain("Result: 5");
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 3,
+      pageCount: 10,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("unichar resolves numeric code points and named entities", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+    const text = lines
+      .flatMap((line) => line.segments)
+      .filter((segment) => segment.type === "text")
+      .map((segment) => segment.text)
+      .join("");
+
+    expect(text).toContain("Result: 5");
+  });
+
+  test("unichar resolves numeric code points and named entities", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>A<unichar code="0x2013"/>B<unichar name="nbsp"/>C</para>
@@ -306,31 +301,31 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const text = lines
-            .flatMap((line) => line.segments)
-            .filter((segment) => segment.type === "text")
-            .map((segment) => segment.text)
-            .join("");
-
-        expect(text).toContain("A\u2013B");
-        expect(text).toContain("B\u00A0C");
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("seqFormat applies roman and alphabetic numbering", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+    const text = lines
+      .flatMap((line) => line.segments)
+      .filter((segment) => segment.type === "text")
+      .map((segment) => segment.text)
+      .join("");
+
+    expect(text).toContain("A\u2013B");
+    expect(text).toContain("B\u00A0C");
+  });
+
+  test("seqFormat applies roman and alphabetic numbering", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>
@@ -342,34 +337,34 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const text = lines
-            .flatMap((line) => line.segments)
-            .filter((segment) => segment.type === "text")
-            .map((segment) => segment.text)
-            .join("");
-
-        expect(text).toContain("ii");
-        expect(text).toContain("A");
-        expect(text).toContain("B");
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("warns when inline bullet, img, and index are parsed but unsupported", async () => {
-        const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const text = lines
+      .flatMap((line) => line.segments)
+      .filter((segment) => segment.type === "text")
+      .map((segment) => segment.text)
+      .join("");
 
-        try {
-            const rml = `
+    expect(text).toContain("ii");
+    expect(text).toContain("A");
+    expect(text).toContain("B");
+  });
+
+  test("warns when inline bullet, img, and index are parsed but unsupported", async () => {
+    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    try {
+      const rml = `
         <document>
           <story>
             <para>
@@ -383,27 +378,21 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(warnSpy).toHaveBeenCalledWith(
-                expect.stringContaining("inline bullet")
-            );
-            expect(warnSpy).toHaveBeenCalledWith(
-                expect.stringContaining("inline img")
-            );
-            expect(warnSpy).toHaveBeenCalledWith(
-                expect.stringContaining("inline index")
-            );
-        } finally {
-            warnSpy.mockRestore();
-        }
-    });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("inline bullet"));
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("inline img"));
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("inline index"));
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
 
-    test("color inline runs preserve their text color in layout", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+  test("color inline runs preserve their text color in layout", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>Normal <color value="red">Alert</color></para>
@@ -411,29 +400,29 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const colorSegment = lines
-            .flatMap((line) => line.segments)
-            .find((segment) => segment.text === "Alert");
-
-        expect(colorSegment).toBeDefined();
-        expect(colorSegment.color).toBe("red");
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("link inline runs preserve link-specific style overrides", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+    const colorSegment = lines
+      .flatMap((line) => line.segments)
+      .find((segment) => segment.text === "Alert");
+
+    expect(colorSegment).toBeDefined();
+    expect(colorSegment.color).toBe("red");
+  });
+
+  test("link inline runs preserve link-specific style overrides", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>
@@ -445,38 +434,38 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const linkSegment = lines
-            .flatMap((line) => line.segments)
-            .find((segment) => segment.text.includes("Styled Link"));
-
-        expect(linkSegment).toBeDefined();
-        expect(linkSegment.color).toBe("green");
-        expect(linkSegment.fontName).toBe("Courier");
-        expect(linkSegment.fontSize).toBe("14");
-        expect(linkSegment.underline).toBe(false);
-        expect(linkSegment.backColor).toBe("yellow");
-        expect(linkSegment.link).toBe("https://example.com");
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("inline background colors are rendered for rich text segments", async () => {
-        const fillSpy = jest
-            .spyOn(PDFDocument.prototype, "fill")
-            .mockImplementation(function () { return this; });
+    const linkSegment = lines
+      .flatMap((line) => line.segments)
+      .find((segment) => segment.text.includes("Styled Link"));
 
-        try {
-            const rml = `
+    expect(linkSegment).toBeDefined();
+    expect(linkSegment.color).toBe("green");
+    expect(linkSegment.fontName).toBe("Courier");
+    expect(linkSegment.fontSize).toBe("14");
+    expect(linkSegment.underline).toBe(false);
+    expect(linkSegment.backColor).toBe("yellow");
+    expect(linkSegment.link).toBe("https://example.com");
+  });
+
+  test("inline background colors are rendered for rich text segments", async () => {
+    const fillSpy = jest.spyOn(PDFDocument.prototype, "fill").mockImplementation(function () {
+      return this;
+    });
+
+    try {
+      const rml = `
         <document>
           <story>
             <para><span backColor="yellow">Highlight</span></para>
@@ -484,19 +473,19 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(fillSpy).toHaveBeenCalled();
-        } finally {
-            fillSpy.mockRestore();
-        }
-    });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(fillSpy).toHaveBeenCalled();
+    } finally {
+      fillSpy.mockRestore();
+    }
+  });
 
-    test("underline inline runs preserve underline styling attributes", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+  test("underline inline runs preserve underline styling attributes", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para><u color="red" offset="3" width="2">Marked</u></para>
@@ -504,32 +493,32 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const underlineSegment = lines
-            .flatMap((line) => line.segments)
-            .find((segment) => segment.text === "Marked");
-
-        expect(underlineSegment).toBeDefined();
-        expect(underlineSegment.underline).toBe(true);
-        expect(underlineSegment.underlineColor).toBe("red");
-        expect(underlineSegment.underlineOffset).toBe(3);
-        expect(underlineSegment.underlineWidth).toBe(2);
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("superscript and subscript honor explicit rise and size attributes", async () => {
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(`
+    const underlineSegment = lines
+      .flatMap((line) => line.segments)
+      .find((segment) => segment.text === "Marked");
+
+    expect(underlineSegment).toBeDefined();
+    expect(underlineSegment.underline).toBe(true);
+    expect(underlineSegment.underlineColor).toBe("red");
+    expect(underlineSegment.underlineOffset).toBe(3);
+    expect(underlineSegment.underlineWidth).toBe(2);
+  });
+
+  test("superscript and subscript honor explicit rise and size attributes", async () => {
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(`
         <document>
           <story>
             <para>Base<sup rise="5" size="6">Up</sup><sub rise="4" size="7">Down</sub></para>
@@ -537,33 +526,33 @@ describe("Paragraph Rendering", () => {
         </document>
         `);
 
-        const para = parsed.story[0];
-        const doc = new PDFDocument({ autoFirstPage: false });
-        const renderer = new ParagraphRenderer(doc);
-        const style = renderer.resolveStyle(para, parsed);
-        const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
-            ...parsed,
-            pageNumber: 1,
-            pageCount: 1,
-            sequences: new Map(),
-            aliases: {},
-        });
-
-        const segments = lines.flatMap((line) => line.segments);
-        const superscriptSegment = segments.find((segment) => segment.text === "Up");
-        const subscriptSegment = segments.find((segment) => segment.text === "Down");
-
-        expect(superscriptSegment).toBeDefined();
-        expect(superscriptSegment.fontSize).toBe(6);
-        expect(superscriptSegment.rise).toBe(-5);
-
-        expect(subscriptSegment).toBeDefined();
-        expect(subscriptSegment.fontSize).toBe(7);
-        expect(subscriptSegment.rise).toBe(4);
+    const para = parsed.story[0];
+    const doc = new PDFDocument({ autoFirstPage: false });
+    const renderer = new ParagraphRenderer(doc);
+    const style = renderer.resolveStyle(para, parsed);
+    const lines = renderer.textLayouter.layoutLines(para.content, 300, style, {
+      ...parsed,
+      pageNumber: 1,
+      pageCount: 1,
+      sequences: new Map(),
+      aliases: {},
     });
 
-    test("applies paragraph styles", async () => {
-        const rml = `
+    const segments = lines.flatMap((line) => line.segments);
+    const superscriptSegment = segments.find((segment) => segment.text === "Up");
+    const subscriptSegment = segments.find((segment) => segment.text === "Down");
+
+    expect(superscriptSegment).toBeDefined();
+    expect(superscriptSegment.fontSize).toBe(6);
+    expect(superscriptSegment.rise).toBe(-5);
+
+    expect(subscriptSegment).toBeDefined();
+    expect(subscriptSegment.fontSize).toBe(7);
+    expect(subscriptSegment.rise).toBe(4);
+  });
+
+  test("applies paragraph styles", async () => {
+    const rml = `
         <document>
           <stylesheet>
             <paraStyle name="Custom" 
@@ -588,13 +577,13 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+  });
 
-    test("renders bullets", async () => {
-        const rml = `
+  test("renders bullets", async () => {
+    const rml = `
         <document>
           <stylesheet>
             <paraStyle name="List" bulletFontName="Helvetica" bulletFontSize="10" bulletIndent="18" leftIndent="36"/>
@@ -606,14 +595,14 @@ describe("Paragraph Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+  });
 
-    test("scaleDown respects maxHeight on tall paragraphs", async () => {
-        const repeated = Array.from({ length: 20 }, () => "Scaling line").join("\n");
-        const rml = `
+  test("scaleDown respects maxHeight on tall paragraphs", async () => {
+    const repeated = Array.from({ length: 20 }, () => "Scaling line").join("\n");
+    const rml = `
         <document>
           <story>
             <para scaleDown="true" maxHeight="72">
@@ -623,12 +612,12 @@ ${repeated}
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const parsed = await rml2pdf.parse(rml);
-        const para = parsed.story[0];
-        const renderer = new ParagraphRenderer(new PDFDocument({ autoFirstPage: false }));
-        const height = renderer.calculateHeight(para, 400, parsed);
+    const rml2pdf = new RML2PDF();
+    const parsed = await rml2pdf.parse(rml);
+    const para = parsed.story[0];
+    const renderer = new ParagraphRenderer(new PDFDocument({ autoFirstPage: false }));
+    const height = renderer.calculateHeight(para, 400, parsed);
 
-        expect(height).toBeLessThanOrEqual(72);
-    });
+    expect(height).toBeLessThanOrEqual(72);
+  });
 });

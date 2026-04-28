@@ -5,8 +5,8 @@ import { ImageRenderer } from "../src/renderer/flowables/ImageRenderer.js";
 import PDFDocument from "pdfkit";
 
 describe("Miscellaneous Flowables", () => {
-    test("renders spacer and horizontal rule", async () => {
-        const rml = `
+  test("renders spacer and horizontal rule", async () => {
+    const rml = `
         <document>
           <story>
             <para>Above Spacer</para>
@@ -18,14 +18,14 @@ describe("Miscellaneous Flowables", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("renders preformatted text with dedent and styles", async () => {
-        const rml = `
+  test("renders preformatted text with dedent and styles", async () => {
+    const rml = `
         <document>
           <stylesheet>
             <paraStyle name="Code" 
@@ -46,13 +46,13 @@ describe("Miscellaneous Flowables", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+  });
 
-    test("renders fixedSize and imageAndFlowables containers", async () => {
-        const rml = `
+  test("renders fixedSize and imageAndFlowables containers", async () => {
+    const rml = `
         <document>
           <story>
             <fixedSize width="240" height="80">
@@ -67,14 +67,14 @@ describe("Miscellaneous Flowables", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("keepInFrame with onOverflow=error throws for oversized content", async () => {
-        const rml = `
+  test("keepInFrame with onOverflow=error throws for oversized content", async () => {
+    const rml = `
         <document>
           <story>
             <keepInFrame maxHeight="24" onOverflow="error">
@@ -86,12 +86,12 @@ describe("Miscellaneous Flowables", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        await expect(rml2pdf.fromString(rml)).rejects.toThrow(/keepInFrame overflow/);
-    });
+    const rml2pdf = new RML2PDF();
+    await expect(rml2pdf.fromString(rml)).rejects.toThrow(/keepInFrame overflow/);
+  });
 
-    test("keepInFrame rejects nested flow-control elements", async () => {
-        const rml = `
+  test("keepInFrame rejects nested flow-control elements", async () => {
+    const rml = `
         <document>
           <story>
             <keepInFrame maxHeight="100">
@@ -102,17 +102,19 @@ describe("Miscellaneous Flowables", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        await expect(rml2pdf.fromString(rml)).rejects.toThrow(/keepInFrame does not support nested frameBreak flowables/);
-    });
+    const rml2pdf = new RML2PDF();
+    await expect(rml2pdf.fromString(rml)).rejects.toThrow(
+      /keepInFrame does not support nested frameBreak flowables/,
+    );
+  });
 
-    test("keepInFrame truncate does not advance to the next frame", async () => {
-        const nextFrameSpy = jest
-            .spyOn(PageRenderer.prototype, "nextFrame")
-            .mockResolvedValue(undefined);
+  test("keepInFrame truncate does not advance to the next frame", async () => {
+    const nextFrameSpy = jest
+      .spyOn(PageRenderer.prototype, "nextFrame")
+      .mockResolvedValue(undefined);
 
-        try {
-            const rml = `
+    try {
+      const rml = `
             <document>
               <story>
                 <keepInFrame maxHeight="24" onOverflow="truncate">
@@ -124,23 +126,23 @@ describe("Miscellaneous Flowables", () => {
             </document>
             `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(nextFrameSpy).not.toHaveBeenCalled();
-        } finally {
-            nextFrameSpy.mockRestore();
-        }
-    });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(nextFrameSpy).not.toHaveBeenCalled();
+    } finally {
+      nextFrameSpy.mockRestore();
+    }
+  });
 
-    test("keepInFrame shrink scales mixed content without advancing frames", async () => {
-        const nextFrameSpy = jest
-            .spyOn(PageRenderer.prototype, "nextFrame")
-            .mockResolvedValue(undefined);
+  test("keepInFrame shrink scales mixed content without advancing frames", async () => {
+    const nextFrameSpy = jest
+      .spyOn(PageRenderer.prototype, "nextFrame")
+      .mockResolvedValue(undefined);
 
-        try {
-            const rml = `
+    try {
+      const rml = `
             <document>
               <story>
                 <keepInFrame maxHeight="72" onOverflow="shrink">
@@ -155,19 +157,19 @@ delta</pre>
             </document>
             `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(buffer.length).toBeGreaterThan(0);
-            expect(nextFrameSpy).not.toHaveBeenCalled();
-        } finally {
-            nextFrameSpy.mockRestore();
-            }
-        });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(buffer.length).toBeGreaterThan(0);
+      expect(nextFrameSpy).not.toHaveBeenCalled();
+    } finally {
+      nextFrameSpy.mockRestore();
+    }
+  });
 
-    test("keepInFrame mergeSpace collapses adjacent flowable spacing", async () => {
-        const oversizedRml = `
+  test("keepInFrame mergeSpace collapses adjacent flowable spacing", async () => {
+    const oversizedRml = `
         <document>
           <story>
             <keepInFrame maxHeight="40" onOverflow="error">
@@ -178,7 +180,7 @@ delta</pre>
         </document>
         `;
 
-        const mergedRml = `
+    const mergedRml = `
         <document>
           <story>
             <keepInFrame maxHeight="40" onOverflow="error" mergeSpace="true">
@@ -189,21 +191,19 @@ delta</pre>
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        await expect(rml2pdf.fromString(oversizedRml)).rejects.toThrow(/keepInFrame overflow/);
+    const rml2pdf = new RML2PDF();
+    await expect(rml2pdf.fromString(oversizedRml)).rejects.toThrow(/keepInFrame overflow/);
 
-        const buffer = await rml2pdf.fromString(mergedRml);
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    const buffer = await rml2pdf.fromString(mergedRml);
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("link wrapper annotations use rendered child bounds", async () => {
-        const linkSpy = jest
-            .spyOn(PDFDocument.prototype, "link")
-            .mockImplementation(() => {});
+  test("link wrapper annotations use rendered child bounds", async () => {
+    const linkSpy = jest.spyOn(PDFDocument.prototype, "link").mockImplementation(() => {});
 
-        try {
-            const rml = `
+    try {
+      const rml = `
         <document>
           <story>
             <link url="https://example.com" boxStrokeWidth="1" boxStrokeColor="blue">
@@ -215,29 +215,29 @@ delta</pre>
         </document>
         `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(linkSpy).toHaveBeenCalledWith(
-                expect.any(Number),
-                expect.any(Number),
-                120,
-                expect.any(Number),
-                "https://example.com",
-            );
-        } finally {
-            linkSpy.mockRestore();
-        }
-    });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(linkSpy).toHaveBeenCalledWith(
+        expect.any(Number),
+        expect.any(Number),
+        120,
+        expect.any(Number),
+        "https://example.com",
+      );
+    } finally {
+      linkSpy.mockRestore();
+    }
+  });
 
-    test("fixedSize clips oversized content without advancing frames", async () => {
-        const nextFrameSpy = jest
-            .spyOn(PageRenderer.prototype, "nextFrame")
-            .mockResolvedValue(undefined);
+  test("fixedSize clips oversized content without advancing frames", async () => {
+    const nextFrameSpy = jest
+      .spyOn(PageRenderer.prototype, "nextFrame")
+      .mockResolvedValue(undefined);
 
-        try {
-            const rml = `
+    try {
+      const rml = `
         <document>
           <story>
             <fixedSize width="180" height="24">
@@ -249,41 +249,41 @@ delta</pre>
         </document>
         `;
 
-            const rml2pdf = new RML2PDF();
-            const buffer = await rml2pdf.fromString(rml);
+      const rml2pdf = new RML2PDF();
+      const buffer = await rml2pdf.fromString(rml);
 
-            expect(buffer).toBeInstanceOf(Buffer);
-            expect(nextFrameSpy).not.toHaveBeenCalled();
-            } finally {
-                nextFrameSpy.mockRestore();
-            }
-        });
+      expect(buffer).toBeInstanceOf(Buffer);
+      expect(nextFrameSpy).not.toHaveBeenCalled();
+    } finally {
+      nextFrameSpy.mockRestore();
+    }
+  });
 
-    test("scaleDown keeps images within maxHeight when requested", async () => {
-        const existsSpy = jest.spyOn(fs, "existsSync").mockReturnValue(true);
-        const openImageSpy = jest
-            .spyOn(PDFDocument.prototype, "openImage")
-            .mockReturnValue({ width: 200, height: 300 });
+  test("scaleDown keeps images within maxHeight when requested", async () => {
+    const existsSpy = jest.spyOn(fs, "existsSync").mockReturnValue(true);
+    const openImageSpy = jest
+      .spyOn(PDFDocument.prototype, "openImage")
+      .mockReturnValue({ width: 200, height: 300 });
 
-        try {
-            const renderer = new ImageRenderer(new PDFDocument({ autoFirstPage: false }));
-            const height = renderer.calculateHeight(
-                {
-                    file: "logo.png",
-                    scaleDown: true,
-                    maxWidth: 80,
-                    maxHeight: 40,
-                    spaceBefore: 0,
-                    spaceAfter: 0,
-                },
-                200,
-                { basePath: process.cwd() }
-            );
+    try {
+      const renderer = new ImageRenderer(new PDFDocument({ autoFirstPage: false }));
+      const height = renderer.calculateHeight(
+        {
+          file: "logo.png",
+          scaleDown: true,
+          maxWidth: 80,
+          maxHeight: 40,
+          spaceBefore: 0,
+          spaceAfter: 0,
+        },
+        200,
+        { basePath: process.cwd() },
+      );
 
-            expect(height).toBeLessThanOrEqual(40);
-        } finally {
-            existsSpy.mockRestore();
-            openImageSpy.mockRestore();
-        }
-    });
+      expect(height).toBeLessThanOrEqual(40);
+    } finally {
+      existsSpy.mockRestore();
+      openImageSpy.mockRestore();
+    }
+  });
 });

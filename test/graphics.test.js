@@ -2,8 +2,8 @@ import { RML2PDF } from "../src/index.js";
 import { DocumentParser } from "../src/parser/index.js";
 
 describe("Graphics Rendering", () => {
-    test("renders basic shapes and text in pageGraphics", async () => {
-        const rml = `
+  test("renders basic shapes and text in pageGraphics", async () => {
+    const rml = `
         <document>
           <template>
             <pageTemplate id="main">
@@ -29,14 +29,14 @@ describe("Graphics Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("renders illustrations with nested graphics", async () => {
-        const rml = `
+  test("renders illustrations with nested graphics", async () => {
+    const rml = `
         <document>
           <story>
             <illustration width="200" height="100" borderStrokeWidth="1" borderStrokeColor="black" align="center">
@@ -49,13 +49,13 @@ describe("Graphics Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+  });
 
-    test("renders elements within place tag", async () => {
-        const rml = `
+  test("renders elements within place tag", async () => {
+    const rml = `
         <document>
           <template>
             <pageTemplate id="main">
@@ -73,13 +73,13 @@ describe("Graphics Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+  });
 
-    test("parses nested place flowables from pageGraphics", async () => {
-        const rml = `
+  test("parses nested place flowables from pageGraphics", async () => {
+    const rml = `
         <document>
           <template>
             <pageTemplate id="main">
@@ -97,12 +97,12 @@ describe("Graphics Rendering", () => {
         </document>
         `;
 
-        const parser = new DocumentParser();
-        const parsed = await parser.parse(rml);
-        const [place] = parsed.templates.main.pageGraphicsBackground;
+    const parser = new DocumentParser();
+    const parsed = await parser.parse(rml);
+    const [place] = parsed.templates.main.pageGraphicsBackground;
 
-        expect(place.type).toBe("place");
-        expect(place.flowables).toHaveLength(1);
-        expect(place.flowables[0].type).toBe("para");
-    });
+    expect(place.type).toBe("place");
+    expect(place.flowables).toHaveLength(1);
+    expect(place.flowables[0].type).toBe("para");
+  });
 });

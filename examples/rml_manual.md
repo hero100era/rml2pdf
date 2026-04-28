@@ -10,115 +10,111 @@ Wimbledon Hill Rd
 Wimbledon
 London SW19 7NB, United Kingdom
 
-
-
-
 - 1. Introduction......................................................................................................................
-   - 1.1. ReportLab PLUS......................................................................................................
-   - 1.2. Installation and Use..................................................................................................
-   - 1.3. What is RML?..........................................................................................................
-   - 1.4. What is this document?.............................................................................................
-   - 1.5. Who is this document aimed at?...............................................................................
-   - 1.6. Conventions used in this document..........................................................................
+  - 1.1. ReportLab PLUS......................................................................................................
+  - 1.2. Installation and Use..................................................................................................
+  - 1.3. What is RML?..........................................................................................................
+  - 1.4. What is this document?.............................................................................................
+  - 1.5. Who is this document aimed at?...............................................................................
+  - 1.6. Conventions used in this document..........................................................................
 - Part I - The Basics
 - 2. Pages and page structures...............................................................................................
-   - 2.1. XML syntax and RML.............................................................................................
-   - 2.2. The prolog.................................................................................................................
-   - 2.3. Document forms: stylesheet/pageDrawing vs template/stylesheet/story.................
+  - 2.1. XML syntax and RML.............................................................................................
+  - 2.2. The prolog.................................................................................................................
+  - 2.3. Document forms: stylesheet/pageDrawing vs template/stylesheet/story.................
 - 3. Basic Text Operations......................................................................................................
-   - 3.1. Coordinates and measurements................................................................................
-   - 3.2. Using Colors.............................................................................................................
-   - 3.3. Using fonts................................................................................................................
-   - 3.4. Basic text operations - setFont and drawString........................................................
+  - 3.1. Coordinates and measurements................................................................................
+  - 3.2. Using Colors.............................................................................................................
+  - 3.3. Using fonts................................................................................................................
+  - 3.4. Basic text operations - setFont and drawString........................................................
 - 4. Basic figures - lines and shapes.......................................................................................
-   - 4.1. Rect, circle and ellipse..............................................................................................
-   - 4.2. Fill and stroke...........................................................................................................
-   - 4.3. Lines and lineMode..................................................................................................
+  - 4.1. Rect, circle and ellipse..............................................................................................
+  - 4.2. Fill and stroke...........................................................................................................
+  - 4.3. Lines and lineMode..................................................................................................
 - 5. Graphics vs Flowables.....................................................................................................
 - 6. More about pages and page structures..........................................................................
-   - 6.1. More about template and pageTemplate..................................................................
-   - 6.2. Frame and nextFrame...............................................................................................
-   - 6.3. condPageBreak: conditional page breaks.................................................................
-   - 6.4. storyPlace: out of band flowables.............................................................................
-   - 6.5. pto: Please Turn Over Control..................................................................................
-   - 6.6. keepInFrame fixed space control..............................................................................
-   - 6.7. imageAndFlowables tag...........................................................................................
-   - 6.8. More about stylesheets.............................................................................................
+  - 6.1. More about template and pageTemplate..................................................................
+  - 6.2. Frame and nextFrame...............................................................................................
+  - 6.3. condPageBreak: conditional page breaks.................................................................
+  - 6.4. storyPlace: out of band flowables.............................................................................
+  - 6.5. pto: Please Turn Over Control..................................................................................
+  - 6.6. keepInFrame fixed space control..............................................................................
+  - 6.7. imageAndFlowables tag...........................................................................................
+  - 6.8. More about stylesheets.............................................................................................
 - 7. Advanced text...................................................................................................................
-   - 7.1. Title...........................................................................................................................
-   - 7.2. Headings -- h1, h2, h3..............................................................................................
-   - 7.3. Paragraphs and paragraph styles...............................................................................
-   - 7.4. The font tag...............................................................................................................
-   - 7.5. Superscripts and subscripts.......................................................................................
-   - 7.6. Lists..........................................................................................................................
-   - 7.7. Using multiple frames..............................................................................................
-   - 7.8. Preformated text -- pre and xpre...............................................................................
-   - 7.9. Greek letters..............................................................................................................
-   - 7.10. Asian Fonts.............................................................................................................
-   - 7.11. Paragraph Hyphenation..........................................................................................
+  - 7.1. Title...........................................................................................................................
+  - 7.2. Headings -- h1, h2, h3..............................................................................................
+  - 7.3. Paragraphs and paragraph styles...............................................................................
+  - 7.4. The font tag...............................................................................................................
+  - 7.5. Superscripts and subscripts.......................................................................................
+  - 7.6. Lists..........................................................................................................................
+  - 7.7. Using multiple frames..............................................................................................
+  - 7.8. Preformated text -- pre and xpre...............................................................................
+  - 7.9. Greek letters..............................................................................................................
+  - 7.10. Asian Fonts.............................................................................................................
+  - 7.11. Paragraph Hyphenation..........................................................................................
 - Part II - Advanced Features
 - 8. Miscellaneous useful features..........................................................................................
-   - 8.1. pageNumber..............................................................................................................
-   - 8.2. name, namedString and getName.............................................................................
-   - 8.3. Seq, seqReset, seqChain and SeqFormat..................................................................
-   - 8.4. Entities......................................................................................................................
-   - 8.5. Aliases......................................................................................................................
-   - 8.6. CDATA -- unparsed character data..........................................................................
-   - 8.7. Plug-ins: plugInGraphic and plugInFlowable..........................................................
-   - 8.8. Integrating with PageCatcher: catchForms, doForm and includePdfPages.............
-   - 8.9. Outlines.....................................................................................................................
-   - 8.10. Form field tags........................................................................................................
-   - 8.11. Interactive Form Field tags.....................................................................................
-   - 8.12. Colorspace Checking..............................................................................................
-   - 8.13. Balanced Column...................................................................................................
+  - 8.1. pageNumber..............................................................................................................
+  - 8.2. name, namedString and getName.............................................................................
+  - 8.3. Seq, seqReset, seqChain and SeqFormat..................................................................
+  - 8.4. Entities......................................................................................................................
+  - 8.5. Aliases......................................................................................................................
+  - 8.6. CDATA -- unparsed character data..........................................................................
+  - 8.7. Plug-ins: plugInGraphic and plugInFlowable..........................................................
+  - 8.8. Integrating with PageCatcher: catchForms, doForm and includePdfPages.............
+  - 8.9. Outlines.....................................................................................................................
+  - 8.10. Form field tags........................................................................................................
+  - 8.11. Interactive Form Field tags.....................................................................................
+  - 8.12. Colorspace Checking..............................................................................................
+  - 8.13. Balanced Column...................................................................................................
 - 9. About Cross References and Page Numbers.................................................................
-   - 9.1. the namedString tag and forward references............................................................
-   - 9.2. Multiple pass pdf formatting....................................................................................
-   - 9.3. Calculated Page Numbers: evalString......................................................................
-   - 9.4. Generated RML........................................................................................................
+  - 9.1. the namedString tag and forward references............................................................
+  - 9.2. Multiple pass pdf formatting....................................................................................
+  - 9.3. Calculated Page Numbers: evalString......................................................................
+  - 9.4. Generated RML........................................................................................................
 - 10. More graphics.................................................................................................................
-   - 10.1. curves......................................................................................................................
-   - 10.2. paths........................................................................................................................
-   - 10.3. grids........................................................................................................................
-   - 10.4. Translations............................................................................................................
-   - 10.5. scaling.....................................................................................................................
-   - 10.6. rotations..................................................................................................................
-   - 10.7. Skew.......................................................................................................................
-   - 10.8. Generic affine transforms.......................................................................................
-   - 10.9. About scale, rotate, and skew.................................................................................
-   - 10.10. Bitmapped images................................................................................................
-   - 10.11. Text Fields............................................................................................................
-   - 10.12. place, illustration & graphicsMode......................................................................
-   - 10.13. spacer....................................................................................................................
-   - 10.14. Form and doForm.................................................................................................
-   - 10.15. Why use forms?....................................................................................................
+  - 10.1. curves......................................................................................................................
+  - 10.2. paths........................................................................................................................
+  - 10.3. grids........................................................................................................................
+  - 10.4. Translations............................................................................................................
+  - 10.5. scaling.....................................................................................................................
+  - 10.6. rotations..................................................................................................................
+  - 10.7. Skew.......................................................................................................................
+  - 10.8. Generic affine transforms.......................................................................................
+  - 10.9. About scale, rotate, and skew.................................................................................
+  - 10.10. Bitmapped images................................................................................................
+  - 10.11. Text Fields............................................................................................................
+  - 10.12. place, illustration & graphicsMode......................................................................
+  - 10.13. spacer....................................................................................................................
+  - 10.14. Form and doForm.................................................................................................
+  - 10.15. Why use forms?....................................................................................................
 - 11. Conditional Formatting.................................................................................................
-   - 11.1. Introduction............................................................................................................
-   - 11.2. Tags........................................................................................................................
-   - 11.3. Operators................................................................................................................
-   - 11.4. Examples................................................................................................................
-   - 11.5. Reference................................................................................................................
+  - 11.1. Introduction............................................................................................................
+  - 11.2. Tags........................................................................................................................
+  - 11.3. Operators................................................................................................................
+  - 11.4. Examples................................................................................................................
+  - 11.5. Reference................................................................................................................
 - 12. Printing............................................................................................................................
-   - 12.1. Crop Marks.............................................................................................................
-   - 12.2. Bleed.......................................................................................................................
-   - 12.3. CMYK Colours......................................................................................................
-   - 12.4. Images in CMYK documents.................................................................................
-   - 12.5. Overprint and knockout control..............................................................................
-   - 12.6. Colour separations..................................................................................................
-   - 12.7. Pagination...............................................................................................................
-   - 12.8. More information....................................................................................................
+  - 12.1. Crop Marks.............................................................................................................
+  - 12.2. Bleed.......................................................................................................................
+  - 12.3. CMYK Colours......................................................................................................
+  - 12.4. Images in CMYK documents.................................................................................
+  - 12.5. Overprint and knockout control..............................................................................
+  - 12.6. Colour separations..................................................................................................
+  - 12.7. Pagination...............................................................................................................
+  - 12.8. More information....................................................................................................
 - Part III - Tables
 - 13. Using tables.....................................................................................................................
-   - 13.1. Block tables............................................................................................................
-   - 13.2. Block table attributes..............................................................................................
-   - 13.3. Block table styles....................................................................................................
-   - 13.4. More about block tables.........................................................................................
-   - 13.5. Using block table styles..........................................................................................
+  - 13.1. Block tables............................................................................................................
+  - 13.2. Block table attributes..............................................................................................
+  - 13.3. Block table styles....................................................................................................
+  - 13.4. More about block tables.........................................................................................
+  - 13.5. Using block table styles..........................................................................................
 - Appendix A - Colors recognized by RML..........................................................................
 - Appendix B - Glossary of terms and abbreviations..........................................................
 - Appendix C - Letters used by the Greek tag.....................................................................
 - Appendix D - Command reference.....................................................................................
-
 
 ## 1. Introduction......................................................................................................................
 
@@ -169,6 +165,7 @@ To avoid duplication, the full installation instructions are always on ReportLab
 ```
 https://docs.reportlab.com/install/ReportLab_Plus_version_installation/
 ```
+
 RML2PDF is a compiled Python programming language module. It can be used with options from a command
 line, and also has a programmable API interface and may be used as a component of a larger Python language
 installation. Since Python integrates with a wide variety of other languages, it is also possible to access
@@ -177,7 +174,6 @@ RML2PDF from C and C++ programs, COM and many other environments.
 RML2PDF is delivered as part of ReportLab's 'rlextra' package and licensed under the name ReportLab PLUS.
 This package depends on our 'reportlab' package and some other open source libraries, all detailed on the above
 installation page.
-
 
 RML2PDF requires a license key file to work in production mode. Without the license key each page produced
 by RML2PDF will be visibly marked as an "evaluation" copy, and the file will be annotated invisibly as pro-
@@ -196,12 +192,14 @@ may wish to add the directory to your path, or create a wrapper script in your b
 ```
 python /path/to/rlextra/rml2pdf/rml2pdf.pyc filename.rml
 ```
+
 On Windows, .pyc files are normally associated with the most-recently-installed Python interpreter, so you could
 execute this...
 
 ```
 c:\temp> c:\python26\lib\site-packages\rlextra\rml2pdf\rml2pdf.pyc filename.rml
 ```
+
 After completing successfully the rml2pdf program will return to a command prompt. The output PDF file
 should be created in the current working directory.
 
@@ -220,6 +218,7 @@ rml = getRML() # Use your favorite templating laguage here to create the RML str
 output = '/tmp/output.pdf'
 rml2pdf.go(rml, outputFileName=output)
 ```
+
 This is an example Django web application view generating a PDF in memory and returning it as the result of an
 HTTP request:
 
@@ -245,6 +244,7 @@ response.write(pdfData)
 response['Content-Disposition'] = 'attachment; filename=output.pdf'
 return response
 ```
+
 The 'go' function has the following interface:
 
 ```
@@ -259,6 +259,7 @@ saveRml=None,
 parseOnly=False,
 ):
 ```
+
 ```
 n xmlInputText must be a string which contains the RML specification for the PDF document to be
 generated.
@@ -291,9 +292,9 @@ n saveRml is useful for debugging dynamically generated RML. Specify a filename 
 should be saved.
 n parseOnly if set to True, will only parse the RML and not generate a PDF.
 ```
+
 It is also possible to call rml2pdf from other programming languages (such as C++) by using standard methods
 for calling a python callable. See the Python Language Embedding and Extension manuals.
-
 
 NB it is also possible to use the userPass, ownerPass, permissions & encryptionStrength at-
 tributes of the document tag to make rml2pdf create an encrypted PDF.
@@ -377,6 +378,7 @@ than that, what you type is what is displayed on the page).
 n RML is case-sensitive. "Upper Case" is different from "upper case", "UPPER CASE" and "UpPeR
 CaSe". The capitalization in the tag names is important.
 ```
+
 ### 2.2. The prolog.................................................................................................................
 
 Every RML document must start with a number of lines:
@@ -387,6 +389,7 @@ Every RML document must start with a number of lines:
 This is called the prolog - you can think of it as the document 'header'.
 
 <?xml ... standalone="no" ?>
+
 This line is the XML declaration. This is optional, but recommended.
 
 version="1.0"
@@ -405,8 +408,8 @@ cp1252 (a Microsoft Windows variant of ISO-8859-1). You may use any encoding you
 RML, as long as the encoding attribute here matches the encoding you actually used to write the RML
 file!
 
-
 <!DOCTYPE... "rml.dtd">
+
 This line tells the parser where the Document Type Definition is located. The DTD formally specifies
 the syntax of RML.
 For documents written in RML, the DTD should always be the current version of rml.dtd. (The rml
@@ -441,7 +444,6 @@ ant with respect to the date and the exact contents. It can take the values 0 | 
 the site-wide default (as specified in reportlab_rl_config). debug determines whether debugging/logging mode
 should be used during document production. It can take the values 0 | 1 for off or on.
 
-
 ### 2.3. Document forms: stylesheet/pageDrawing vs template/stylesheet/story.................
 
 There are two possible valid structures for your document to have, depending on how simple you want it to be.
@@ -453,6 +455,7 @@ the location you specify, and no attempt is made to check if it flows off the pa
 ```
 EXAMPLE 1
 ```
+
 <!DOCTYPE document SYSTEM "rml.dtd">
 <document filename="example_1.pdf">
 
@@ -498,6 +501,7 @@ n a template
 n a stylesheet
 n a story
 ```
+
 The template tells rml2pdf what should be on the page: headers, footers, any graphic elements you use as a back-
 ground.
 
@@ -511,9 +515,11 @@ text is contained.
 ```
 Figure 2: Output from EXAMPLE 2
 ```
+
 ```
 EXAMPLE 2
 ```
+
 <!DOCTYPE document SYSTEM "rml.dtd">
 <document filename="example_2.pdf">
 
@@ -527,7 +533,6 @@ EXAMPLE 2
 </stylesheet>
 
 <!-- The story starts below this comment -->
-
 
 <story>
 <para>
@@ -551,7 +556,6 @@ with the <paraStyle> tag.
 RML allows you to use comments in the RML code. These are not displayed in the output PDF file. Just like in
 HTML, they start with a "<!--" and are terminated with a "-->". Unlike other tags, comments cannot be nes-
 ted. In fact, you can't even have the characters "--" inside the <!-- --> section.
-
 
 ## 3. Basic Text Operations......................................................................................................
 
@@ -579,6 +583,7 @@ between the number and any unit that follows it.
 (11.43cm, 2.54cm)
 (324, 72)
 ```
+
 You can mix and match these units within RML, though it generally isn't a good idea to do so. The co-ordinate
 pair (3.5in, 3.5cm) is valid, and won't confuse the RML parser - but it may well confuse you.
 
@@ -591,6 +596,7 @@ n by red/green/blue value (e.g. "#ff0000" or "(0.0,0.0,1.0)")
 n by cyan/magenta/yellow/black value (e.g. "#ff99001f" or "(1.0,0.6,0.0,0.1)")
 n by color name using standard HTML names
 ```
+
 The RGB or additive color specification follows the way a computer screen adds different levels of the red,
 green, or blue light to make any color. White is formed by turning all three lights on full (1,1,1).
 
@@ -608,7 +614,6 @@ CMYK will provide better fidelity and better control when printed.
 The color names which RML recognizes are mostly drawn from the HTML specification. (For a list of these col-
 or names recognized by RML, see Appendix A).
 
-
 ### 3.3. Using fonts................................................................................................................
 
 Font names are given in the following format:
@@ -616,6 +621,7 @@ Font names are given in the following format:
 ```
 Fontname-style
 ```
+
 where fontname is the name of the font (e.g. Courier), and the style is its appearance (eg, Oblique, BoldOblique).
 
 The only fonts supplied with Adobe's Acrobat Reader are the "14 standard fonts". These 14 standard fonts are:
@@ -636,6 +642,7 @@ Times-Italic
 Times-Roman
 ZapfDingbats
 ```
+
 Custom fonts can also be used in your document. RML supports TrueType and Type 1 fonts. In order to use
 them, make sure they are on the appropriate path and then register them in the <docinit> section at the top of
 the RML file.
@@ -670,7 +677,6 @@ This is a drawRightString example
 <drawCentredString x="523" y="800">
 This is a drawCentredString example
 
-
 </drawCentredString>
 
 To set the font that you want a piece of text to be, you need to use the <setFont> tag. This has two arguments
@@ -686,7 +692,6 @@ with a whole page (rather than just individual illustrations, as we will see lat
 provide a background to a page, to place captions or other textual information on a page, or to provide logos or
 other colorful elements. Whatever you use them for, they are always anchored to a spot on the page - they do not
 wrap or flow with any text you might put into paragraphs.
-
 
 ## 4. Basic figures - lines and shapes.......................................................................................
 
@@ -727,13 +732,14 @@ The following example shows various combinations of attributes for each of the b
 example starts with the XML definition - you can get away with not using it, but it is still better to make sure it is
 there.
 
-
 ```
 Figure 3: Output from EXAMPLE 3
 ```
+
 ```
 EXAMPLE 3
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "../rml.dtd">
 <document filename="example_3.pdf">
@@ -777,7 +783,6 @@ EXAMPLE 3
 <fill color="black"/>
 <drawCentredString x="127.5" y="357">Ellipse - with stroke, but no fill.</drawCentredString>
 <drawCentredString x="297.5" y="357">Ellipse - with fill, but no stroke.</drawCentredString>
-
 
 <drawCentredString x="467.5" y="357">Ellipse - with both stroke and fill.</drawCentredString>
 
@@ -850,7 +855,6 @@ Another brief example of how the fill and stroke tags look:
 The other basic drawing element is the line. To draw a simple line, you use the <lines> tag. For each line you
 want to draw, you pass <lines> two pairs of X-Y co-ordinates - one pair of co-ordinates for the start point of
 
-
 the line, the other for the end point.
 
 If you want to draw more than one line, you can keep passing <lines> more sets of 4 co-ordinates. <lines>
@@ -892,6 +896,7 @@ tribute to change the line width to that number of points.
 ```
 Figure 4: Example of lineMode attribute "width"
 ```
+
 The join attribute to <lineMode> adjusts how what happens when lines meet. They can either come to a
 point, or the vertex can be rounded or squared off into a bevelled join. The possible values for join are round,
 mitered, or bevelled.
@@ -900,10 +905,10 @@ The cap attribute to <lineMode> adjusts how the ends of lines appear. The end of
 end exactly at the vertex, a square end that is extended so it is over the vertex, or a half circle - a rounded cap.
 These possible values for cap are default, square or round.
 
-
 ```
 Figure 5: Example of lineMode attribute "cap"
 ```
+
 Both the join and cap attributes for <lineMode> are only really visible if the line you are applying them to
 is thick.
 
@@ -916,12 +921,14 @@ plex as "1,1,3,3,1,4,4,1" (a complex pattern of dots and dashes).
 ```
 Figure 6: Example of lineMode attribute "dash"
 ```
+
 The following example shows examples of most of the attributes that you can use with <lines> and
 <lineMode>. Notice how you can use more that one attribute to <lineMode> at the same time.
 
 ```
 EXAMPLE 4
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "../rml.dtd">
 <document filename="example_4.pdf">
@@ -960,7 +967,6 @@ EXAMPLE 4
 <drawCentredString x="4.5 in" y="9.75 in">width = 10</drawCentredString>
 
 <lineMode width="15"/>
-
 
 <lines>5.5in 10.5in 6.5in 10.5in
 6.5in 10.5in 6in 10in
@@ -1056,7 +1062,6 @@ EXAMPLE 4
 <lineMode width="10" join="mitered"/>
 <lines>4in 6in 5in 6in
 
-
 5in 6in 4.5in 5.5in
 4.5in 5.5in 4.5in 6.25in
 </lines>
@@ -1117,9 +1122,7 @@ EXAMPLE 4
 
 </document>
 
-
 Figure 7: Output from EXAMPLE 4
-
 
 ## 5. Graphics vs Flowables.....................................................................................................
 
@@ -1134,7 +1137,6 @@ Flowables (like paragraphs, spacers, and tables) can appear in a story (or in th
 pear in <pageGraphics> and <illustration>. These two categories cannot be mixed: flowables are po-
 sitioned in sequence running down a frame until the frame has no more room and then placed on the next frame
 (on the next page if necessary); graphics are explicitly positioned by co-ordinates.
-
 
 ## 6. More about pages and page structures..........................................................................
 
@@ -1195,7 +1197,6 @@ else you need on very page. The way around this is to place your headers and foo
 section, which ensures that it will appear over anything in your story. Provided you have sensibly defined frames
 it won't appear over the main content of your page, but it will appear over the top of your included PDFs allow-
 
-
 ing you to have the same look-and-feel for these pages as you do for the rest of your document.
 
 (See section 8.8 ("Integrating with PageCatcher: catchForms, doForm and includePdfPages") for more info on
@@ -1250,7 +1251,6 @@ you cannot separate an illustration from its frame as you can with <storyPlace>.
 <storyPlace> takes 4 required attributes and one optional one. x, and y are the x and y co-ordinates for
 where you want the flowables placed. width and height are the width and height of the flowable. Finally the
 origin can be one of page|frame|local. If not specified local is assumed. The origin attribute spe-
-
 
 cifies where the x and y attributes are based.
 
@@ -1309,7 +1309,6 @@ the content elements will be merged. onOverflow this specifies the action to be 
 large. Allowed values are error ie raise an error, overflow just scrawl all over the page, shrink shrink the
 contents to fit the allowed space, & overflow truncate the contents at the borders of the allowed space.
 
-
 The example below shows how to cram star fields into a one inch square.
 
 <keepInFrame maxWidth="72" maxHeight="72">
@@ -1367,7 +1366,6 @@ Just like in a word processor, RML allows you to define a stylesheet at the star
 ply it to paragraphs later on. This means that you can define a complicated mixture of settings that you want to
 apply to paragraphs, only define it in one place, and refer to it with a simple name at the start of each paragraph
 
-
 rather than having to type or cut-and-paste large blocks of text over and over for each paragraph.
 
 Each stylesheet starts with the <stylesheet> tag. There may then be an optional initialisation section where
@@ -1424,12 +1422,10 @@ rightIndent="1in"
 />
 </stylesheet>
 
-
 stylesheets also allow you to define styles for other tags - you can define styles for blockTables with the
 <blockTableStyle> tag, or the various form creation elements (checkBoxes, letterBoxes and text-
 Boxes) with the boxStyle tag. Refer to the sections on blockTables and Form Field Tags later in this doc-
 ument for details on how to use these.
-
 
 ## 7. Advanced text...................................................................................................................
 
@@ -1485,7 +1481,6 @@ alignment:
 How the text is aligned within the paragraph. It can be LEFT, RIGHT, CENTER (or CENTRE) or JUSTIFY.
 
 fontName, fontSize:
-
 
 fontName and fontSize set the name and size of the font that you want this paragraph displayed in. (This
 can often be better done using the <paraStyle> tag inside a <stylesheet>, and then using the <style>
@@ -1543,7 +1538,6 @@ the font size and the default size is the existing font size - min(2,20% of exis
 This is normal text.
 <super>This is superscript.</super>
 
-
 </para>
 
 That example produces this:
@@ -1553,6 +1547,7 @@ This is subscript. This is normal text.
 ```
 This is superscript.
 ```
+
 whereas this example:
 
 <para>
@@ -1568,6 +1563,7 @@ This is subscript. This is normal text.
 ```
 This is superscript.
 ```
+
 ### 7.6. Lists..........................................................................................................................
 
 RML supports ordered and unordered lists, using the tags <ol> <ul> and <li>. They work in a similar way to
@@ -1596,6 +1592,7 @@ In ordered lists, you can use the following types of enumeration in the bulletTy
 'A': Capital letters
 'a': Lowercase letters
 ```
+
 For unordered lists, bulletType must be set to 'bullet'
 
 Unordered lists can use bullet types of the following shapes by setting the 'start' attribute in <ul> or the 'value' at-
@@ -1615,6 +1612,7 @@ blackstar
 squarers
 arrowhead
 ```
+
 Alternatively any non-whitespace character can be used as a bullet.
 
 As a final possibility blank separated strings of the possible starts can be used to indicated that automatic depth
@@ -1667,7 +1665,6 @@ tribute can be used to specify the name or index of the frame which you wish to 
 <setNextFrame name="F5"/> and your text will flow into the frame specified. It should appear outside
 your paragraphs - between one </para> and the next <para> tag.
 
-
 If you have defined more than one kind of template (by using <pageTemplate> in the template section at the
 head of the RML document), you can also force RML into using a new template for the next page. You do this
 by using the <setNextTemplate> tag. This tag has only one attribute - the mandatory one of name, which
@@ -1686,7 +1683,9 @@ exactly where you put them and no line-wrapping. If you want to keep any formatt
 and extra whitespace), enclose it in <pre> tags rather than <para> tags.
 
 You can also pass a style to the <pre> tag. If you don't use the optional style attribute, anything between the
+
 <pre> tag and the </pre> tag will appear in the default style for pre-formatted text. This uses a fixed width
+
 "typewriter" font (such as courier), and is useful for things such as program listings, but may not be what you
 want for your quotation or whatever. If you have already defined a style (in the stylesheet section of your
 RML document), then you can make the <pre> tag use this for your pre-formatted text.
@@ -1707,12 +1706,14 @@ this is an <i>xpre</i> <b>example</b>
 <font color="red">including red text!</font>
 </xpre>
 ```
+
 generates the following text
 
 ```
 this is an xpre example
 including red text!
 ```
+
 ### 7.9. Greek letters..............................................................................................................
 
 The <greek> tag is used for producing Greek letters in RML. This is of most use for equations and formulae.
@@ -1724,8 +1725,8 @@ In physics, Planck's formula for black body radiation can be expressed as:
 ```
 Rλ=(c/4) (8π/λ^4 ) [ (hc/λ) 1/ehc/λkT-1 ]
 ```
-In RML, this is expressed as:
 
+In RML, this is expressed as:
 
 R<greek>l</greek>=(c/4) (8<greek>p</greek>/<greek>l</greek><super>4</super>)
 [ (hc/<greek>l</greek>) 1/e<super>hc/<greek>l</greek>kT</super>-1 ]
@@ -1740,9 +1741,11 @@ tion on using the <name> and <getName> tags.
 ```
 EXAMPLE 5
 ```
+
 ```
 EXAMPLE 4
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "../rml.dtd">
 <document filename="example_5.pdf">
@@ -1756,7 +1759,9 @@ title="Example 5 - templates and pageTemplates"
 author="Reportlab Inc (Documentation Team)"
 showBoundary = "1"
 allowSplitting = "20"
+
 >
+
 <!-- showBoundary means that we will be able to see the limits of frames -->
 
 <pageTemplate id="main">
@@ -1813,7 +1818,6 @@ It uses the default style for paragraph.
 Does it come out OK?
 </para>
 <para>
-
 
 There now follows some random text to see how these paragraphs look with longer content:
 </para>
@@ -1907,10 +1911,10 @@ blah blah blah blah Pantone[TM].
 
 </document>
 
-
 ```
 Figure 8: Output from EXAMPLE 5
 ```
+
 ### 7.10. Asian Fonts.............................................................................................................
 
 RML supports all of Adobe's Asian Font Packs. You can display text in Japanese, Traditional and Simplified
@@ -1935,7 +1939,6 @@ ments.
 
 You may then declare paragraph styles, use string-drawing operations or blockTable fonts referring to the font
 you have defined:
-
 
 <paraStyle name="jtext"
 fontName="HeiseiMin"
@@ -1983,8 +1986,8 @@ hyphenationLanguage='en_GB'
 embeddedHyphenation=1
 uriWasteReduce=0.3
 ```
-More examples heretest_001_hello.rml test_001_hello.pdf
 
+More examples heretest_001_hello.rml test_001_hello.pdf
 
 ## Part II - Advanced Features
 
@@ -2039,7 +2042,6 @@ value="Type anything you want between these quotes..."/>
 You can also use the <name> tag inside the story of a document. In this case, as well as setting the value for the
 variable, it is also displayed on the page (i.e. the name has a "textual value").
 
-
 ### 8.3. Seq, seqReset, seqChain and SeqFormat..................................................................
 
 The "seq" in <seq>, <seqDefault> and <seqReset> stands for sequence. These tags are all used for para-
@@ -2073,11 +2075,13 @@ I Uppercase Roman
 a Lowercase Alphabetic
 A Uppercase Alphabetic
 ```
+
 Here is an example that shows <seq/>, <seqReset> and <seqDefault> in use:
 
 ```
 EXAMPLE 6
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "../rml.dtd">
 <document filename="example_6.pdf">
@@ -2108,7 +2112,6 @@ First seq: <seq/>
 Second seq: <seq/>
 </para>
 <spacer length="6"/>
-
 
 <para>
 <seqReset/>
@@ -2206,7 +2209,6 @@ second seq after seqReset for testTwo: <seq id="testTwo"/>
 Notice how resetting testOne doesn't affect testTwo at all.
 </para>
 
-
 </story>
 
 </document>
@@ -2216,6 +2218,7 @@ seq in seq, seqDefault and seqReset
 ```
 copied: 1, 2, 3. Reset. 1, 2, 3.
 ```
+
 ### simple use of seq
 
 ```
@@ -2226,6 +2229,7 @@ First seq after seqReset: 1
 second seq after seqReset: 2
 If you are going to use multiple seq tags, you need to use the "id" attribute.
 ```
+
 ### Better use of seq
 
 ```
@@ -2237,6 +2241,7 @@ We have just done a <seqReset id="test"/>
 First seq after seqReset: 1
 second seq after seqReset: 2
 ```
+
 ### Using two seqs independently
 
 ```
@@ -2252,10 +2257,12 @@ second seq after seqReset for testOne: 2
 First seq after seqReset for testTwo: 3
 second seq after seqReset for testTwo: 4
 ```
+
 ```
 Notice how resetting testOne doesn't affect testTwo at all.
 Figure 9: The output from EXAMPLE 6
 ```
+
 One more sophisticated use for using these tags is for multiple page counters. If you have a document where you
 need different sections numbered separately from the main body of a document (perhaps for introductory matter
 such as the contents and preface of a book), this can be done with a named seq tag.
@@ -2266,11 +2273,9 @@ id="pageCounter"/> , you have the ability to use <seqReset id="pageCounter"/> in
 sections so that each chapter has pages numbered from the start of that chapter rather than the start of the docu-
 ment. If you use a different template for each chapter, this can then give you page numbers in the format "1-12"
 
-
 rather than just "12" (where you are on page 12 of the document, which is page 12 of chapter 1).
 
 ### 8.4. Entities......................................................................................................................
-
 
 In example 6, we saw our first use of entities. In RML, you can't use the characters "<", ">" or "&" inside any
 display elements such as drawString or para. If you do, rml2pdf will assume that they are tags and attempt
@@ -2321,7 +2326,6 @@ anything inside a CDATA section.
 
 Example:
 
-
 <xpre>
 <![CDATA[
 Anything could go here. <non_existant_tags/>, "&" signs.
@@ -2349,6 +2353,7 @@ when executed results in effectively the following execution sequence:
 import mymodule
 mymodule.myfunction(canvas, "data string")
 ```
+
 using the current canvas object.
 
 <PlugInGraphic> has two mandatory attributes: module and function. It is used in the
@@ -2370,6 +2375,7 @@ import mymodule
 flowable=mymodule.myfunction("data string")
 story.append(flowable)
 ```
+
 using the current canvas object.
 
 plugInFlowable has two mandatory attributes: module and function. It is also used in the
@@ -2379,7 +2385,6 @@ plugInFlowable has two mandatory attributes: module and function. It is also use
 
 You can use our product PageCatcher to capture individual pages from an external PDF file (e.g. application
 forms, government forms, annual reports and so on). Extracting the required pages with PageCatcher will most
-
 
 often be a one-off design-time step. Once PageCatcher has extracted a page, it archives it in a data file as format-
 ted form data. (The default name for this file is "storage.data").
@@ -2428,7 +2433,7 @@ lete them, leaving only the <doForm> tags. (Of course, this doesn't apply to any
 at other data files. They would still need their own initial <catchForms> tags).
 
 [Note: For the <catchForms> tag to work, you must have PageCatcher installed. In addition, your PageC-
-atcher must be the full version with a .py or .pyc file. The *.exe version of PageCatcher will not work with
+atcher must be the full version with a .py or .pyc file. The \*.exe version of PageCatcher will not work with
 RML2PDF. If you get the error message "ImportError: catchForms tag requires the PageCatcher product
 [http://www.reportlab.com",](http://www.reportlab.com",) then you either do not have PageCatcher installed, or have the wrong version].
 
@@ -2436,7 +2441,6 @@ The includePdfPages tag
 
 In some circumstances, you may not know how many pages there will be in the PDF file you need to pageCatch.
 This is the case which <includePdfPages> tag was designed for.
-
 
 <includePdfPages> is a generic flowable, which means that it can appear at any point in the story.
 
@@ -2493,7 +2497,6 @@ to place text in a form, or use some other pre-prepared background for your text
 in a pre-made page, you need this nextFrame to kick you into the next normal page and continue with your docu-
 ment normally
 
-
 Look in section 7.6 ("Using multiple frames") for more info on the nextFrame and setNextTemplate
 tags. Look at the file test\test_016_pagecatcher.rml for an example of this tag in use.
 
@@ -2512,6 +2515,7 @@ isdata boolean true if the file is a pageCatcher .data file
 orientation (0 | portrait | 90 | landscape | 180 | 270 | auto) auto
 means use the file implied layout
 ```
+
 ### 8.9. Outlines.....................................................................................................................
 
 It can go in either graphics or in a story. (Assigning outline levels to parts of your document (such as paragraphs)
@@ -2547,7 +2551,6 @@ They also have some sort of text label attached to this rectangle to describe th
 the report to the human reader. The text inside the field as well as the one in the attached label also should have
 the usual properties like fontname and size and colour. All form field elements have a boxStyle attribute that
 
-
 can be used to group attribute names and values and reuse them in many field elements with much less typing ef-
 fort.
 
@@ -2568,7 +2571,7 @@ used in preference to the default appearance. Note that they will be stretched t
 stated, so it is important to set the same aspect ratio as the underlying image. Also, remember the printing intent
 
 - a 24 pixel bitmap drawn to occupy a 12 point space on a form will be visibly grainy on a good quality printer,
-but may be fine on an inkjet.
+  but may be fine on an inkjet.
 
 Because checkboxes do not contain text it can be argued that when they are to be displayed as checked the cross'
 colour should be the same as the border colour. Equally well it can be argued that it should be the same colour
@@ -2608,7 +2611,6 @@ checked="1"/>
 
 <checkBox x="9cm" y="0"
 
-
 line1="desc 1"
 line2="desc 2"
 checked="1"/>
@@ -2622,16 +2624,20 @@ checked="1"/>
 ```
 desc 2
 ```
+
 ```
 desc 1
 desc 3
 ```
+
 ```
 desc 2
 ```
+
 ```
 desc 1
 ```
+
 Textboxes
 
 A textbox contains one, but often more lines of text, like in an address field. (Of course, it can also contain no
@@ -2671,23 +2677,26 @@ fontName="Times-Bold"
 fontSize="14"
 label="textfancy textbox">some text</textBox>
 
-
 labeled textbox
 
 ```
 some text
 ```
+
 ```
 colorful textbox
 some text
 ```
+
 ```
 bold textbox
 some text
 ```
+
 ```
 textfancy textbox
 ```
+
 some text
 
 The following code creates a row of sample textboxes illustrating the auto-resizing text feature:
@@ -2727,12 +2736,14 @@ some text
 horiz. resizing
 some more text
 ```
+
 ```
 vert. resizing
 some text
 some text
 some text
 ```
+
 ```
 horiz./vert. resizing
 some more text
@@ -2740,6 +2751,7 @@ some text
 some text
 some text
 ```
+
 Letterboxes
 
 Letterboxes are intended for single-line text fields where each letter is contained in a subcell, clearly seperated
@@ -2756,7 +2768,6 @@ The following code creates a row of sample letterboxes showing basic attributes:
 
 <letterBoxes x="0cm" y="7.5cm"
 count="12">letterboxes</letterBoxes>
-
 
 <letterBoxes x="0cm" y="6cm"
 count="12">more letterboxes</letterBoxes>
@@ -2791,17 +2802,21 @@ count="12">letterboxes</letterBoxes>
 ```
 l e t t e r b o x e s
 ```
+
 ```
 m o r e l e t t e r b
 ```
+
 ```
 l e t t e r b o x e s
 ```
+
 some label
 
 ```
 l e t t e r b o x e s
 ```
+
 some label
 
 l e t t e r b o x e s
@@ -2816,7 +2831,6 @@ separate boxes. Letterboxes have something that allows for this - the optional c
 In a 'standard' letterBoxes element (ie one where the combHeight isn't specified), the divider between each indi-
 vidual subcell is a line which fills the whole height of the letterBoxes box. If you specify the combHeight, you
 can vary the height of this line. This attribute must be a number between zero and one, where "0" means no di-
-
 
 vider at all and "1" means one that is the whole height of the letterboxes element (and therefore "0.25" is a
 quarter of the height and so on).
@@ -2848,9 +2862,11 @@ count="4">comb</letterBoxes>
 ```
 c o m b c o m b c o m b
 ```
+
 ```
 combHeight
 ```
+
 c o m b
 
 Using styles with form field elements
@@ -2878,7 +2894,6 @@ nored for checkBoxes.
 fontSize:
 This optional attribute sets the size for the main contents of letterboxes or a textbox - it is ignored for check-
 Boxes.
-
 
 alignment:
 For letterboxes or a textbox, this optional attribute sets the alignment of the contents of the box. It may be either
@@ -2937,7 +2952,6 @@ boxFillColor="pink"/>
 parent="special1"
 fontName="Courier"
 
-
 fontSize="12"
 textColor="green"
 labelFontName="Courier"
@@ -2953,10 +2967,12 @@ style="special1"
 ```
 l e t t e r B o x e s
 ```
+
 ```
 "style="special1"
 textBox "style="special1"
 ```
+
 And with the style 'special2':
 
 style="special2"
@@ -2964,10 +2980,12 @@ style="special2"
 ```
 l e t t e r B o x e s
 ```
+
 ```
 "style="special2"
 textBox "style="special2"
 ```
+
 Barcodes
 
 One other tag that may often find use on forms is the barCode tag. As its name implies, this creates a barcode
@@ -2983,21 +3001,26 @@ This is a brief example of what a barcode tag looks like in use, and what it act
 ```
 Figure 10: The "Code11" barcode
 ```
+
 This table shows you the allowed names for the code attribute, along with an example of the barcode produced.
 
 ```
 Type Code attribute to use Example barcode
 Codabar Codabar
 ```
+
 ```
 Code 11 Code11
 ```
+
 ```
 Code 128 Code128
 ```
+
 ```
 Code 39 Standard39
 ```
+
 ```
 Code93 Standard93
 ```
@@ -3005,12 +3028,15 @@ Code93 Standard93
 ```
 I2of5 I2of5
 ```
+
 ```
 Extended Code 39 Extended39
 ```
+
 ```
 Extended Code93 Extended93
 ```
+
 #### MSI MSI
 
 #### USPS FIM FIM
@@ -3084,6 +3110,7 @@ forceBorder when true a border force a border to be drawn False
 relative if true obey the current canvas transform False
 dashLen the dashline to be used if the borderStyle=='dashed' 3
 ```
+
 ### •
 
 ## radioField
@@ -3122,6 +3149,7 @@ radioField Attributes
 relative if true obey the current canvas transform False
 dashLen the dashline to be used if the borderStyle=='dashed' 3
 ```
+
 ### •
 
 ## choiceField
@@ -3155,6 +3183,7 @@ relative if true obey the current canvas transform False
 dashLen the dashline to be used if the borderStyle=='dashed' 3
 maxlen None or maximum length of the widget value None
 ```
+
 ### •
 
 ## listboxField
@@ -3194,6 +3223,7 @@ forceBorder when true a border force a border to be drawn False
 relative if true obey the current canvas transform False
 dashLen the dashline to be used if the borderStyle=='dashed' 3
 ```
+
 ### Button styles
 
 The button style argument indicates what style of symbol should appear in the button when it is selected. There
@@ -3257,6 +3287,7 @@ sort if the values should be sorted 1<<19
 multiSelect if the choice allows multi-select 1<<21
 commitOnSelChange not used by reportlab 1<<26
 ```
+
 ### annotationFlags Argument
 
 PDF widgets are annotations and have annotation properties these are shown in the table below
@@ -3275,6 +3306,7 @@ locked The widget cannot be changed 1<<7
 togglenoview The widget may be viewed after some events 1<<8
 lockedcontents The contents of the widget are fixed 1<<9
 ```
+
 ### 8.12. Colorspace Checking..............................................................................................
 
 RML >= v2.5 supports a way to ensure the consistent enforcement of color models within a document. For more
@@ -3296,6 +3328,7 @@ n SEP - 'Spot Colors' only - all colour values must define a 'spotName' value.
 n SEP_BLACK - spot colors, plus shades of grey only.
 n SEP_CMYK - spot colors plus cmyk values only.
 ```
+
 The use of any color definitions outside the specified type will result in an exception when you try to compile the
 document, thereby ensuring that, for instance, a document can be produced for CMYK or spot color printing
 without containing any RGB color definitions.
@@ -3325,7 +3358,6 @@ bottomPadding - Sets bottom padding
 
 More examples here test_051_balancedcolumns.rml test_051_balancedcolumns.pdf
 
-
 ## 9. About Cross References and Page Numbers.................................................................
 
 Many documents (such as this one) require page cross references. For example the table of contents of this user
@@ -3347,6 +3379,7 @@ rent page number at the time of formatting.
 ```
 <namedString id="Introduction">The Introduction starts at <pageNumber/></namedString>
 ```
+
 The name tag does not permit other tags inside the string it names in this manner.
 
 Elsewhere, the RML text may substitute the page number for the introduction using the construct
@@ -3355,6 +3388,7 @@ Elsewhere, the RML text may substitute the page number for the introduction usin
 <name id="Introduction"
 default="this is a default placeholder, used if Introduction is undefined."/>
 ```
+
 ...and this reference to the Introduction name may occur before the Introduction name is defined. For
 example the reference may occur at the beginning of the document in the Table of Contents. Whenever a name is
 referenced before it has been defined the default attribute must be present. In order to prevent possible
@@ -3376,6 +3410,7 @@ It is possible to create a chain of references that cannot be resolved, such as:
 <namedString id="a"><name id="b" default="XXX"/></namedString>
 <namedString id="b"><name id="a" default="XXX"/></namedString>
 ```
+
 In this case RML2PDF will signal an error and fail.
 
 It is also possible to have a chain of references which requires more than one pass to resolve, such as:
@@ -3394,6 +3429,7 @@ RML2PDF.go to allow additional formatting passes. For example as in:
 ```
 rml2pdf.go(xmlInputText, passLimit=3)
 ```
+
 to request that the processor execute a maximum of 3 formatting passes before signalling an error if more unre-
 solved names remain.
 
@@ -3424,6 +3460,7 @@ And there are
 pages to go.
 </font></para>
 ```
+
 Performs arithmetic calculations (subtractions) using the current page number and a forward reference to the
 LASTPAGENO, which is presumably defined on the last page. In the context of this document the paragraph
 evaluates to the following.
@@ -3448,8 +3485,8 @@ table of contents entry at the top, something like this:
 Installation
 </para>
 ```
-As well as the text of the section itself
 
+As well as the text of the section itself
 
 ```
 <condPageBreak height="144"/>
@@ -3461,6 +3498,7 @@ Installation and Use
 RML2PDF is available in several formats: [etcetera...]
 </para>
 ```
+
 And unless the creator takes great care it may be necessary to adjust various section or chapter numbers in other
 entries as well.
 
@@ -3469,7 +3507,6 @@ cessor called preppy which automatically builds the table of contents and insert
 top (while keeping track of chapter and section numbers).
 
 For very complex documents using a preprocessor of some sort may be advisable.
-
 
 ## 10. More graphics.................................................................................................................
 
@@ -3489,6 +3526,7 @@ chor points") and two "nodes".
 ```
 Figure 11: A Bezier Curve
 ```
+
 In RML, if you give a curve 4 control points (which we shall call (x1,y1), (x2,y2), (x3,y3), and (x4, y4)), the
 start point of the curve will be specified by (x1,y1) and the endpoint specified by (x4,y4). The line segment from
 (x1,y1) to (x2,y2) forms a tangent to the curve. The line segment from (x3,y3) to (x4,y4) also forms a tangent to
@@ -3505,7 +3543,6 @@ Example:
 198 280
 396 280
 396 560
-
 
 </curves>
 </pageGraphics>
@@ -3551,15 +3588,17 @@ n You can have a <closePath/> tag.
 This will close the current sub-path; this tag must be followed by a <moveTo> tag or the end of the
 <path>.
 ```
-Here is an example of how a <path> looks in action:
 
+Here is an example of how a <path> looks in action:
 
 ```
 Figure 12: The output from EXAMPLE 7
 ```
+
 ```
 EXAMPLE 7a
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "rml.dtd">
 <document filename="example_7a.pdf">
@@ -3586,12 +3625,13 @@ EXAMPLE 7a
 <moveto>267 572</moveto>
 <!-- This moves the "pen position" -->
 
-
 <!-- Notice that because we have used a "moveto", the -->
 <!-- final line at the base of the cross is not completed, even -->
 <!-- though the "close" attribute of the "path" tag is set to -->
 <!-- "yes" -->
+
 277 612
+
 <!-- this acts as the start point for the Bezier curves below -->
 
 <curvesto>
@@ -3602,6 +3642,7 @@ EXAMPLE 7a
 447 687 447 585 317 612
 </curvesto>
 327 572
+
 <!-- We don't need to give the last point because close is -->
 <!-- set to "yes" -->
 </path>
@@ -3625,6 +3666,7 @@ used the stylesheet at all. The following example shows how we can use the 'page
 ```
 EXAMPLE 7b
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "rml.dtd">
 <document filename="example_7b.pdf">
@@ -3644,7 +3686,6 @@ EXAMPLE 7b
 347 372
 347 372
 347 272
-
 
 447 272
 447 172
@@ -3689,7 +3730,6 @@ Examples:
 
 This is what a translation with a dx of 50 and a dy of 50 looks like:
 
-
 ### Original
 
 X
@@ -3699,14 +3739,17 @@ X
 ```
 50 pt
 ```
+
 X
 
 ```
 50 pt
 ```
+
 ```
 Figure 13: An example of the <translate> tag in use
 ```
+
 And this is slightly simplified version of the relevant bit of RML:
 
 <illustration>
@@ -3748,7 +3791,6 @@ it is what the translate would be if the origin was at 15,40 -->
 
 <scale>, as its name suggests, allows you to stretch or shrink a graphic.
 
-
 The <scale> tag takes two optional attributes: sx and sy. sx is how much to scale the X axis, and sy> is
 how much to scale the Y axis. The scaling does not have to be proportional - omitting one allows you to change
 the scaling in one direction only. And you can shrink the shape as well as scale it up - an sx or sy of "2"
@@ -3775,6 +3817,7 @@ This is what a scale with a sx of 2 and an sy of 2 looks like:
 ```
 Figure 14: An example of the <scale> tag in use
 ```
+
 ### 10.6. rotations..................................................................................................................
 
 The <rotate> tag allows allows you to rotate a graphic.
@@ -3796,7 +3839,6 @@ Examples:
 
 This is what a <rotate> looks like with degrees set to 45 and -45:
 
-
 ### Original
 
 P
@@ -3806,9 +3848,11 @@ P
 ```
 P
 ```
+
 ```
 Figure 15: A rotate with a positive value for degrees.
 ```
+
 ### Original
 
 P
@@ -3818,9 +3862,11 @@ P
 ```
 P
 ```
+
 ```
 Figure 16: A rotate with a negative value for degrees.
 ```
+
 ### 10.7. Skew.......................................................................................................................
 
 <skew> is a transform which distorts both axes of a graphic. It is non-orthagonal - in other words, it is a trans-
@@ -3835,7 +3881,6 @@ Example:
 
 This is what a skew with an alpha of 10 and a beta of 30 looks like:
 
-
 ### Original
 
 X
@@ -3845,14 +3890,17 @@ X
 ```
 alpha
 ```
+
 ```
 beta
 ```
+
 X
 
 ```
 Figure 17: An example of the <skew> tag in use.
 ```
+
 ### 10.8. Generic affine transforms.......................................................................................
 
 A transform allows the coordinate space to be filtered through a general two dimensional affine transform. All
@@ -3862,9 +3910,11 @@ c, d, e, and f to define the transformation.
 ```
 x' = ax + cy + e
 ```
+
 ```
 y' = bx + dy + f
 ```
+
 For example to specify a=1, b=1.2, c=1.3, d=1.4, e=1.5 and f=1.6 write
 
 <transform>1 1.2 1.3 1.4 1.5 1.6</transform>
@@ -3900,6 +3950,7 @@ n If performing multiple operations, use the order "translate -> rotate -> scale
 whenever possible. Using a different order may result in the axes being distorted or other results that
 lead to an ugly output that isn't what you were trying to do.
 ```
+
 ### 10.10. Bitmapped images................................................................................................
 
 RML also allows you to insert pre-existing images into your PDF files. If you have a graphic file in either the
@@ -3944,7 +3995,6 @@ value attribute or <param> is seen then the contents of the <textField> becomes 
 field.
 
 It is an error to define an attribute more than once
-
 
 ### 10.12. place, illustration & graphicsMode......................................................................
 
@@ -3992,10 +4042,10 @@ Any graphics could go here.
 </drawString>
 </illustration>
 
-
 ```
 Figure 18: Output from EXAMPLE 9
 ```
+
 Notice the symmetry: the <place> tag lets you use flowables within a <pageGraphic>; the
 <illustration> tag lets you do graphics operations in a box within the flow of the <story> (or any story-
 like context such as a table cell).
@@ -4005,6 +4055,7 @@ The following example shows the use of both place and illustration:
 ```
 EXAMPLE 9
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "rml.dtd">
 <document filename="example_9.pdf">
@@ -4024,7 +4075,6 @@ pageGraphics. Using the place tag, you can have complete
 control over where you want your flowables to appear.
 </para>
 <spacer length="12"/>
-
 
 <para>
 You can include Greek: <greek>abgd</greek>.
@@ -4085,7 +4135,6 @@ These are all flowables in the story.
 
 </document>
 
-
 ### 10.13. spacer....................................................................................................................
 
 <spacer> is another tag which does just what the name suggests. A <spacer> inserts an empty element into
@@ -4140,7 +4189,6 @@ single-page invoices - you only need to store the backdrop once and simply draw 
 forms should be used whenever you have a graphic that is used repeatedly. It may be something as small as
 your company logo or some sort of symbol you want to flag interesting bits of text with, or something as large as
 
-
 a whole page backdrop. As long as you use it repeatedly, it's worth using a form to do it.
 
 forms don't even have to be created in RML. You can use another application (such as Adobe Illustrator or
@@ -4148,7 +4196,6 @@ Word) and distil the output to PDF. You can then use our PageCatcher product to 
 then be used from RML.
 
 Look on our web site for more information on PageCatcher: [http://www.reportlab.com/pageCatcher/index.html](http://www.reportlab.com/pageCatcher/index.html)
-
 
 ## 11. Conditional Formatting.................................................................................................
 
@@ -4206,7 +4253,6 @@ When using docIf or docWhile tags, you can use the following operators to evalua
 
 = < <= > => %
 
-
 However, bear in mind that the 'greater than' and 'less than' operators must be written in RML as &gt; and &lt;
 
 ### 11.4. Examples................................................................................................................
@@ -4232,6 +4278,7 @@ The value of i is 3
 The value of i is 2
 The value of i is 1
 ```
+
 As an example of a practical use of conditional formatting, supposing you wanted all your documents to be a
 certain number of pages. You could use the value of doc.page to decide whether to include or exclude an extern-
 al 'filler' pdf in your output, and so pad the size of your document:
@@ -4266,10 +4313,8 @@ eg: <docAssert cond='val', format="val is false" />
 <docWhile cond=''>
 <docIf cond=''>
 
-
 <docElse>
 these tags allow flow control while or if the 'cond' attribute evaluates to true. See the example above.
-
 
 ## 12. Printing............................................................................................................................
 
@@ -4287,6 +4332,7 @@ Overprint/knockout control
 Colour separations
 Pagination
 ```
+
 ### 12.1. Crop Marks.............................................................................................................
 
 The first difference is the size of the page. Let's say you are in Europe or Asia and have been creating A4 elec-
@@ -4307,7 +4353,6 @@ without needing to recalculate all the frame and graphics positions for every el
 There is also a separate <cropMarks> tag which you can use within the <docinit> tag, if you wish to
 modify the page size increase, colour, length, dash pattern and so on for the crop marks; however, we've found
 the defaults to work fine.
-
 
 ### 12.2. Bleed.......................................................................................................................
 
@@ -4350,7 +4395,6 @@ within the <docinit> section at the top:
 <docinit>
 <color id="BLUE" CMYK="[1,0.67,0,0.23]"/>
 <color id="CYAN" CMYK="[1,0,0,0]"/>
-
 
 </docinit>
 
@@ -4403,7 +4447,6 @@ usually to for the topmost colour to knock out the colour underneath.
 then set this property to its original value with <overprint mode="knockout"> when you want to go
 back into the default knock-out mode.
 
-
 The sample first example above shows cyan, magenta and yellow circles overlapping one another, set to over-
 print and rendered in Acrobat Professional. Without overprint set in the second example, the inks do not mix on
 top of each other. Instead, the circles on top knock-out the areas that they cover underneath.
@@ -4445,7 +4488,6 @@ than 1.0, you don't need to fiddle with the CMYK values for on-screen preview; w
 <docinit>
 <color id="BLACK" CMYK="[0,0,0,1]"/>
 
-
 <color id="BLUE" CMYK="[1,0.67,0,0.23]" spotName="PANTONE 288 CV"/>
 <color id="BLUE75" CMYK="[1,0.67,0,0.23]" spotName="PANTONE 288 CV" density=".75"/>
 </docinit>
@@ -4476,7 +4518,6 @@ achieve some interesting effects, but we have limited space here to discuss all 
 commercial customer and are seeking to achieve something not documented here, please contact us and we will
 be happy to assist further.
 
-
 ## Part III - Tables
 
 ## 13. Using tables.....................................................................................................................
@@ -4506,9 +4547,11 @@ This produces a table that looks like this:
 This is
 a blockTable.
 ```
+
 ```
 Figure 19: A very simple blockTable
 ```
+
 In this short example, we are just using plain old vanilla text in the table cells. But we can do more.
 <blocktable> allows you to use paragraphs and the <para> tag. This means that you can use bold, italics,
 colors, fonts, greek... anything you can use in a paragraph. And you can use multiple paragraphs inside a table
@@ -4518,19 +4561,23 @@ cell.
 This is a more complex
 blockTable.
 ```
+
 ```
 This is a more complex
 blockTable.
 ```
+
 ```
 This is a more com-
 plex blockTable.
 ```
+
 ```
 This is α more complex
 blockTaβle.
 Figure 20: A slightly more complex blockTable
 ```
+
 The main thing that makes this slightly more complex than a very simple table is the fact that you must give
 rowHeights and colWidths to the <blockTable> to use paras. This makes sense - paragraphs fit into
 the available space on a page. In a table, they must fit into the available space in that cell. If you haven't defined
@@ -4540,7 +4587,6 @@ probably omitted the rowHeights or colWidths).
 
 When you are using paragraphs inside a table, you must not put any text outside the <para>...</para>
 tags. The only exception to this rule is whitespace - you can put spaces and tabs outside the <para> tag, but
-
 
 nothing else.
 
@@ -4553,7 +4599,9 @@ As an example, here is the RML that generated the above table:
 <blockTable
 rowHeights="1.25cm,1.25cm"
 colWidths="4cm,4cm"
+
 >
+
 <tr>
 <td>
 <para>
@@ -4612,6 +4660,7 @@ So if the list (1,) is given then the first table header will have rows 0 & 1 an
 will have the original second row as header. This allows for the first appearance of a table to have addi-
 tional rows which may be unwanted later.
 ```
+
 ### 13.3. Block table styles....................................................................................................
 
 blockTables are a flowable, so the actual <blockTable> tag will appear in the story section of your RML
@@ -4697,9 +4746,11 @@ A radius of 0 is square and missing trailing values are assumed 0.
 The radius actually used will be the minimum of the corner cell width/height and the requested radius.
 Border lines passing through the exact corners are curved an octant at each corner.
 ```
+
 ### 13.4. More about block tables.........................................................................................
 
 A few final things to be aware about when using tables: in RML, table cells (as contained by the <td> and
+
 </td> tags) can only contain one of two different sets of data. Either a table cell can contain string forms (text
 and the <getName> and <pageNumber> tags) or it can contain a sequence of flowables (tags such as
 <pre>, <para> and the various heading tags). It is not possible to mix both of these forms in the same cell
@@ -4714,7 +4765,6 @@ data rather than one huge table. If you don't use many 'mini-tables' to contain 
 decide to do a big 1,000-row table, you will notice a significant loss of speed in the generation of your output
 PDF.
 
-
 This also makes it much easier to design complex grouped reports; for each group header, footer or detail block
 you can design one table style and keep them all independent of each other.
 
@@ -4727,7 +4777,6 @@ The following few pages show a number of examples of blockTables. Each one shows
 listing, followed by a separate page with the result of that table. Each listing contains comments to point out
 what each tag involved with the blockTable is doing.
 
-
 ### 1.1 Example 10 - Colors and fonts in tables
 
 This example show various ways of setting the text color (blockTextColor), font (blockFont) and back-
@@ -4739,6 +4788,7 @@ the rows and widths for the columns in the blocktable tag.
 ```
 EXAMPLE 10
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "../rml.dtd">
 <document filename="example_10.pdf">
@@ -4793,7 +4843,9 @@ second row down to the bottom right hand corner -->
 <blockTable style="myBlockTableStyle"
 rowHeights="3.5cm,2cm,2cm,2cm,2cm,2cm,2cm"
 colWidths="4cm,4cm,4cm,4cm"
+
 >
+
 <tr><td>Cell 0,0</td><td>Cell 1,0</td><td>Cell 2,0</td><td>Cell 3,0</td></tr>
 <tr><td>Cell 0,1</td><td>Cell 1,1</td><td>Cell 2,1</td><td>Cell 3,1</td></tr>
 <tr><td>Cell 0,2</td><td>Cell 1,2</td><td>Cell 2,2</td><td>Cell 3,2</td></tr>
@@ -4807,7 +4859,6 @@ colWidths="4cm,4cm,4cm,4cm"
 
 </document>
 
-
 Example 10 - colors and fonts in tables
 
 Cell 0,0 Cell 1,0 Cell 2,0 Cell 3,0
@@ -4815,21 +4866,27 @@ Cell 0,0 Cell 1,0 Cell 2,0 Cell 3,0
 ```
 Cell 0,1 Cell 1,1 Cell 2,1 Cell 3,1
 ```
+
 ```
 Cell 0,2 Cell 1,2 Cell 2,2 Cell 3,2
 ```
+
 ```
 Cell 0,3 Cell 1,3 Cell 2,3 Cell 3,3
 ```
+
 ```
 Cell 0,4 Cell 1,4 Cell 2,4 Cell 3,4
 ```
+
 ```
 Cell 0,5 Cell 1,5 Cell 2,5 Cell 3,5
 ```
+
 ```
 Cell 0,6 Cell 1,6 Cell 2,6 Cell 3,6
 ```
+
 ```
 Figure 21: Output table from EXAMPLE 10
 ```
@@ -4893,6 +4950,7 @@ leading leading
 is
 16
 ```
+
 leading leading
 is
 12
@@ -4913,6 +4971,7 @@ topPadding
 ```
 24
 ```
+
 bottomPadding 10
 
 bottomPadding 24
@@ -4927,13 +4986,13 @@ align center
 
 align right
 
--
-vAlign
+- vAlign
 -
 
 ```
 top
 ```
+
 #### -
 
 vAlign
@@ -4943,6 +5002,7 @@ vAlign
 ```
 middle
 ```
+
 #### -
 
 vAlign
@@ -4961,6 +5021,7 @@ ways to use lines.
 ```
 EXAMPLE 11
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "../rml.dtd">
 <document filename="example_11.pdf">
@@ -5013,11 +5074,12 @@ stop="1,6" thickness="1"/>
 <title>Example 11 - lines and alignment in tables</title>
 <spacer length="1cm"/>
 
-
 <blockTable style="myBlockTableStyle"
 rowHeights="2cm,2cm,2cm,2cm,2cm,2cm,2cm"
 colWidths="4cm,3cm,3cm,4cm"
+
 >
+
 <tr>
 <td>(a=LEFT)(VA=TOP)</td>
 <td>(VA=TOP)</td>
@@ -5071,45 +5133,53 @@ colWidths="4cm,3cm,3cm,4cm"
 
 </document>
 
-
 Example 11 - lines and alignment in tables
 
 ```
 (a=LEFT)(VA=TOP) (VA=TOP) (VA="TOP") (a=RIGHT)(VA=TOP)
 ```
+
 ```
 (a=LEFT) 1,1 Cell 2,1 (a=RIGHT)
 ```
+
 ```
 (a=LEFT) 1,2
 ```
+
 ```
 (VA=MIDDLE) (VA=MDL)(a=RIGHT)
 ```
+
 ```
 (a=LEFT) 1,3
 ```
+
 ```
 (VA=MIDDLE) (VA=MDL)(a=RIGHT)
 ```
+
 ```
 (a=LEFT) 1,4 2,4 (a=RIGHT)
 ```
+
 ```
 (a=LEFT) 1,5 2,5 (a=RIGHT)
 ```
+
 ```
 (a=LEFT) 1,6 2,6 (a=RIGHT)
 ```
+
 ```
 Figure 23: Output table from EXAMPLE 11
 ```
+
 a=value for blockAlignment
 
 VA=value for blockValign
 
 MDLE=MIDDLE for VA in cells 3,2 and 3,3
-
 
 ### 1.4 Example 12 - images and padding in tables
 
@@ -5122,6 +5192,7 @@ Where padding is used, it has a value of 20 pixels horizontally or 40 pixels ver
 ```
 EXAMPLE
 ```
+
 <?xml version="1.0" encoding="iso-8859-1" standalone="no" ?>
 <!DOCTYPE document SYSTEM "rml.dtd">
 <document filename="example_12.pdf">
@@ -5171,7 +5242,6 @@ fontName="Helvetica-BoldOblique"
 fontSize="10"
 textColor="white"
 
-
 alignment="CENTER"
 />
 </stylesheet>
@@ -5183,7 +5253,9 @@ alignment="CENTER"
 <blockTable style="myBlockTableStyle"
 rowHeights="166,28,166,28,166,28"
 colWidths="161,161,161"
+
 >
+
 <tr>
 <td>
 <illustration width="141" height="90">
@@ -5230,7 +5302,6 @@ width="141" height="90"/>
 </lines>
 </illustration>
 </td>
-
 
 </tr>
 <tr>
@@ -5291,12 +5362,12 @@ width="141" height="90"/>
 <lines>
 0 0 141 0
 
-
 141 0 141 90
 141 90 0 90
 0 90 0 0
 </lines>
 </illustration>
+
 </td>
 </tr>
 <tr>
@@ -5351,7 +5422,6 @@ width="141" height="90"/>
 <td>
 <illustration width="141" height="90">
 
-
 <image file="images/replogo.gif"
 x="0" y="0"
 width="141" height="90"/>
@@ -5364,6 +5434,7 @@ width="141" height="90"/>
 0 90 0 0
 </lines>
 </illustration>
+
 </td>
 </tr>
 <tr>
@@ -5389,7 +5460,6 @@ blockRightPadding with blockBottomPadding
 
 </document>
 
-
 Example 12 - images and padding in tables
 
 ```
@@ -5399,6 +5469,7 @@ just blockBottomPadding
 blockRightPadding with
 blockBottomPadding
 ```
+
 ```
 blockLeftPadding with
 blockTopPadding
@@ -5406,6 +5477,7 @@ just blockTopPadding
 blockRightPadding with
 blockTopPadding
 ```
+
 ```
 blockLeftPadding with
 blockTopPadding
@@ -5413,6 +5485,7 @@ no padding
 blockRightPadding with
 blockBottomPadding
 ```
+
 ```
 Figure 24: Output from EXAMPLE 12
 ```
@@ -5485,7 +5558,6 @@ green and the last two the blue. (The "0x" just shows it's a hexadecimal number)
 
 ### Text 123 darkorchid Hex: 0x9932CC
 
-
 ### Text 123 darkred Hex: 0x8B0000
 
 ### Text 123 darksalmon Hex: 0xE9967A
@@ -5553,7 +5625,6 @@ green and the last two the blue. (The "0x" just shows it's a hexadecimal number)
 ### Text 123 lemonchiffon Hex: 0xFFFACD
 
 ### Text 123 lightblue Hex: 0xADD8E6
-
 
 ### Text 123 lightcoral Hex: 0xF08080
 
@@ -5623,7 +5694,6 @@ green and the last two the blue. (The "0x" just shows it's a hexadecimal number)
 
 ### Text 123 olive Hex: 0x808000
 
-
 ### Text 123 olivedrab Hex: 0x6B8E23
 
 ### Text 123 orange Hex: 0xFFA500
@@ -5692,7 +5762,6 @@ green and the last two the blue. (The "0x" just shows it's a hexadecimal number)
 
 ### Text 123 thistle Hex: 0xD8BFD8
 
-
 ### Text 123 tomato Hex: 0xFF6347
 
 ### Text 123 turquoise Hex: 0x40E0D0
@@ -5708,7 +5777,6 @@ green and the last two the blue. (The "0x" just shows it's a hexadecimal number)
 ### Text 123 yellow Hex: 0xFFFF00
 
 ### Text 123 yellowgreen Hex: 0x9ACD32
-
 
 ## Appendix B - Glossary of terms and abbreviations..........................................................
 
@@ -5769,7 +5837,6 @@ graphics
 In RML, "graphics" are items which can appear inside the pageGraphics and illustration tags. Unlike
 flowables, graphics are explicitly positioned on the page by co-ordinates. They can not be mixed with flowables.
 
-
 see also "flowables"
 
 HTML
@@ -5827,7 +5894,6 @@ story
 The part of an RML document where the main content of a document goes (if it uses the
 "template/stylesheet/story" form). This is where text - split into paragraphs by <para> tags - is put.
 
-
 stroke
 In RML, the color of the outline of a graphic or text item (as opposed to that of its inside or fill.)
 
@@ -5853,7 +5919,6 @@ XML
 The Extensible Markup Language - a document processing standard set by the World Wide Web Consortium
 (W3C) - the people who defined the standard for HTML.
 
-
 ## Appendix C - Letters used by the Greek tag.....................................................................
 
 Greek Letter
@@ -5861,171 +5926,227 @@ Greek Letter
 ```
 α β χ δ ε φ γ η ι φ κ λ μ ν ο π θ ρ σ τ υ π ω ξ ψ ζ
 ```
+
 ```
 RML Representation
 ```
+
 ```
 <greek>a</greek>
 ```
+
 ```
 <greek>b</greek>
 ```
+
 ```
 <greek>c</greek>
 ```
+
 ```
 <greek>d</greek>
 ```
+
 ```
 <greek>e</greek>
 ```
+
 ```
 <greek>f</greek>
 ```
+
 ```
 <greek>g</greek>
 ```
+
 ```
 <greek>h</greek>
 ```
+
 ```
 <greek>i</greek>
 ```
+
 ```
 <greek>j</greek>
 ```
+
 ```
 <greek>k</greek>
 ```
+
 ```
 <greek>l</greek>
 ```
+
 ```
 <greek>m</greek>
 ```
+
 ```
 <greek>n</greek>
 ```
+
 ```
 <greek>o</greek>
 ```
+
 ```
 <greek>p</greek>
 ```
+
 ```
 <greek>q</greek>
 ```
+
 ```
 <greek>r</greek>
 ```
+
 ```
 <greek>s</greek>
 ```
+
 ```
 <greek>t</greek>
 ```
+
 ```
 <greek>u</greek>
 ```
+
 ```
 <greek>v</greek>
 ```
+
 ```
 <greek>w</greek>
 ```
+
 ```
 <greek>x</greek>
 ```
+
 ```
 <greek>y</greek>
 ```
+
 ```
 <greek>z</greek>
 ```
+
 ```
 Greek Letter
 ```
+
 ```
 Α Β Χ ∆ Ε Φ Γ Η Ι θ Κ Λ Μ Ν Ο Π Θ Ρ Σ Τ Υ ς Ω Ξ Ψ Ζ
 ```
+
 ```
 RML Representation
 ```
+
 ```
 <greek>A</greek>
 ```
+
 ```
 <greek>B</greek>
 ```
+
 ```
 <greek>C</greek>
 ```
+
 ```
 <greek>D</greek>
 ```
+
 ```
 <greek>E</greek>
 ```
+
 ```
 <greek>F</greek>
 ```
+
 ```
 <greek>G</greek>
 ```
+
 ```
 <greek>H</greek>
 ```
+
 ```
 <greek>I</greek>
 ```
+
 ```
 <greek>J</greek>
 ```
+
 ```
 <greek>K</greek>
 ```
+
 ```
 <greek>L</greek>
 ```
+
 ```
 <greek>M</greek>
 ```
+
 ```
 <greek>N</greek>
 ```
+
 ```
 <greek>O</greek>
 ```
+
 ```
 <greek>P</greek>
 ```
+
 ```
 <greek>Q</greek>
 ```
+
 ```
 <greek>R</greek>
 ```
+
 ```
 <greek>S</greek>
 ```
+
 ```
 <greek>T</greek>
 ```
+
 ```
 <greek>U</greek>
 ```
+
 ```
 <greek>V</greek>
 ```
+
 ```
 <greek>W</greek>
 ```
+
 ```
 <greek>X</greek>
 ```
+
 ```
 <greek>Y</greek>
 ```
+
 ```
 <greek>Z</greek>
 ```
@@ -6051,6 +6172,7 @@ permissions="print annotate..."Encryption permissions optional
 allowed are print copy modify annotate
 default is print
 ```
+
 >
 
 </document>
@@ -6065,6 +6187,7 @@ Encryption will only take place if a userPass is specified.
 ```
 filename="myfile.pdf" string required
 ```
+
 >
 
 <pageInfo>...</pageInfo> optional
@@ -6078,7 +6201,6 @@ Above is the PageDrawing based form for the document tag.
 The document tag is the root tag for RML docuoments. Every RML document must contain on and only one
 document tag. There are two forms for a document: the story form and the pageDrawing form.
 
-
 ### docinit
 
 <docinit
@@ -6088,6 +6210,7 @@ pageMode UseNone|UseOutlines|UseThumbs|FullScreen
 pageLayout SinglePage|OneColumn|TwoColumnLeft|TwoColumnRight
 useCropMarks (yes | no | 0 | 1 | true | false)
 ```
+
 >
 
 </docinit>
@@ -6109,12 +6232,12 @@ allowSplitting="true" truth value
 title="my title" string
 author="yours truly" string
 ```
+
 >
 
 <pageTemplate...> ...</pageTemplate> 1 or more
 
 </template>
-
 
 ### stylesheet
 
@@ -6149,6 +6272,7 @@ author="yours truly" string
 ```
 pageSize="(8.5in,11in)" pair of lengths required
 ```
+
 />
 
 ### pageDrawing
@@ -6175,7 +6299,6 @@ pageSize="(8.5in,11in)" pair of lengths required
 
 </pageGraphics>
 
-
 ## Generic Flowables (Story Elements)
 
 ### spacer
@@ -6186,6 +6309,7 @@ pageSize="(8.5in,11in)" pair of lengths required
 length="1.2in" measurement required
 width="5in" measurement
 ```
+
 />
 
 ### graphicsMode
@@ -6195,6 +6319,7 @@ width="5in" measurement
 ```
 origin="page|local|frame" drawing origin
 ```
+
 >
 
 <drawString ...> ...</drawString> (Sequence of
@@ -6213,6 +6338,7 @@ origin="page|local|frame" drawing origin
 height="1.2in" measurement required
 width="5in" measurement required
 ```
+
 >
 
 <drawString ...> ...</drawString> (Sequence of
@@ -6236,7 +6362,6 @@ Preformatted Text also string forms (getname)
 
 </pre>
 
-
 ### xpre
 
 <xpre
@@ -6244,6 +6369,7 @@ Preformatted Text also string forms (getname)
 ```
 style="myfavoritestyle" string paragraph style name
 ```
+
 >
 
 Paragraph text which may contain intraparagraph markup
@@ -6258,6 +6384,7 @@ Paragraph text which may contain intraparagraph markup
 module="mymodule" string required
 function="myfunction" string required
 ```
+
 >
 
 string data for plug in unformatted data
@@ -6276,6 +6403,7 @@ rowHeights="(23, 20, 30, 10)" sequence of measurement
 colWidths="50, 90, 35, 11" sequence of measurement
 repeatRows="2" repeat two rows when split (or tuple of zero based rows to repeat)
 ```
+
 >
 
 <tr>...</tr> (rows of
@@ -6289,7 +6417,6 @@ repeatRows="2" repeat two rows when split (or tuple of zero based rows to repeat
 <tr>
 
 </tr>
-
 
 ### td
 
@@ -6328,10 +6455,10 @@ lineRightCap right line cap (butt | round | square)
 lineRightCount right line count
 lineRightSpace right line spacing
 ```
+
 >
 
 </td>
-
 
 ### docAssert
 
@@ -6341,6 +6468,7 @@ lineRightSpace right line spacing
 cond="i==3" condition string required
 format="The value of i is %(__expr__)"format string
 ```
+
 />
 
 ### docAssign
@@ -6351,6 +6479,7 @@ format="The value of i is %(__expr__)"format string
 var="i" string
 expr="availableWidth" expression string
 ```
+
 />
 
 ### docElse
@@ -6364,6 +6493,7 @@ expr="availableWidth" expression string
 ```
 cond="i==3" condition string
 ```
+
 />
 
 ### docExec
@@ -6373,6 +6503,7 @@ cond="i==3" condition string
 ```
 stmt="i-=1" statement string
 ```
+
 />
 
 ### docPara
@@ -6385,8 +6516,8 @@ format="The value of i is %(__expr__)"format string
 style="" string
 escape="yes" (yes | no | 0 | 1)
 ```
-/>
 
+/>
 
 ### docWhile
 
@@ -6395,6 +6526,7 @@ escape="yes" (yes | no | 0 | 1)
 ```
 cond="i==3" condition string
 ```
+
 />
 
 ### drawing
@@ -6408,6 +6540,7 @@ function="module_function" string
 hAlign="CENTER" center|centre|left|right|CENTER|CENTRE|LEFT|RIGHT
 showBoundary="no" (0|1|yes|no)
 ```
+
 >
 
 <param name="pname0">value0</param> (sequence of
@@ -6429,6 +6562,7 @@ function="module_function" string
 name="somename" string
 initargs="someinitargs" string
 ```
+
 />
 
 Paragraph-like Elements
@@ -6440,10 +6574,10 @@ Paragraph-like Elements
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </para>
-
 
 ### title
 
@@ -6452,6 +6586,7 @@ style="myfavoritstyle" string paragraph style name
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </title>
@@ -6463,6 +6598,7 @@ style="myfavoritstyle" string paragraph style name
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </h1>
@@ -6474,6 +6610,7 @@ style="myfavoritstyle" string paragraph style name
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </h2>
@@ -6485,6 +6622,7 @@ style="myfavoritstyle" string paragraph style name
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </h3>
@@ -6496,10 +6634,10 @@ style="myfavoritstyle" string paragraph style name
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </h4>
-
 
 ### h5
 
@@ -6508,6 +6646,7 @@ style="myfavoritstyle" string paragraph style name
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </h5>
@@ -6519,6 +6658,7 @@ style="myfavoritstyle" string paragraph style name
 ```
 style="myfavoritstyle" string paragraph style name
 ```
+
 >
 
 </h6>
@@ -6535,6 +6675,7 @@ name="somename" string
 backColor="cyan" string color string
 href="someurl" string
 ```
+
 >
 
 </a>
@@ -6547,10 +6688,10 @@ href="someurl" string
 imports="someimports" string
 default="somedefault" string
 ```
+
 />
 
 Intra-Paragraph Markup
-
 
 ### i
 
@@ -6573,6 +6714,7 @@ face="Helvetica" string font name
 color="blue" string color name
 size="34" fontsize measurement
 ```
+
 >
 
 </font>
@@ -6591,10 +6733,10 @@ size="34" fontsize measurement
 rise="5" optional: baseline shifts -rise (or -0.5*font size)
 size="6" optional: font size for subscript (font size - 2 or 0.8*font size)
 ```
+
 >
 
 </sub>
-
 
 ### sup
 
@@ -6604,6 +6746,7 @@ size="6" optional: font size for subscript (font size - 2 or 0.8*font size)
 rise="5" optional: baseline shifts rise (or 0.5*font size)
 size="6" optional: font size for superscript (font size - 2 or 0.8*font size)
 ```
+
 >
 
 </sup>
@@ -6616,6 +6759,7 @@ size="6" optional: font size for superscript (font size - 2 or 0.8*font size)
 rise="5" optional: baseline shifts rise (or 0.5*font size)
 size="6" optional: font size for superscript (font size - 2 or 0.8*font size)
 ```
+
 >
 
 </super>
@@ -6636,6 +6780,7 @@ size="6" optional: font size for superscript (font size - 2 or 0.8*font size)
 id="SecNum" string
 template="%(Ch)s.%(SecNum)s" string
 ```
+
 />
 
 ### seqDefault
@@ -6645,8 +6790,8 @@ template="%(Ch)s.%(SecNum)s" string
 ```
 id="SecNum" string
 ```
-/>
 
+/>
 
 ### seqReset
 
@@ -6655,6 +6800,7 @@ id="SecNum" string
 ```
 id="SecNum" string
 ```
+
 />
 
 ### seqChain
@@ -6664,6 +6810,7 @@ id="SecNum" string
 ```
 order="id id id id" string
 ```
+
 />
 
 ### seqFormat
@@ -6674,6 +6821,7 @@ order="id id id id" string
 id="seqId" string
 value="format char" (1|i|I|a|A)
 ```
+
 />
 
 ### onDraw
@@ -6684,6 +6832,7 @@ value="format char" (1|i|I|a|A)
 name="somename" string
 label="somelabel" string
 ```
+
 />
 
 ### br
@@ -6701,8 +6850,8 @@ bulletFontSize="1in" measurement
 bulletIndent="1in" measurement
 bulletOffsetY="1in" measurement
 ```
-/>
 
+/>
 
 ### link
 
@@ -6712,6 +6861,7 @@ bulletOffsetY="1in" measurement
 destination="somedestination" string
 color="blue" string color name
 ```
+
 />
 
 ### setLink
@@ -6722,6 +6872,7 @@ color="blue" string color name
 destination="somedestination" string
 color="blue" string color name
 ```
+
 />
 
 ### unichar
@@ -6732,6 +6883,7 @@ color="blue" string color name
 name="somename" string
 code="somecode" string
 ```
+
 />
 
 Page Level Flowables
@@ -6743,6 +6895,7 @@ Page Level Flowables
 ```
 name="frameindex" int or string frame index
 ```
+
 />
 
 ### setNextFrame
@@ -6752,6 +6905,7 @@ name="frameindex" int or string frame index
 ```
 name="frameindex" int or string frame index required
 ```
+
 />
 
 ### nextPage
@@ -6761,8 +6915,8 @@ name="frameindex" int or string frame index required
 ```
 name="templatename" string template name optional
 ```
-/>
 
+/>
 
 ### setNextTemplate
 
@@ -6771,6 +6925,7 @@ name="templatename" string template name optional
 ```
 name="indextemplate" string template name required
 ```
+
 />
 
 ### condPageBreak
@@ -6780,6 +6935,7 @@ name="indextemplate" string template name required
 ```
 height="10cm" measurement required
 ```
+
 />
 
 ### storyPlace
@@ -6793,6 +6949,7 @@ width="5in" measurement required
 height="3in" measurement required
 origin="page" "page", "frame", or "local"optional
 ```
+
 >
 
 <para>...</para> (Sequence of
@@ -6816,6 +6973,7 @@ onOverflow="error|overflow|"
 ...... |shrink|truncate" over flow behaviour
 id="name" name for identification purposes
 ```
+
 >
 
 <para>...</para> (Sequence of
@@ -6825,7 +6983,6 @@ id="name" name for identification purposes
 <table>...</table> flowables)
 
 </keepInFrame>
-
 
 ### imageAndFlowables
 
@@ -6842,6 +6999,7 @@ imageTopPadding="float" space on top of image
 imageBottomPadding="float" space on bottom of image
 imageSide="left" hrizontal image location left|right
 ```
+
 >
 
 <para>...</para> (Sequence of
@@ -6875,6 +7033,7 @@ imageSide="left" hrizontal image location left|right
 ```
 Only in PTO
 ```
+
 <para>...</para> (Sequence of
 
 ... top level
@@ -6890,6 +7049,7 @@ Only in PTO
 ```
 Only in PTO
 ```
+
 <para>...</para> (Sequence of
 
 ... top level
@@ -6897,7 +7057,6 @@ Only in PTO
 <table>...</table> flowables)
 
 </pto_header>
-
 
 ### indent
 
@@ -6907,6 +7066,7 @@ Only in PTO
 left="1in" measurement optional
 right="1cm" measurement optional
 ```
+
 >
 
 <para>...</para> (Sequence of
@@ -6927,6 +7087,7 @@ left="1in" measurement optional
 right="1cm" measurement optional
 start="1" boolean optional
 ```
+
 />
 
 ### fixedSize
@@ -6937,6 +7098,7 @@ start="1" boolean optional
 width="1in" measurement optional
 height="1cm" measurement optional
 ```
+
 >
 
 <para>...</para> (Sequence of
@@ -6951,7 +7113,6 @@ height="1cm" measurement optional
 
 ### drawingGraphic
 
-
 <drawingGraphic
 
 ```
@@ -6964,6 +7125,7 @@ function="module_function" string required
 hAlign="CENTER" center|centre|left|right|CENTER|CENTRE|LEFT|RIGHT
 showBoundary="no" (0|1|yes|no)
 ```
+
 >
 
 <param name="pname0">value0</param> (sequence of
@@ -6982,6 +7144,7 @@ showBoundary="no" (0|1|yes|no)
 x="1in" measurement required
 y="7in" measurement required
 ```
+
 >
 
 </drawString>
@@ -6994,6 +7157,7 @@ y="7in" measurement required
 x="1in" measurement required
 y="7in" measurement required
 ```
+
 >
 
 </drawRightString>
@@ -7006,10 +7170,10 @@ y="7in" measurement required
 x="1in" measurement required
 y="7in" measurement required
 ```
+
 >
 
 </drawCentredString>
-
 
 ### drawCenteredString
 
@@ -7019,6 +7183,7 @@ y="7in" measurement required
 x="1in" measurement required
 y="7in" measurement required
 ```
+
 >
 
 </drawCenteredString>
@@ -7035,6 +7200,7 @@ height="3cm" measurement required
 fill="true" truth value
 stroke="false" truth value
 ```
+
 />
 
 ### circle
@@ -7048,6 +7214,7 @@ radius="3cm" measurement required
 fill="true" truth value
 stroke="false" truth value
 ```
+
 />
 
 ### rect
@@ -7063,8 +7230,8 @@ round="1.2cm" measurement
 fill="true" truth value
 stroke="false" truth value
 ```
-/>
 
+/>
 
 ### grid
 
@@ -7074,6 +7241,7 @@ stroke="false" truth value
 xs="1in 2in 3in" measurements required
 ys="7in 7.2in 7.4in" measurements required
 ```
+
 />
 
 ### lines
@@ -7115,10 +7283,10 @@ y="7in" measurement required
 width="5cm" measurement
 height="3cm" measurement
 ```
+
 />
 
 ### place
-
 
 <place
 
@@ -7128,6 +7296,7 @@ y="7in" measurement required
 width="5in" measurement required
 height="3in" measurement required
 ```
+
 >
 
 <para>...</para> (Sequence of
@@ -7145,6 +7314,7 @@ height="3in" measurement required
 ```
 name="logo" string required
 ```
+
 />
 
 ### includePdfPages
@@ -7167,10 +7337,10 @@ dx="2in" measurement
 dy="2in" measurement
 degrees="45" angle in degrees
 ```
+
 />
 
 ### textField
-
 
 <textField
 
@@ -7184,6 +7354,7 @@ height="12" height
 maxlen="1200" maximum #chars
 multiline="0/1" 1 for multiline text
 ```
+
 >
 
 </textField>
@@ -7202,6 +7373,7 @@ multiline="0/1" 1 for multiline text
 module="mymodule" string required
 function="myfunction" string required
 ```
+
 >
 
 string data for plug in unformatted data
@@ -7221,6 +7393,7 @@ stroke="false" truth value
 autoclose="none" none|svg|pdf
 fillrule="none" none|even-odd|non-zero
 ```
+
 >
 
 1in 6in measurement pairs
@@ -7230,7 +7403,6 @@ fillrule="none" none|even-odd|non-zero
 ... or path operations
 
 </path>
-
 
 ### barCodeFlowable
 
@@ -7263,6 +7435,7 @@ rquiet="yes" (yes | no | 0 | 1)
 humanReadable="yes" (yes | no | 0 | 1)
 stop="yes" (yes | no | 0 | 1)
 ```
+
 />
 
 ### figure
@@ -7275,8 +7448,8 @@ shrinkToFit="no" (0|1|yes|no)
 growToFit="no" (0|1|yes|no)
 scaleFactor="somescaleFactor" string
 ```
-/>
 
+/>
 
 ### imageFigure
 
@@ -7303,6 +7476,7 @@ spaceAfter="4" integer
 spaceBefore="4" integer
 align="center|centre|left|right|CENTER|CENTRE|LEFT|RIGHT)"(center|centre|left|right|CENTER|CENTRE|LEFT|RIGHT)
 ```
+
 />
 
 ### img
@@ -7315,6 +7489,7 @@ width="1in" measurement
 height="1in" measurement
 valign="top" (top|middle|bottom))
 ```
+
 />
 
 Path Operations
@@ -7326,7 +7501,6 @@ Path Operations
 5in 3in measurement pair
 
 </moveto>
-
 
 ### curvesto
 
@@ -7359,6 +7533,7 @@ code="Code 11" "Codabar", "Code11", required
 "Extended39", "Extended93"
 "MSI", "FIM", "POSTNET"
 ```
+
 >
 
 01234545634563 unformatted barcode data
@@ -7366,7 +7541,6 @@ code="Code 11" "Codabar", "Code11", required
 </barCode>
 
 ### checkBox
-
 
 <checkBox
 
@@ -7391,10 +7565,10 @@ bold="false" truth value
 graphicOn="cute_on.jpg" string file name
 graphicOff="cute_off.jpg" string file name
 ```
+
 />
 
 ### letterBoxes
-
 
 <letterBoxes
 
@@ -7419,6 +7593,7 @@ lineWidth="1in" measurement
 fontName="Helvetica" string font name
 fontSize="12" fontsize measurement
 ```
+
 >
 
 box contents goes here unformatted data
@@ -7426,7 +7601,6 @@ box contents goes here unformatted data
 </letterBoxes>
 
 ### textBox
-
 
 <textBox
 
@@ -7451,6 +7625,7 @@ align="left" "left", "right" or "center"
 shrinkToFit="false" truth value
 label="label text" string
 ```
+
 >
 
 box contents goes here unformatted data
@@ -7466,6 +7641,7 @@ box contents goes here unformatted data
 ```
 color="blue" string name required
 ```
+
 />
 
 ### stroke
@@ -7475,8 +7651,8 @@ color="blue" string name required
 ```
 color="blue" string name required
 ```
-/>
 
+/>
 
 ### setFont
 
@@ -7486,6 +7662,7 @@ color="blue" string name required
 name="Helvetica" string name required
 size="1cm" measurement required
 ```
+
 />
 
 ### form
@@ -7495,6 +7672,7 @@ size="1cm" measurement required
 ```
 name="logo" string name required
 ```
+
 >
 
 <drawString ...> ...</drawString> (Sequence of
@@ -7512,6 +7690,7 @@ name="logo" string name required
 ```
 storageFile="storage.data" string name required
 ```
+
 />
 
 ### scale
@@ -7522,6 +7701,7 @@ storageFile="storage.data" string name required
 sx="0.8" scale factor required
 sy="1.3" scale factor required
 ```
+
 />
 
 ### translate
@@ -7532,6 +7712,7 @@ sy="1.3" scale factor required
 dx="0.8in" measurement required
 dy="1.3in" measurement required
 ```
+
 />
 
 ### rotate
@@ -7541,8 +7722,8 @@ dy="1.3in" measurement required
 ```
 degrees="45" angle in degrees required
 ```
-/>
 
+/>
 
 ### skew
 
@@ -7552,6 +7733,7 @@ degrees="45" angle in degrees required
 alpha="15" angle in degrees required
 beta="5" angle in degrees required
 ```
+
 />
 
 ### transform
@@ -7576,6 +7758,7 @@ dash=".1cm .2cm" measurements
 join="round" "round", "mitered", or "bevelled"
 cap="square" "default", "round", or "square"
 ```
+
 />
 
 ## Style Elements
@@ -7593,7 +7776,6 @@ cap="square" "default", "round", or "square"
 </initialize>
 
 ### paraStyle
-
 
 <paraStyle
 
@@ -7616,6 +7798,7 @@ bulletIndent="0.2in" measurement
 textColor="red" string
 backColor="cyan" string
 ```
+
 />
 
 ### listStyle
@@ -7641,8 +7824,8 @@ bulletDedent measurement
 bulletDir rtl | ltr
 bulletFormat string
 ```
-/>
 
+/>
 
 ### ul
 
@@ -7665,12 +7848,12 @@ bulletDedent measurement
 bulletDir rtl | ltr
 bulletFormat string
 ```
+
 >
 
 </ul>
 
 ### ol
-
 
 <ol
 
@@ -7691,6 +7874,7 @@ bulletDedent measurement
 bulletDir rtl | ltr
 bulletFormat string
 ```
+
 >
 
 </ol>
@@ -7716,10 +7900,10 @@ bulletDedent measurement
 bulletDir rtl | ltr
 bulletFormat string
 ```
+
 >
 
 </li>
-
 
 ### dl
 
@@ -7729,6 +7913,7 @@ bulletFormat string
 ddLeftIndent measurement
 ddRghtIndent measurement
 ```
+
 >
 
 </dl>
@@ -7760,16 +7945,17 @@ boxStrokeColor="blue" string color name
 cellWidth="1in" measurement
 cellHeight="1in" measurement
 ```
+
 />
 
 ### blockTableStyle
-
 
 <blockTableStyle
 
 ```
 id="mytablestyle" string
 ```
+
 >
 
 <blockFont.../> table style
@@ -7791,6 +7977,7 @@ leading="10" measurement
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockLeading
@@ -7802,6 +7989,7 @@ length="10" measurement required
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockTextColor
@@ -7813,6 +8001,7 @@ colorName="pink" string required
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockAlignment
@@ -7824,8 +8013,8 @@ value="left" "left", "right", or "center"
 start="4" integer
 stop="11" integer
 ```
-/>
 
+/>
 
 ### blockLeftPadding
 
@@ -7836,6 +8025,7 @@ length="0.2in" measurement required
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockRightPadding
@@ -7847,6 +8037,7 @@ length="0.2in" measurement required
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockBottomPadding
@@ -7858,6 +8049,7 @@ length="0.2in" measurement required
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockTopPadding
@@ -7869,6 +8061,7 @@ length="0.2in" measurement required
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockBackground
@@ -7880,8 +8073,8 @@ colorName="indigo" string required
 start="4" integer
 stop="11" integer
 ```
-/>
 
+/>
 
 ### blockValign
 
@@ -7892,6 +8085,7 @@ value="left" "top", "middle", or "bottom"
 start="4" integer
 stop="11" integer
 ```
+
 />
 
 ### blockSpan
@@ -7902,6 +8096,7 @@ stop="11" integer
 start="4" integer
 stop="4" integer
 ```
+
 />
 
 ### lineStyle
@@ -7918,6 +8113,7 @@ count="2" integer
 space="2" integer
 dash="2,2" integer,integer
 ```
+
 />
 
 The line command names are: GRID, BOX, OUTLINE, INNERGRID, LINEBELOW, LINEABOVE, LINE-
@@ -7931,10 +8127,10 @@ BOX and INNERGRID.
 ```
 radii="5,5,0,0" none or comma separated numbersoptional
 ```
+
 />
 
 0 radius means square; only borders though the exact corners will get an octant curve at each end.
-
 
 ### bulkData
 
@@ -7947,6 +8143,7 @@ stripFields="yes" (yes | no)
 fieldDelim="," string
 recordDelim="," string
 ```
+
 />
 
 ### excelData
@@ -7959,6 +8156,7 @@ sheetName="somesheetName" string
 range="A1:B7" string
 rangeName="somerangeName" string
 ```
+
 />
 
 ## Page Layout Tags
@@ -7972,6 +8170,7 @@ id="frontpage" string required
 pageSize="(8.5in, 11in)" override template page size
 rotation="270" override template page angular orientation
 ```
+
 >
 
 <pageGraphics>...</pageGraphics>... optional 1 or 2
@@ -7991,8 +8190,8 @@ y1="1in" measurement required
 width="50cm" measurement required
 height="90cm" measurement required
 ```
-/>
 
+/>
 
 ### pageGraphics
 
@@ -8008,6 +8207,7 @@ height="90cm" measurement required
 id="chapterName" string required
 value="Introduction" string required
 ```
+
 />
 
 ### alias
@@ -8018,6 +8218,7 @@ value="Introduction" string required
 id="footerString" string required
 value="chapterName" string required
 ```
+
 />
 
 ### getName
@@ -8029,6 +8230,7 @@ id="<name>" string required
 default="value" string optional used if <name> is not defined
 indexName="<namex>" string optional value of <namex> defines index of <name> to be used
 ```
+
 />
 
 ### color
@@ -8039,6 +8241,7 @@ indexName="<namex>" string optional value of <namex> defines index of <name> to 
 id="footerString" string required
 RGB="77aa00" hexidecimal red/green/blue values
 ```
+
 />
 
 ### pageNumber
@@ -8048,8 +8251,8 @@ RGB="77aa00" hexidecimal red/green/blue values
 ```
 countingFrom="2" integer
 ```
-/>
 
+/>
 
 ### outlineAdd
 
@@ -8059,6 +8262,7 @@ countingFrom="2" integer
 level="1" integer
 closed="true" truth value
 ```
+
 >
 
 Chapter 1, section 2 outline entry text
@@ -8075,6 +8279,7 @@ markWidth="0.5" float
 markColor="green" color
 markLength="18" integer
 ```
+
 />
 
 ### startIndex
@@ -8086,6 +8291,7 @@ name="somename" string
 offset="0" integer
 format="ABC" 123|I|i|ABC|abc
 ```
+
 />
 
 ### index
@@ -8097,6 +8303,7 @@ name="somename" string
 offset="0" integer
 format="ABC" 123|I|i|ABC|abc
 ```
+
 />
 
 ### showIndex
@@ -8109,8 +8316,8 @@ dot="-" string
 style="somestyle" string
 tableStyle="sometablestyle" string
 ```
-/>
 
+/>
 
 ### bookmark
 
@@ -8121,6 +8328,7 @@ name="somename" string
 x="1in" measurement
 y="1in" measurement
 ```
+
 />
 
 ### bookmarkPage
@@ -8136,6 +8344,7 @@ left="1in" measurement
 right="1in" measurement
 zoom="somezoom" string
 ```
+
 />
 
 ### join
@@ -8145,6 +8354,7 @@ zoom="somezoom" string
 ```
 type="sometype" string
 ```
+
 />
 
 ### length
@@ -8155,6 +8365,7 @@ type="sometype" string
 id="someid" string
 value="4" integer
 ```
+
 />
 
 ### namedString
@@ -8168,8 +8379,8 @@ indexName="<name1>" string value of <name1> deines index of <name> to use to sto
 new="<bool>" string if true value will be used only if not already defined
 discard="<bool>" string if true assign immediately (don't wait for render) and discard render
 ```
-/>
 
+/>
 
 ### param
 
@@ -8178,6 +8389,7 @@ discard="<bool>" string if true assign immediately (don't wait for render) and d
 ```
 name="somename" string
 ```
+
 />
 
 ### registerCidFont
@@ -8188,6 +8400,7 @@ name="somename" string
 faceName="VeraBold" font name string
 encName="WinAnsiEncoding" string
 ```
+
 />
 
 ### registerFont
@@ -8199,6 +8412,7 @@ name="somename" string
 faceName="VeraBold" font name string
 encName="WinAnsiEncoding" string
 ```
+
 />
 
 ### registerFontFamily
@@ -8211,6 +8425,7 @@ bold="VeraBold" font name string
 italic="VeraBold" font name string
 boldItalic="VeraBold" font name string
 ```
+
 />
 
 ### registerTTFont
@@ -8221,6 +8436,7 @@ boldItalic="VeraBold" font name string
 faceName="VeraBold" font name string
 fileName="somefileName" string
 ```
+
 />
 
 ### registerType1Face
@@ -8231,8 +8447,8 @@ fileName="somefileName" string
 afmFile="DarkGardenMK.afm" string
 pfbFile="DarkGardenMK.pfb" string
 ```
-/>
 
+/>
 
 ### restoreState
 
@@ -8251,6 +8467,7 @@ name="somename" font name string
 size="1in" measurement
 leading="4" integer
 ```
+
 />
 
 ### setFontSize
@@ -8261,6 +8478,7 @@ leading="4" integer
 size="1in" measurement
 leading="4" integer
 ```
+
 />
 
 ## Log tags
@@ -8272,6 +8490,7 @@ leading="4" integer
 ```
 log="evel" (DEBUG | INFO | WARNING | ERROR | CRITICAL)
 ```
+
 >
 
 </log>
@@ -8281,7 +8500,6 @@ log="evel" (DEBUG | INFO | WARNING | ERROR | CRITICAL)
 <debug>
 
 </debug>
-
 
 ### info
 
@@ -8318,4 +8536,5 @@ filename="somefilename" string
 filemode="WRITE" (WRITE | APPEND)
 datefmt="somedatefmt" string
 ```
+
 />

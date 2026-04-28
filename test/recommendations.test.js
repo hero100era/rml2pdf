@@ -55,8 +55,13 @@ describe("Recommendations Implementation", () => {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
 
-        const securityWarning = logSpy.mock.calls.find(call =>
-          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("/etc/passwd"))
+        const securityWarning = logSpy.mock.calls.find((call) =>
+          call.some(
+            (arg) =>
+              typeof arg === "string" &&
+              arg.includes("Security Warning") &&
+              arg.includes("/etc/passwd"),
+          ),
         );
         expect(securityWarning).toBeDefined();
       } finally {
@@ -86,8 +91,13 @@ describe("Recommendations Implementation", () => {
         await rml2pdf.fromString(rml);
 
         // Should have logged a security warning
-        const securityWarning = logSpy.mock.calls.find(call =>
-          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("outside the base path"))
+        const securityWarning = logSpy.mock.calls.find((call) =>
+          call.some(
+            (arg) =>
+              typeof arg === "string" &&
+              arg.includes("Security Warning") &&
+              arg.includes("outside the base path"),
+          ),
         );
         expect(securityWarning).toBeDefined();
       } finally {
@@ -118,8 +128,13 @@ describe("Recommendations Implementation", () => {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
 
-        const securityWarning = logSpy.mock.calls.find(call =>
-          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("/etc/passwd"))
+        const securityWarning = logSpy.mock.calls.find((call) =>
+          call.some(
+            (arg) =>
+              typeof arg === "string" &&
+              arg.includes("Security Warning") &&
+              arg.includes("/etc/passwd"),
+          ),
         );
         expect(securityWarning).toBeDefined();
       } finally {
@@ -149,8 +164,13 @@ describe("Recommendations Implementation", () => {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
 
-        const securityWarning = warnSpy.mock.calls.find(call =>
-          call.some(arg => typeof arg === "string" && arg.includes("Security") && arg.includes("outside base path"))
+        const securityWarning = warnSpy.mock.calls.find((call) =>
+          call.some(
+            (arg) =>
+              typeof arg === "string" &&
+              arg.includes("Security") &&
+              arg.includes("outside base path"),
+          ),
         );
         expect(securityWarning).toBeDefined();
       } finally {
@@ -171,7 +191,9 @@ describe("Recommendations Implementation", () => {
         </document>
       `;
       const rml2pdf = new RML2PDF();
-      await expect(rml2pdf.fromString(rml)).rejects.toThrow("Invalid RML: missing or empty <story> section");
+      await expect(rml2pdf.fromString(rml)).rejects.toThrow(
+        "Invalid RML: missing or empty <story> section",
+      );
     });
   });
 
@@ -201,13 +223,16 @@ describe("Recommendations Implementation", () => {
     test("keeps instance default basePath stable across fromFile and fromString calls", async () => {
       const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rml2pdf-"));
       const inputPath = path.join(tempDir, "input.rml");
-      fs.writeFileSync(inputPath, `
+      fs.writeFileSync(
+        inputPath,
+        `
         <document>
           <story>
             <para>Temporary input</para>
           </story>
         </document>
-      `);
+      `,
+      );
 
       try {
         const rml2pdf = new RML2PDF({ basePath: process.cwd() });

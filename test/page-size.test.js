@@ -19,12 +19,20 @@ describe("Page Size and Template Switching", () => {
     const doc = new PDFDocument({ autoFirstPage: false });
     const parsedDoc = {
       templates: {
-        main: { id: "main", pageSize: [595, 842], frames: [{ id: "f1", x: 0, y: 0, width: 500, height: 700 }] },
-        landscape: { id: "landscape", pageSize: [842, 595], frames: [{ id: "f1", x: 0, y: 0, width: 700, height: 500 }] }
+        main: {
+          id: "main",
+          pageSize: [595, 842],
+          frames: [{ id: "f1", x: 0, y: 0, width: 500, height: 700 }],
+        },
+        landscape: {
+          id: "landscape",
+          pageSize: [842, 595],
+          frames: [{ id: "f1", x: 0, y: 0, width: 700, height: 500 }],
+        },
       },
       defaultTemplate: "main",
       styles: {},
-      colors: {}
+      colors: {},
     };
     const renderer = new PageRenderer(doc, parsedDoc);
 

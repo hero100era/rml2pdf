@@ -23,7 +23,7 @@ describe("ParagraphRenderer Border and Padding", () => {
           backColor: "gray",
           borderWidth: 1,
           borderPadding: 10,
-        }
+        },
       },
       colors: {},
       sequences: new Map(),
@@ -66,7 +66,7 @@ describe("ParagraphRenderer Border and Padding", () => {
       borderRightWidth: 5,
       borderTopWidth: 5,
       borderBottomWidth: 5,
-      content: [{ type: "text", text: "Hello" }]
+      content: [{ type: "text", text: "Hello" }],
     };
     const width = 500;
 
@@ -81,7 +81,7 @@ describe("ParagraphRenderer Border and Padding", () => {
       style: "WithPadding",
       leftIndent: 50,
       rightIndent: 50,
-      content: [{ type: "text", text: "Hello" }]
+      content: [{ type: "text", text: "Hello" }],
     };
     const width = 500;
 

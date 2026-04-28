@@ -21,7 +21,7 @@ export const MM_TO_POINTS = 2.83464567;
  * @returns {number} Y position in PDF coordinates (from top)
  */
 export function rmlToPdfY(rmlY, pageHeight) {
-    return pageHeight - rmlY;
+  return pageHeight - rmlY;
 }
 
 /**
@@ -34,12 +34,12 @@ export function rmlToPdfY(rmlY, pageHeight) {
  * @returns {{x: number, y: number, width: number, height: number}} Rectangle in PDF coordinates
  */
 export function transformRect(x, rmlY, width, height, pageHeight) {
-    return {
-        x: x,
-        y: rmlToPdfY(rmlY + height, pageHeight),
-        width: width,
-        height: height,
-    };
+  return {
+    x: x,
+    y: rmlToPdfY(rmlY + height, pageHeight),
+    width: width,
+    height: height,
+  };
 }
 
 /**
@@ -49,5 +49,5 @@ export function transformRect(x, rmlY, width, height, pageHeight) {
  * @returns {function(number): number} Transformer function that takes rmlY and returns pdfY
  */
 export function createYTransformer(pageHeight) {
-    return (rmlY) => rmlToPdfY(rmlY, pageHeight);
+  return (rmlY) => rmlToPdfY(rmlY, pageHeight);
 }

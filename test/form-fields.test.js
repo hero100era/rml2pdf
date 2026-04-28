@@ -2,8 +2,8 @@ import { RML2PDF } from "../src/index.js";
 import { GraphicsParser } from "../src/parser/index.js";
 
 describe("Form Fields Rendering", () => {
-    test("renders checkBox, textBox and letterBoxes in pageGraphics", async () => {
-        const rml = `
+  test("renders checkBox, textBox and letterBoxes in pageGraphics", async () => {
+    const rml = `
         <document>
           <stylesheet>
             <boxStyle name="custom"
@@ -36,14 +36,14 @@ describe("Form Fields Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("renders form fields in illustration", async () => {
-        const rml = `
+  test("renders form fields in illustration", async () => {
+    const rml = `
         <document>
           <story>
             <illustration width="200" height="200" borderStrokeWidth="1">
@@ -55,14 +55,14 @@ describe("Form Fields Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF();
-        const buffer = await rml2pdf.fromString(rml);
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(buffer.length).toBeGreaterThan(0);
-    });
+    const rml2pdf = new RML2PDF();
+    const buffer = await rml2pdf.fromString(rml);
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(buffer.length).toBeGreaterThan(0);
+  });
 
-    test("renders interactive AcroForm fields from section 8.11", async () => {
-        const rml = `
+  test("renders interactive AcroForm fields from section 8.11", async () => {
+    const rml = `
         <document>
           <template>
             <pageTemplate id="main">
@@ -90,24 +90,24 @@ describe("Form Fields Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
-        const buffer = await rml2pdf.fromString(rml);
-        const pdfText = buffer.toString("latin1");
+    const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
+    const buffer = await rml2pdf.fromString(rml);
+    const pdfText = buffer.toString("latin1");
 
-        expect(buffer).toBeInstanceOf(Buffer);
-        expect(pdfText).toContain("/AcroForm");
-        expect(pdfText).toContain("/FT /Tx");
-        expect(pdfText).toContain("/FT /Btn");
-        expect(pdfText).toContain("/FT /Ch");
-        expect(pdfText).toContain("/T (full_name)");
-        expect(pdfText).toContain("/T (terms)");
-        expect(pdfText).toContain("/T (country)");
-        expect(pdfText).toContain("/T (roles)");
-        expect(pdfText).toContain("/TU (Full name)");
-    });
+    expect(buffer).toBeInstanceOf(Buffer);
+    expect(pdfText).toContain("/AcroForm");
+    expect(pdfText).toContain("/FT /Tx");
+    expect(pdfText).toContain("/FT /Btn");
+    expect(pdfText).toContain("/FT /Ch");
+    expect(pdfText).toContain("/T (full_name)");
+    expect(pdfText).toContain("/T (terms)");
+    expect(pdfText).toContain("/T (country)");
+    expect(pdfText).toContain("/T (roles)");
+    expect(pdfText).toContain("/TU (Full name)");
+  });
 
-    test("interactive AcroForm output has a valid xref structure", async () => {
-        const rml = `
+  test("interactive AcroForm output has a valid xref structure", async () => {
+    const rml = `
         <document>
           <template>
             <pageTemplate id="main">
@@ -135,18 +135,20 @@ describe("Form Fields Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
-        const buffer = await rml2pdf.fromString(rml);
-        const pdfText = buffer.toString("latin1");
-        const objectIds = [...pdfText.matchAll(/(\d+) 0 obj/g)].map((match) => Number(match[1]));
-        const duplicateIds = [...new Set(objectIds.filter((id, index) => objectIds.indexOf(id) !== index))];
+    const rml2pdf = new RML2PDF({ compress: false, computePageCount: false });
+    const buffer = await rml2pdf.fromString(rml);
+    const pdfText = buffer.toString("latin1");
+    const objectIds = [...pdfText.matchAll(/(\d+) 0 obj/g)].map((match) => Number(match[1]));
+    const duplicateIds = [
+      ...new Set(objectIds.filter((id, index) => objectIds.indexOf(id) !== index)),
+    ];
 
-        expect(pdfText).not.toContain("000000null");
-        expect(duplicateIds).toEqual([]);
-    });
+    expect(pdfText).not.toContain("000000null");
+    expect(duplicateIds).toEqual([]);
+  });
 
-    test("interactive AcroForm output stays valid when page count is computed", async () => {
-        const rml = `
+  test("interactive AcroForm output stays valid when page count is computed", async () => {
+    const rml = `
         <document>
           <template>
             <pageTemplate id="main">
@@ -174,27 +176,29 @@ describe("Form Fields Rendering", () => {
         </document>
         `;
 
-        const rml2pdf = new RML2PDF({ compress: false, computePageCount: true });
-        const buffer = await rml2pdf.fromString(rml);
-        const pdfText = buffer.toString("latin1");
-        const objectIds = [...pdfText.matchAll(/(\d+) 0 obj/g)].map((match) => Number(match[1]));
-        const duplicateIds = [...new Set(objectIds.filter((id, index) => objectIds.indexOf(id) !== index))];
+    const rml2pdf = new RML2PDF({ compress: false, computePageCount: true });
+    const buffer = await rml2pdf.fromString(rml);
+    const pdfText = buffer.toString("latin1");
+    const objectIds = [...pdfText.matchAll(/(\d+) 0 obj/g)].map((match) => Number(match[1]));
+    const duplicateIds = [
+      ...new Set(objectIds.filter((id, index) => objectIds.indexOf(id) !== index)),
+    ];
 
-        expect(pdfText).not.toContain("000000null");
-        expect(duplicateIds).toEqual([]);
+    expect(pdfText).not.toContain("000000null");
+    expect(duplicateIds).toEqual([]);
+  });
+
+  test("textField defaults to single-line unless multiline is enabled", () => {
+    const parser = new GraphicsParser();
+
+    const [singleLine] = parser.parse({
+      $$: [{ "#name": "textField", $: { name: "single", x: "10", y: "20" } }],
+    });
+    const [multiline] = parser.parse({
+      $$: [{ "#name": "textField", $: { name: "multi", x: "10", y: "20", multiline: "1" } }],
     });
 
-    test("textField defaults to single-line unless multiline is enabled", () => {
-        const parser = new GraphicsParser();
-
-        const [singleLine] = parser.parse({
-            $$: [{ "#name": "textField", $: { name: "single", x: "10", y: "20" } }],
-        });
-        const [multiline] = parser.parse({
-            $$: [{ "#name": "textField", $: { name: "multi", x: "10", y: "20", multiline: "1" } }],
-        });
-
-        expect(singleLine.multiline).toBe(false);
-        expect(multiline.multiline).toBe(true);
-    });
+    expect(singleLine.multiline).toBe(false);
+    expect(multiline.multiline).toBe(true);
+  });
 });

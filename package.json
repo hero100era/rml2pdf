@@ -2,8 +2,17 @@
   "name": "rml2pdf",
   "version": "1.0.0",
   "description": "Generate PDF from RML (ReportLab Markup Language)",
-  "main": "src/index.js",
+  "keywords": [
+    "document",
+    "generator",
+    "pdf",
+    "reportlab",
+    "rml"
+  ],
+  "license": "MIT",
+  "author": "",
   "type": "module",
+  "main": "src/index.js",
   "scripts": {
     "example": "node examples/run.js",
     "example:simple": "node examples/run.js simple",
@@ -12,20 +21,10 @@
     "example:complete": "node examples/run.js complete2",
     "example:features": "node examples/run.js features",
     "test": "bun test",
-    "lint": "oxlint src/"
+    "lint": "oxlint src/",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
-  "keywords": [
-    "pdf",
-    "rml",
-    "reportlab",
-    "document",
-    "generator"
-  ],
-  "author": "",
-  "engines": {
-    "node": ">=16"
-  },
-  "license": "MIT",
   "dependencies": {
     "bwip-js": "^4.9.2",
     "pdfkit": "^0.14.0",
@@ -33,6 +32,10 @@
   },
   "devDependencies": {
     "jest": "^29.7.0",
+    "oxfmt": "^0.47.0",
     "oxlint": "^1.62.0"
+  },
+  "engines": {
+    "node": ">=16"
   }
 }
