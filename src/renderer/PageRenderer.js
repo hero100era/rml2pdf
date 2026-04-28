@@ -2,7 +2,8 @@ import { PageState } from "./PageState.js";
 import { FlowableRendererRegistry } from "./FlowableRendererRegistry.js";
 import { DEFAULT_SPACER_LENGTH } from "../utils/constants.js";
 import { createLogger } from "../utils/helpers.js";
-import { getDiagnostics } from "../runtime/Diagnostics.js";
+import { DedupWarner } from "../utils/DedupWarner.js";
+import { RenderState } from "../runtime/RenderState.js";
 import { BASIC_FLOWABLE_TYPES } from "../utils/flowable-manifest.js";
 
 /**
@@ -21,26 +22,21 @@ export class PageRenderer {
         // Initialize renderers
         this.rendererRegistry = new FlowableRendererRegistry(pdfDoc, options);
         this.log = createLogger("PageRenderer", options.debug, options);
-        this.diagnostics = getDiagnostics(options);
+        this.warner = new DedupWarner(options.renderContext?.diagnostics || options.diagnostics || null);
 
         // Orchestration state
         this._suppressOverflowAdvance = false;
         this._annotationBoundsStack = [];
-        this._warnedUnsupportedFeatures = new Set();
 
-        // Context for rendering
-        this.context = {
-            styles: parsedDoc?.styles || {},
-            tableStyles: parsedDoc?.tableStyles || {},
-            listStyles: parsedDoc?.listStyles || {},
-            boxStyles: parsedDoc?.boxStyles || {},
-            colors: parsedDoc?.colors || {},
-            aliases: { ...(parsedDoc?.aliases || {}) },
-            sequences: new Map(),
+        this.context = new RenderState({
+            styles: parsedDoc?.styles,
+            tableStyles: parsedDoc?.tableStyles,
+            listStyles: parsedDoc?.listStyles,
+            boxStyles: parsedDoc?.boxStyles,
+            colors: parsedDoc?.colors,
+            aliases: parsedDoc?.aliases,
             basePath: options.basePath || process.cwd(),
-            pageNumber: 0,
-            pageCount: null,
-        };
+        });
 
         // Bookmark stack
         this.outlineStack = [this.doc.outline];
@@ -241,7 +237,7 @@ export class PageRenderer {
 
                     if (splitResult && splitResult.length === 2 && splitResult[0]) {
                         const [fitPart, remainingPart] = splitResult;
-                        const height = await renderer.render(
+                        const fitHeight = await renderer.render(
                             fitPart,
                             this.frameLeft,
                             this.currentY,
@@ -250,11 +246,11 @@ export class PageRenderer {
                             this,
                         );
 
-                        this.currentY += height;
+                        this.currentY += fitHeight;
                         this.isPageEmpty = false;
 
                         if (suppressOverflowAdvance) {
-                            return height;
+                            return fitHeight;
                         }
 
                         await this.nextFrame();
@@ -372,23 +368,15 @@ export class PageRenderer {
     }
 
     setPageCount(count) {
-        this.context.pageCount = count;
+        this.context.setPageCount(count);
     }
 
     _warn(key, message) {
-        if (this._warnedUnsupportedFeatures.has(key)) {
-            return;
-        }
-        this._warnedUnsupportedFeatures.add(key);
-        if (this.diagnostics?.warn) {
-            this.diagnostics.warn(message);
-            return;
-        }
-        console.warn(message);
+        this.warner.warn(key, message);
     }
 
     _warnUnsupportedFeature(key, message) {
-        this._warn(key, message);
+        this.warner.warn(key, message);
     }
 
     async cleanup() {

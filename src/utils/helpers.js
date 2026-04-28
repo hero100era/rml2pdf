@@ -200,3 +200,34 @@ export function normalizeWhitespace(text) {
     // Replace all whitespace sequences (including \r, \n, \t) with a single space
     return text.replace(/\s+/g, " ");
 }
+
+/**
+ * Apply fill color to a PDFKit document, supporting alpha transparency.
+ */
+export function applyFillColor(doc, color) {
+    if (color && typeof color === "object" && color.alpha !== undefined) {
+        doc.fillColor(color, color.alpha);
+    } else {
+        doc.fillColor(color);
+    }
+}
+
+/**
+ * Apply stroke color to a PDFKit document, supporting alpha transparency.
+ */
+export function applyStrokeColor(doc, color) {
+    if (color && typeof color === "object" && color.alpha !== undefined) {
+        doc.strokeColor(color, color.alpha);
+    } else {
+        doc.strokeColor(color);
+    }
+}
+
+/**
+ * Create a boxed String for PDFKit form-field APIs that check typeof against "string".
+ * PDFKit internally uses `typeof v === "string"` to distinguish string values from
+ * objects/arrays, so primitive strings are rejected for certain field values.
+ */
+export function asPdfString(value) {
+    return new String(value);
+}

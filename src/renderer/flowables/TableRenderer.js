@@ -1,6 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
-import { ColorHelper } from "../../utils/ColorHelper.js";
-import { createLogger } from "../../utils/helpers.js";
+import { createLogger, applyFillColor, applyStrokeColor } from "../../utils/helpers.js";
 import { getDiagnostics } from "../../runtime/Diagnostics.js";
 import {
     DEFAULT_TABLE_PADDING,
@@ -19,7 +18,6 @@ export class TableRenderer {
         this.options = options;
         this._heightCache = new WeakMap();
         this._processedTableCache = new WeakMap();
-        this.colorHelper = new ColorHelper(pdfDoc);
         this.log = createLogger("TableRenderer", options.debug, options);
         this.diagnostics = getDiagnostics(options);
         // Registry will be initialized lazily to avoid circular dependencies if any,
@@ -39,11 +37,11 @@ export class TableRenderer {
     }
 
     applyFillColor(color) {
-        this.colorHelper.applyFillColor(color);
+        applyFillColor(this.doc, color);
     }
 
     applyStrokeColor(color) {
-        this.colorHelper.applyStrokeColor(color);
+        applyStrokeColor(this.doc, color);
     }
 
     _getStyleCommands(table, context) {

@@ -2,7 +2,7 @@ import { ensureArray } from "../utils/helpers.js";
 import { RichTextParser } from "./RichTextParser.js";
 import { GraphicsParser } from "./GraphicsParser.js";
 import { FlowableParserRegistry } from "./FlowableParserRegistry.js";
-import { getDiagnostics } from "../runtime/Diagnostics.js";
+import { DedupWarner } from "../utils/DedupWarner.js";
 
 /**
  * Parse story section (main document content)
@@ -14,8 +14,7 @@ export class StoryParser {
         this.graphicsParser = new GraphicsParser(options);
         this.graphicsParser.setStoryParser(this);
         this.parserRegistry = new FlowableParserRegistry(this, options);
-        this._warnedUnsupportedFlowables = new Set();
-        this.diagnostics = getDiagnostics(options);
+        this.warner = new DedupWarner(options.renderContext?.diagnostics || options.diagnostics || null);
         this.styleContext = {
             styles: {},
             listStyles: {},
@@ -85,16 +84,10 @@ export class StoryParser {
     }
 
     _warnUnsupportedFlowable(tagName) {
-        if (this._warnedUnsupportedFlowables.has(tagName)) {
-            return;
-        }
-        this._warnedUnsupportedFlowables.add(tagName);
-        const message = `[StoryParser] Warning: story flowable <${tagName}> is not supported by this parser and will be ignored.`;
-        if (this.diagnostics?.warn) {
-            this.diagnostics.warn(message);
-            return;
-        }
-        console.warn(message);
+        this.warner.warn(
+            tagName,
+            `[StoryParser] Warning: story flowable <${tagName}> is not supported by this parser and will be ignored.`,
+        );
     }
 
     /**

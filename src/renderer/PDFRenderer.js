@@ -2,7 +2,7 @@ import PDFDocument from "pdfkit";
 import fs from "fs";
 import path from "path";
 import { Writable } from "stream";
-import { setImmediate } from "timers/promises";
+import { setImmediate } from "timers";
 import { PageRenderer } from "./PageRenderer.js";
 import { createLogger, isPathInside } from "../utils/helpers.js";
 import { getRenderContext } from "../runtime/RenderContext.js";
@@ -242,169 +242,113 @@ export class PDFRenderer {
     registerFonts(doc) {
         const missingFonts = [];
         const unsupportedRegistrations = [];
-        const { fontRegistry, diagnostics } = this.renderContext;
 
-        // Register fonts from stylesheet
+        this._registerStylesheetFonts(doc, missingFonts);
+        this._registerDocinitFonts(doc, missingFonts, unsupportedRegistrations);
+        this._registerFontMappings();
+        this._reportFontIssues(missingFonts, unsupportedRegistrations);
+    }
+
+    _resolveFontPath(filePath) {
+        let resolved = filePath;
+        if (!path.isAbsolute(resolved)) {
+            resolved = path.join(this.options.basePath, resolved);
+        }
+        if (!isPathInside(this.options.basePath, resolved)) {
+            return { path: resolved, error: "restricted" };
+        }
+        if (!fs.existsSync(resolved)) {
+            return { path: resolved, error: "missing" };
+        }
+        return { path: resolved, error: null };
+    }
+
+    _registerStylesheetFonts(doc, missingFonts) {
+        const { fontRegistry } = this.renderContext;
         for (const [name, fontInfo] of Object.entries(this.parsedDoc.fonts)) {
             try {
-                let fontPath = fontInfo.file;
-                if (!path.isAbsolute(fontPath)) {
-                    fontPath = path.join(this.options.basePath, fontPath);
-                }
-
-                // Check for path confinement
-                if (!isPathInside(this.options.basePath, fontPath)) {
-                    this.log(
-                        `Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`,
-                    );
-                    missingFonts.push({
-                        name,
-                        path: fontPath,
-                        source: "stylesheet (restricted)",
-                    });
+                const { path: fontPath, error } = this._resolveFontPath(fontInfo.file);
+                if (error) {
+                    this.renderContext.diagnostics.warn(`[PDFRenderer] Security: Font path outside base path will be skipped: ${fontPath}`);
+                    missingFonts.push({ name, path: fontPath, source: `stylesheet${error === "restricted" ? " (restricted)" : ""}` });
                     continue;
                 }
+                doc.registerFont(name, fontPath);
+                fontRegistry.registerFont(name, fontPath);
+            } catch (e) {
+                this.renderContext.diagnostics.warn(`[PDFRenderer] Error registering font "${name}": ${e.message}`);
+            }
+        }
+    }
 
-                if (fs.existsSync(fontPath)) {
-                    doc.registerFont(name, fontPath);
-                    fontRegistry.registerFont(name, fontPath);
-                } else {
-                    missingFonts.push({
-                        name,
-                        path: fontPath,
-                        source: "stylesheet",
-                    });
+    _registerDocinitFonts(doc, missingFonts, unsupportedRegistrations) {
+        if (!this.parsedDoc.fontRegistrations) return;
+
+        for (const reg of this.parsedDoc.fontRegistrations) {
+            try {
+                if (reg.type === "ttf" && reg.faceName && reg.fileName) {
+                    this._registerTtfFont(doc, reg, missingFonts);
+                } else if (reg.type === "family" && reg.name) {
+                    this._registerFontFamily(doc, reg, missingFonts);
+                } else if (reg.type) {
+                    unsupportedRegistrations.push(reg);
                 }
             } catch (e) {
-                this.log(`Error registering font ${name}:`, e);
+                this.renderContext.diagnostics.warn(`[PDFRenderer] Error in font registration: ${e.message}`);
             }
         }
+    }
 
-        // Register fonts from docinit
-        if (this.parsedDoc.fontRegistrations) {
-            for (const reg of this.parsedDoc.fontRegistrations) {
-                try {
-                    if (reg.type === "ttf" && reg.faceName && reg.fileName) {
-                        let fontPath = reg.fileName;
-                        if (!path.isAbsolute(fontPath)) {
-                            fontPath = path.join(
-                                this.options.basePath,
-                                fontPath,
-                            );
-                        }
+    _registerTtfFont(doc, reg, missingFonts) {
+        const { fontRegistry } = this.renderContext;
+        const { path: fontPath, error } = this._resolveFontPath(reg.fileName);
+        if (error) {
+            this.renderContext.diagnostics.warn(`[PDFRenderer] Security: Font path outside base path will be skipped: ${fontPath}`);
+            missingFonts.push({ name: reg.faceName, path: fontPath, source: `docinit${error === "restricted" ? " (restricted)" : ""}` });
+            return;
+        }
+        doc.registerFont(reg.faceName, fontPath);
+        fontRegistry.registerFont(reg.faceName, fontPath);
+    }
 
-                        // Check for path confinement
-                        if (!isPathInside(this.options.basePath, fontPath)) {
-                            this.log(
-                                `Security Warning: Font path ${fontPath} is outside the base path and will be skipped.`,
-                            );
-                            missingFonts.push({
-                                name: reg.faceName,
-                                path: fontPath,
-                                source: "docinit (restricted)",
-                            });
-                            continue;
-                        }
+    _registerFontFamily(doc, reg, missingFonts) {
+        const { fontRegistry } = this.renderContext;
+        const variants = {};
+        for (const variant of ["normal", "bold", "italic", "boldItalic"]) {
+            if (!reg[variant]) continue;
+            const { path: variantPath, error } = this._resolveFontPath(reg[variant]);
+            if (error) {
+                this.renderContext.diagnostics.warn(`[PDFRenderer] Security: Font variant path outside base path will be skipped: ${variantPath}`);
+                missingFonts.push({ name: `${reg.name} (${variant})`, path: variantPath, source: `docinit family${error === "restricted" ? " (restricted)" : ""}` });
+                continue;
+            }
+            const variantSuffix = variant === "boldItalic" ? "BoldItalic" : variant.charAt(0).toUpperCase() + variant.slice(1);
+            const variantName = variant === "normal" ? reg.name : `${reg.name}-${variantSuffix}`;
+            doc.registerFont(variantName, variantPath);
+            variants[variant] = variantPath;
+        }
+        if (Object.keys(variants).length > 0) {
+            fontRegistry.registerFontFamily(reg.name, variants);
+        }
+    }
 
-                        if (fs.existsSync(fontPath)) {
-                            doc.registerFont(reg.faceName, fontPath);
-                            fontRegistry.registerFont(reg.faceName, fontPath);
-                        } else {
-                            missingFonts.push({
-                                name: reg.faceName,
-                                path: fontPath,
-                                source: "docinit",
-                            });
-                        }
-                    } else if (reg.type === "family" && reg.name) {
-                        // Register font family with variants
-                        const variants = {};
-                        for (const variant of [
-                            "normal",
-                            "bold",
-                            "italic",
-                            "boldItalic",
-                        ]) {
-                            if (reg[variant]) {
-                                let variantPath = reg[variant];
-                                if (!path.isAbsolute(variantPath)) {
-                                    variantPath = path.join(
-                                        this.options.basePath,
-                                        variantPath,
-                                    );
-                                }
-
-                                // Check for path confinement
-                                if (
-                                    !isPathInside(
-                                        this.options.basePath,
-                                        variantPath,
-                                    )
-                                ) {
-                                    this.log(
-                                        `Security Warning: Font variant path ${variantPath} is outside the base path and will be skipped.`,
-                                    );
-                                    missingFonts.push({
-                                        name: `${reg.name} (${variant})`,
-                                        path: variantPath,
-                                        source: "docinit family (restricted)",
-                                    });
-                                    continue;
-                                }
-
-                                if (fs.existsSync(variantPath)) {
-                                    const variantSuffix =
-                                        variant === "boldItalic"
-                                            ? "BoldItalic"
-                                            : variant.charAt(0).toUpperCase() +
-                                            variant.slice(1);
-                                    const variantName =
-                                        variant === "normal"
-                                            ? reg.name
-                                            : `${reg.name}-${variantSuffix}`;
-                                    doc.registerFont(variantName, variantPath);
-                                    variants[variant] = variantPath;
-                                } else {
-                                    missingFonts.push({
-                                        name: `${reg.name} (${variant})`,
-                                        path: variantPath,
-                                        source: "docinit family",
-                                    });
-                                }
-                            }
-                        }
-                        if (Object.keys(variants).length > 0) {
-                            fontRegistry.registerFontFamily(reg.name, variants);
-                        }
-                    } else if (reg.type) {
-                        unsupportedRegistrations.push(reg);
-                    }
-                } catch (e) {
-                    this.log("Error in font registration loop:", e);
-                }
+    _registerFontMappings() {
+        if (!this.parsedDoc.fontMappings) return;
+        const { fontRegistry } = this.renderContext;
+        for (const mapping of this.parsedDoc.fontMappings) {
+            try {
+                fontRegistry.registerFont(mapping.psName, null, mapping.faceName, {
+                    bold: mapping.bold === 1,
+                    italic: mapping.italic === 1,
+                });
+            } catch (e) {
+                this.renderContext.diagnostics.warn(`[PDFRenderer] Error in font mapping: ${e.message}`);
             }
         }
+    }
 
-        // Process font mappings for bold/italic variants
-        if (this.parsedDoc.fontMappings) {
-            for (const mapping of this.parsedDoc.fontMappings) {
-                try {
-                    fontRegistry.registerFont(
-                        mapping.psName,
-                        null,
-                        mapping.faceName,
-                        {
-                            bold: mapping.bold === 1,
-                            italic: mapping.italic === 1,
-                        },
-                    );
-                } catch (e) {
-                    this.log("Error in font mapping:", e);
-                }
-            }
-        }
-
-        // Log missing fonts as a group if any
+    _reportFontIssues(missingFonts, unsupportedRegistrations) {
+        const { diagnostics } = this.renderContext;
         if (missingFonts.length > 0) {
             const fontList = missingFonts
                 .map((f) => `  - ${f.name}: ${f.path} (from ${f.source})`)
@@ -413,7 +357,6 @@ export class PDFRenderer {
                 `[PDFRenderer] Warning: The following custom fonts were not found and will fall back to defaults:\n${fontList}`,
             );
         }
-
         if (unsupportedRegistrations.length > 0) {
             const registrationList = unsupportedRegistrations
                 .map((reg) => `  - ${reg.type}: ${JSON.stringify(reg)}`)

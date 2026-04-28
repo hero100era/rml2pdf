@@ -1,6 +1,6 @@
 import PDFDocument from "pdfkit";
 import { parseColor } from "../../utils/colors.js";
-import { ColorHelper } from "../../utils/ColorHelper.js";
+import { applyFillColor, applyStrokeColor } from "../../utils/helpers.js";
 import { getDiagnostics } from "../../runtime/Diagnostics.js";
 
 /**
@@ -10,7 +10,6 @@ export class PreRenderer {
     constructor(pdfDoc, options = {}) {
         this.doc = pdfDoc;
         this.options = options;
-        this.colorHelper = new ColorHelper(pdfDoc);
         this._measurementDoc = null;
         this._measurementFontWarnings = new Set();
         this.renderContext = options.renderContext;
@@ -19,11 +18,11 @@ export class PreRenderer {
     }
 
     applyFillColor(color) {
-        this.colorHelper.applyFillColor(color);
+        applyFillColor(this.doc, color);
     }
 
     applyStrokeColor(color) {
-        this.colorHelper.applyStrokeColor(color);
+        applyStrokeColor(this.doc, color);
     }
 
     render(pre, x, y, width, context, pageRenderer = null) {

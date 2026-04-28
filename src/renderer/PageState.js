@@ -1,6 +1,6 @@
 import { rmlToPdfY } from "../utils/coordinates.js";
 import { createLogger } from "../utils/helpers.js";
-import { getDiagnostics } from "../runtime/Diagnostics.js";
+import { DedupWarner } from "../utils/DedupWarner.js";
 import { GraphicsRenderer } from "./GraphicsRenderer.js";
 
 /**
@@ -15,7 +15,7 @@ export class PageState {
 
         this.graphicsRenderer = new GraphicsRenderer(pdfDoc, options);
         this.log = createLogger("PageState", options.debug, options);
-        this.diagnostics = getDiagnostics(options);
+        this.warner = new DedupWarner(options.renderContext?.diagnostics || options.diagnostics || null);
 
         // State
         this.currentTemplate = null;
@@ -29,7 +29,6 @@ export class PageState {
         // Track whether a frame change/new page was requested during a render invocation
         this.frameChanged = false;
         this.suppressInlineForeground = false;
-        this.warnedUnsupportedFeatures = new Set();
 
         // Position tracking
         this.currentY = 0;
@@ -82,7 +81,7 @@ export class PageState {
         }
 
         this.pageNumber++;
-        if (context) context.pageNumber = this.pageNumber;
+        if (context) context.setPageNumber(this.pageNumber);
         this.currentFrameIndex = 0;
         this.isPageEmpty = true;
         this.pendingPage = true;
@@ -111,7 +110,7 @@ export class PageState {
             ) {
                 this.doc.page.dictionary.data.Rotate = normalizedRotation;
             } else if (normalizedRotation !== 0) {
-                this._warn(
+                this.warner.warn(
                     this._rotationWarningKey(),
                     `[PageState] Warning: pageTemplate rotation=${this.currentTemplate.rotation} is not a supported right-angle rotation.`,
                 );
@@ -251,17 +250,5 @@ export class PageState {
 
     _rotationWarningKey() {
         return `rotation:${this.currentTemplate?.id || "unknown"}:${this.currentTemplate?.rotation || 0}`;
-    }
-
-    _warn(key, message) {
-        if (this.warnedUnsupportedFeatures.has(key)) {
-            return;
-        }
-        this.warnedUnsupportedFeatures.add(key);
-        if (this.diagnostics?.warn) {
-            this.diagnostics.warn(message);
-            return;
-        }
-        console.warn(message);
     }
 }

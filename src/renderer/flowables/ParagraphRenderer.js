@@ -1,13 +1,14 @@
 import PDFDocument from "pdfkit";
 import { parseColor } from "../../utils/colors.js";
-import { ColorHelper } from "../../utils/ColorHelper.js";
 import {
     deepMerge,
     replacePlaceholders,
     normalizeWhitespace,
+    applyFillColor,
+    applyStrokeColor,
 } from "../../utils/helpers.js";
 import { TextLayouter } from "../utils/TextLayouter.js";
-import { getDiagnostics } from "../../runtime/Diagnostics.js";
+import { DedupWarner } from "../../utils/DedupWarner.js";
 
 /**
  * Render paragraph flowables with rich text support
@@ -20,20 +21,18 @@ export class ParagraphRenderer {
         this._measurementCache = new WeakMap();
         this._measurementDoc = null;
         this._measurementFontWarnings = new Set();
-        this._warnedUnsupportedInline = new Set();
         this.renderContext = options.renderContext;
         this.fontRegistry = this.renderContext?.fontRegistry;
-        this.diagnostics = getDiagnostics(options);
-        this.colorHelper = new ColorHelper(pdfDoc);
+        this.warner = new DedupWarner(options.renderContext?.diagnostics || options.diagnostics || null);
         this.textLayouter = new TextLayouter(pdfDoc, options);
     }
 
     applyFillColor(color) {
-        this.colorHelper.applyFillColor(color);
+        applyFillColor(this.doc, color);
     }
 
     applyStrokeColor(color) {
-        this.colorHelper.applyStrokeColor(color);
+        applyStrokeColor(this.doc, color);
     }
 
     /**
@@ -863,17 +862,11 @@ export class ParagraphRenderer {
     }
 
     _warnUnsupportedInline(key, message) {
-        this._warn(key, message);
+        this.warner.warn(key, message);
     }
 
     _warn(key, message) {
-        if (this._warnedUnsupportedInline.has(key)) return;
-        this._warnedUnsupportedInline.add(key);
-        if (this.diagnostics?.warn) {
-            this.diagnostics.warn(message);
-            return;
-        }
-        console.warn(message);
+        this.warner.warn(key, message);
     }
 
     /**

@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "jest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
+    "eslint/no-undef": "warn",
+    "eslint/no-var": "error",
+    "eslint/no-underscore-dangle": "off",
+    "import/no-default-export": "off",
+    "import/no-named-as-default": "off",
+    "jest/expect-expect": "off",
+    "unicorn/no-useless-fallback-in-spread": "error",
+    "unicorn/no-instanceof-builtins": "off"
+  },
+  "env": {
+    "builtin": true,
+    "browser": false,
+    "node": true,
+    "jest": true
+  }
+}

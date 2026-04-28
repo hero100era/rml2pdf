@@ -3,7 +3,7 @@ import {
     normalizeWhitespace,
 } from "../../utils/helpers.js";
 import { expressionEvaluator } from "../../utils/expressions.js";
-import { getDiagnostics } from "../../runtime/Diagnostics.js";
+import { DedupWarner } from "../../utils/DedupWarner.js";
 
 const NAMED_UNICHARS = {
     nbsp: "\u00A0",
@@ -22,22 +22,13 @@ const NAMED_UNICHARS = {
 export class TextLayouter {
     constructor(doc, options = {}) {
         this.doc = doc;
-        this._warnedUnsupportedInline = new Set();
         this.fontRegistry = options.renderContext?.fontRegistry;
-        this.diagnostics = getDiagnostics(options);
-        expressionEvaluator.setDiagnostics(this.diagnostics);
+        this.warner = new DedupWarner(options.renderContext?.diagnostics || options.diagnostics || null);
+        expressionEvaluator.setDiagnostics(this.warner._diagnostics);
     }
 
     _warnUnsupportedInline(key, message) {
-        if (this._warnedUnsupportedInline.has(key)) {
-            return;
-        }
-        this._warnedUnsupportedInline.add(key);
-        if (this.diagnostics?.warn) {
-            this.diagnostics.warn(message);
-            return;
-        }
-        console.warn(message);
+        this.warner.warn(key, message);
     }
 
     /**
@@ -539,9 +530,27 @@ export class TextLayouter {
 
                 case "seq": {
                     const seqId = item.id || "default";
-                    const current = (context.sequences?.get(seqId) || 0) + 1;
-                    context.sequences?.set(seqId, current);
-                    this._applySequenceChain(seqId, context);
+                    let current;
+                    if (context.incrementSequence) {
+                        current = context.incrementSequence(seqId);
+                    } else {
+                        const prev = context.sequences?.get(seqId) || 0;
+                        current = prev + 1;
+                        context.sequences?.set(seqId, current);
+                        const chains = context.sequenceChains;
+                        if (chains && chains.has(seqId)) {
+                            const visited = new Set();
+                            const resetChain = (id) => {
+                                if (visited.has(id)) return;
+                                visited.add(id);
+                                context.sequences?.set(id, 0);
+                                for (const dep of chains.get(id) || []) {
+                                    resetChain(dep);
+                                }
+                            };
+                            for (const dep of chains.get(seqId)) resetChain(dep);
+                        }
+                    }
                     segments.push({
                         type: "text",
                         text: this._formatSequenceValue(
@@ -557,43 +566,60 @@ export class TextLayouter {
 
                 case "seqDefault": {
                     const seqId = item.id || "default";
-                    if (!context.sequences?.has(seqId)) {
-                        context.sequences?.set(seqId, 0);
+                    if (context.hasSequence ? !context.hasSequence(seqId) : !context.sequences?.has(seqId)) {
+                        if (context.ensureSequence) context.ensureSequence(seqId);
+                        else context.sequences?.set(seqId, 0);
                     }
                     break;
                 }
 
                 case "seqReset":
-                    context.sequences?.set(item.id || "default", 0);
+                    if (context.resetSequence) context.resetSequence(item.id || "default");
+                    else context.sequences?.set(item.id || "default", 0);
                     break;
 
                 case "seqFormat":
-                    this._setSequenceFormat(
-                        item.id || "default",
-                        item.value || "1",
-                        context,
-                    );
+                    if (context.setSequenceFormat) {
+                        context.setSequenceFormat(item.id || "default", item.value || "1");
+                    } else {
+                        if (!context.sequenceFormats) context.sequenceFormats = new Map();
+                        context.sequenceFormats.set(item.id || "default", item.value || "1");
+                    }
                     break;
 
                 case "seqChain":
-                    this._setSequenceChain(item.order || [], context);
+                    if (context.setSequenceChain) {
+                        context.setSequenceChain(item.order || []);
+                    } else {
+                        const order = item.order || [];
+                        if (Array.isArray(order) && order.length > 0) {
+                            if (!context.sequenceChains) context.sequenceChains = new Map();
+                            for (let i = 0; i < order.length - 1; i++) {
+                                const cur = order[i], nxt = order[i + 1];
+                                if (!context.sequenceChains.has(cur)) context.sequenceChains.set(cur, []);
+                                context.sequenceChains.get(cur).push(nxt);
+                            }
+                        }
+                    }
                     break;
 
                 case "setName":
-                    if (context.aliases) {
-                        const resolvedValue =
-                            item.value !== undefined && item.value !== null
-                                ? item.value
-                                : this.flattenContent(
-                                      item.content || [],
-                                      inheritedStyle,
-                                      context,
+                    const resolvedValue =
+                        item.value !== undefined && item.value !== null
+                            ? item.value
+                            : this.flattenContent(
+                                  item.content || [],
+                                  inheritedStyle,
+                                  context,
+                              )
+                                  .filter(
+                                      (segment) => segment.type === "text",
                                   )
-                                      .filter(
-                                          (segment) => segment.type === "text",
-                                      )
-                                      .map((segment) => segment.text)
-                                      .join("");
+                                  .map((segment) => segment.text)
+                                  .join("");
+                    if (context.setAlias) {
+                        context.setAlias(item.id, resolvedValue);
+                    } else if (context.aliases) {
                         context.aliases[item.id] = resolvedValue;
                     }
                     break;
@@ -698,50 +724,9 @@ export class TextLayouter {
         return defaultValue ?? "";
     }
 
-    _sequenceFormats(context) {
-        if (!context.sequenceFormats) {
-            context.sequenceFormats = new Map();
-        }
-        return context.sequenceFormats;
-    }
-
-    _sequenceChains(context) {
-        if (!context.sequenceChains) {
-            context.sequenceChains = new Map();
-        }
-        return context.sequenceChains;
-    }
-
-    _setSequenceFormat(seqId, format, context) {
-        this._sequenceFormats(context).set(seqId, format || "1");
-    }
-
-    _setSequenceChain(order, context) {
-        if (!Array.isArray(order) || order.length === 0) return;
-        const chains = this._sequenceChains(context);
-        for (let i = 0; i < order.length - 1; i++) {
-            const current = order[i];
-            const next = order[i + 1];
-            if (!chains.has(current)) {
-                chains.set(current, []);
-            }
-            chains.get(current).push(next);
-        }
-    }
-
-    _applySequenceChain(seqId, context, visited = new Set()) {
-        if (visited.has(seqId)) return;
-        visited.add(seqId);
-
-        const dependents = this._sequenceChains(context).get(seqId) || [];
-        for (const dependentId of dependents) {
-            context.sequences?.set(dependentId, 0);
-            this._applySequenceChain(dependentId, context, visited);
-        }
-    }
-
     _formatSequenceValue(seqId, value, template, context) {
-        const format = this._sequenceFormats(context).get(seqId) || "1";
+        const formats = context.sequenceFormats || new Map();
+        const format = formats.get(seqId) || "1";
         const formatted = this._formatSequenceNumber(value, format);
         return template?.replace("%(seq)s", formatted) || formatted;
     }

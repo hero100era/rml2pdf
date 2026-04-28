@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { createLogger, isPathInside } from "../../utils/helpers.js";
+import { DedupWarner } from "../../utils/DedupWarner.js";
 import {
     DEFAULT_IMAGE_HEIGHT,
     DEFAULT_IMAGE_WIDTH_PERCENT,
@@ -14,6 +15,7 @@ export class ImageRenderer {
         this.doc = pdfDoc;
         this.options = options;
         this.log = createLogger("ImageRenderer", options.debug, options);
+        this.warner = new DedupWarner(options.renderContext?.diagnostics || options.diagnostics || null);
     }
 
     /**
@@ -128,9 +130,9 @@ export class ImageRenderer {
                 (image.spaceAfter || 0)
             );
         } catch (e) {
-            this.log(
-                `Failed to calculate image height: ${image.file}`,
-                e.message,
+            this.warner.warn(
+                `image-height:${image.file}`,
+                `[ImageRenderer] Failed to calculate image height for ${image.file}: ${e.message}`,
             );
             return (
                 (image.spaceBefore || 0) +
@@ -199,7 +201,10 @@ export class ImageRenderer {
 
             return consumedHeight;
         } catch (e) {
-            this.log(`Failed to render image: ${image.file}`, e.message);
+            this.warner.warn(
+                `image-render:${image.file}`,
+                `[ImageRenderer] Failed to render image ${image.file}: ${e.message}`,
+            );
             return (
                 (image.spaceBefore || 0) +
                 DEFAULT_IMAGE_HEIGHT +

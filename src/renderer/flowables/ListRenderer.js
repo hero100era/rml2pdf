@@ -1,5 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
-import { ColorHelper } from "../../utils/ColorHelper.js";
+import { applyFillColor } from "../../utils/helpers.js";
 import { ParagraphRenderer } from "./ParagraphRenderer.js";
 import {
     DEFAULT_LIST_LEFT_INDENT,
@@ -17,7 +17,6 @@ export class ListRenderer {
         this.renderContext = options.renderContext;
         this.fontRegistry = this.renderContext?.fontRegistry;
         this.paragraphRenderer = new ParagraphRenderer(pdfDoc, options);
-        this.colorHelper = new ColorHelper(pdfDoc);
         this.rendererRegistry = null;
     }
 
@@ -31,7 +30,7 @@ export class ListRenderer {
     }
 
     applyFillColor(color) {
-        this.colorHelper.applyFillColor(color);
+        applyFillColor(this.doc, color);
     }
 
     _toAlpha(value, upper = false) {

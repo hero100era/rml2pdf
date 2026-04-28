@@ -1,5 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
-import { ColorHelper } from "../../utils/ColorHelper.js";
+import { applyStrokeColor } from "../../utils/helpers.js";
 import { parseWidth } from "../../utils/units.js";
 import {
     DEFAULT_HR_SPACE_BEFORE,
@@ -14,11 +14,10 @@ export class HRRenderer {
     constructor(pdfDoc, options = {}) {
         this.doc = pdfDoc;
         this.options = options;
-        this.colorHelper = new ColorHelper(pdfDoc);
     }
 
     applyStrokeColor(color) {
-        this.colorHelper.applyStrokeColor(color);
+        applyStrokeColor(this.doc, color);
     }
 
     render(hr, x, y, width, context, pageRenderer = null) {

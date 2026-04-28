@@ -143,18 +143,18 @@ describe("Recommendations Implementation", () => {
           </story>
         </document>
       `;
-      const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+      const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
 
       try {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
 
-        const securityWarning = logSpy.mock.calls.find(call =>
-          call.some(arg => typeof arg === "string" && arg.includes("Security Warning") && arg.includes("outside the base path"))
+        const securityWarning = warnSpy.mock.calls.find(call =>
+          call.some(arg => typeof arg === "string" && arg.includes("Security") && arg.includes("outside base path"))
         );
         expect(securityWarning).toBeDefined();
       } finally {
-        logSpy.mockRestore();
+        warnSpy.mockRestore();
       }
     });
   });

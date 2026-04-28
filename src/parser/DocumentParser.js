@@ -34,7 +34,7 @@ export class DocumentParser {
                 charsAsChildren: true,
             });
         } catch (error) {
-            throw new Error(`XML Parsing Error: ${error.message}`);
+            throw new Error(`XML Parsing Error: ${error.message}`, { cause: error });
         }
 
         const docElement = xml.document;
