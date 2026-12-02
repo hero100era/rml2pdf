@@ -9,68 +9,6 @@
 export class ExpressionEvaluator {
   constructor(diagnostics = null) {
     this.diagnostics = diagnostics;
-    this.functions = new Map();
-
-    // Register built-in functions
-    this.registerBuiltins();
-  }
-
-  /**
-   * Register built-in functions
-   */
-  registerBuiltins() {
-    // Math functions
-    this.functions.set("abs", Math.abs);
-    this.functions.set("ceil", Math.ceil);
-    this.functions.set("floor", Math.floor);
-    this.functions.set("round", Math.round);
-    this.functions.set("min", Math.min);
-    this.functions.set("max", Math.max);
-    this.functions.set("pow", Math.pow);
-    this.functions.set("sqrt", Math.sqrt);
-
-    // String functions
-    this.functions.set("upper", (s) => String(s).toUpperCase());
-    this.functions.set("lower", (s) => String(s).toLowerCase());
-    this.functions.set("trim", (s) => String(s).trim());
-    this.functions.set("len", (s) => String(s).length);
-    // Use slice instead of deprecated substr
-    this.functions.set("substr", (s, start, len) =>
-      len !== undefined ? String(s).slice(start, start + len) : String(s).slice(start),
-    );
-
-    // Date functions
-    this.functions.set("now", () => new Date());
-    this.functions.set("today", () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    });
-    this.functions.set("formatDate", (date, format) => this.formatDate(date, format));
-
-    // Formatting functions
-    this.functions.set("formatNumber", (num, decimals = 2) => {
-      return Number(num).toFixed(decimals);
-    });
-    this.functions.set("formatCurrency", (num, symbol = "$", decimals = 2) => {
-      return (
-        symbol +
-        Number(num)
-          .toFixed(decimals)
-          .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-      );
-    });
-    this.functions.set("formatPercent", (num, decimals = 1) => {
-      return (Number(num) * 100).toFixed(decimals) + "%";
-    });
-  }
-
-  /**
-   * Register a custom function
-   * @param {string} name - Function name
-   * @param {Function} fn - Function implementation
-   */
-  registerFunction(name, fn) {
-    this.functions.set(name, fn);
   }
 
   /**
@@ -103,10 +41,6 @@ export class ExpressionEvaluator {
     }
   }
 
-  setDiagnostics(diagnostics = null) {
-    this.diagnostics = diagnostics;
-  }
-
   /**
    * Substitute variables in text
    * @param {string} text - Text with placeholders
@@ -119,20 +53,17 @@ export class ExpressionEvaluator {
     // Combine context with stored variables (if any, though we aim for stateless now)
     const allVars = context;
 
+    const lookup = (match, name) =>
+      Object.hasOwn(allVars, name) && allVars[name] !== undefined ? String(allVars[name]) : match;
+
     // Replace {{variable}} syntax
-    let result = text.replace(/\{\{(\w+)\}\}/g, (match, name) => {
-      return allVars[name] !== undefined ? String(allVars[name]) : match;
-    });
+    let result = text.replace(/\{\{(\w+)\}\}/g, lookup);
 
     // Replace %(variable)s Python-style syntax
-    result = result.replace(/%\((\w+)\)s/g, (match, name) => {
-      return allVars[name] !== undefined ? String(allVars[name]) : match;
-    });
+    result = result.replace(/%\((\w+)\)s/g, lookup);
 
     // Replace ${variable} syntax
-    result = result.replace(/\$\{(\w+)\}/g, (match, name) => {
-      return allVars[name] !== undefined ? String(allVars[name]) : match;
-    });
+    result = result.replace(/\$\{(\w+)\}/g, lookup);
 
     return result;
   }
@@ -146,50 +77,58 @@ export class ExpressionEvaluator {
     try {
       const tokens =
         expr
-          .match(/\d+(\.\d+)?|[+\-*/()]|\s+/g)
+          .match(/(?:\d+\.?\d*|\.\d+)|[+\-*/()]|\s+/g)
           ?.map((t) => t.trim())
           .filter((t) => t.length > 0) || [];
 
       if (tokens.length === 0) return NaN;
 
+      const MAX_DEPTH = 64;
       let pos = 0;
 
-      const parseExpression = () => {
-        let val = parseTerm();
+      const parseExpression = (depth) => {
+        if (depth > MAX_DEPTH) throw new Error("Expression nesting too deep");
+        let val = parseTerm(depth + 1);
         while (pos < tokens.length && (tokens[pos] === "+" || tokens[pos] === "-")) {
           const op = tokens[pos++];
-          const right = parseTerm();
+          const right = parseTerm(depth + 1);
           if (op === "+") val += right;
           else val -= right;
         }
         return val;
       };
 
-      const parseTerm = () => {
-        let val = parseFactor();
+      const parseTerm = (depth) => {
+        if (depth > MAX_DEPTH) throw new Error("Expression nesting too deep");
+        let val = parseFactor(depth + 1);
         while (pos < tokens.length && (tokens[pos] === "*" || tokens[pos] === "/")) {
           const op = tokens[pos++];
-          const right = parseFactor();
+          const right = parseFactor(depth + 1);
           if (op === "*") val *= right;
           else val /= right;
         }
         return val;
       };
 
-      const parseFactor = () => {
-        if (pos >= tokens.length) return 0;
+      const parseFactor = (depth) => {
+        if (depth > MAX_DEPTH) throw new Error("Expression nesting too deep");
+        if (pos >= tokens.length) return NaN;
         const token = tokens[pos++];
         if (token === "(") {
-          const val = parseExpression();
-          if (pos < tokens.length && tokens[pos] === ")") pos++;
+          const val = parseExpression(depth + 1);
+          if (pos >= tokens.length || tokens[pos] !== ")") return NaN;
+          pos++;
           return val;
         }
-        if (token === "-") return -parseFactor();
-        return parseFloat(token);
+        if (token === "-") return -parseFactor(depth + 1);
+        if (token === "+") return +parseFactor(depth + 1);
+        const parsed = parseFloat(token);
+        return Number.isFinite(parsed) ? parsed : NaN;
       };
 
-      const result = parseExpression();
-      return isNaN(result) ? NaN : result;
+      const result = parseExpression(0);
+      if (pos !== tokens.length || !Number.isFinite(result)) return NaN;
+      return result;
     } catch {
       return NaN;
     }
@@ -221,12 +160,7 @@ export class ExpressionEvaluator {
       s: d.getSeconds(),
     };
 
-    let result = format;
-    for (const [token, value] of Object.entries(tokens)) {
-      result = result.replace(new RegExp(token, "g"), String(value));
-    }
-
-    return result;
+    return format.replace(/YYYY|YY|MM|M|DD|D|HH|H|mm|m|ss|s/g, (token) => String(tokens[token]));
   }
 
   /**
@@ -244,32 +178,24 @@ export class ExpressionEvaluator {
     // Simple condition parsing
     const substituted = this.substituteVariables(condition, allVars);
 
-    // Handle common comparisons
+    // Handle common comparisons without backtracking regexes
     const comparisons = [
-      { pattern: /(.+?)\s*==\s*(.+)/, fn: (a, b) => a == b },
-      { pattern: /(.+?)\s*!=\s*(.+)/, fn: (a, b) => a != b },
-      {
-        pattern: /(.+?)\s*>=\s*(.+)/,
-        fn: (a, b) => parseFloat(a) >= parseFloat(b),
-      },
-      {
-        pattern: /(.+?)\s*<=\s*(.+)/,
-        fn: (a, b) => parseFloat(a) <= parseFloat(b),
-      },
-      {
-        pattern: /(.+?)\s*>\s*(.+)/,
-        fn: (a, b) => parseFloat(a) > parseFloat(b),
-      },
-      {
-        pattern: /(.+?)\s*<\s*(.+)/,
-        fn: (a, b) => parseFloat(a) < parseFloat(b),
-      },
+      { op: ">=", fn: (a, b) => parseFloat(a) >= parseFloat(b) },
+      { op: "<=", fn: (a, b) => parseFloat(a) <= parseFloat(b) },
+      { op: "==", fn: (a, b) => a == b },
+      { op: "!=", fn: (a, b) => a != b },
+      { op: ">", fn: (a, b) => parseFloat(a) > parseFloat(b) },
+      { op: "<", fn: (a, b) => parseFloat(a) < parseFloat(b) },
     ];
 
-    for (const { pattern, fn } of comparisons) {
-      const match = substituted.match(pattern);
-      if (match) {
-        return fn(match[1].trim(), match[2].trim());
+    for (const { op, fn } of comparisons) {
+      const idx = substituted.indexOf(op);
+      if (idx > 0) {
+        const left = substituted.slice(0, idx).trim();
+        const right = substituted.slice(idx + op.length).trim();
+        if (left && right) {
+          return fn(left, right);
+        }
       }
     }
 

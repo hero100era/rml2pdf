@@ -128,13 +128,19 @@ export class FormFieldRenderer {
   }
 
   _getFieldRect(g, pageHeight) {
-    const width = g.width || g.size || 0;
-    const height = g.height || g.size || 0;
-    let rect = { x: g.x, y: createYTransformer(pageHeight)(g.y + height), width, height };
-    if (g.relative) {
-      rect = this._transformByCurrentMatrix(rect);
-    }
-    return rect;
+    const x = Number.isFinite(g.x) ? g.x : 0;
+    const y = Number.isFinite(g.y) ? g.y : 0;
+    const width = Number.isFinite(g.width) ? g.width : Number.isFinite(g.size) ? g.size : 0;
+    const height = Number.isFinite(g.height) ? g.height : Number.isFinite(g.size) ? g.size : 0;
+    return {
+      x,
+      y: createYTransformer(pageHeight)(y + height),
+      rmlX: x,
+      rmlY: y,
+      width,
+      height,
+      relative: Boolean(g.relative),
+    };
   }
 
   _transformByCurrentMatrix(rect) {
@@ -165,7 +171,14 @@ export class FormFieldRenderer {
     fieldDict.Subtype = "Widget";
     fieldDict.F = fieldDict.F === undefined ? 4 : fieldDict.F;
     fieldDict.Type = "Annot";
-    fieldDict.Rect = this.doc._convertRect(rect.x, rect.y, rect.width, rect.height);
+    fieldDict.Rect = rect.relative
+      ? this.doc._convertRect(rect.x, rect.y, rect.width, rect.height)
+      : [
+          rect.rmlX ?? rect.x,
+          rect.rmlY ?? rect.y,
+          (rect.rmlX ?? rect.x) + rect.width,
+          (rect.rmlY ?? rect.y) + rect.height,
+        ];
     const borderWidth = fieldDict.BS?.W ?? 1;
     fieldDict.Border = [0, 0, borderWidth];
     if (fieldDict.C == null) {
@@ -227,13 +240,11 @@ export class FormFieldRenderer {
 
   _buildDefaultAppearance(fontName, fontSize, textColor, context) {
     const fontId = this.doc._font?.id || "F1";
-    const color = textColor
+    const normalized = textColor
       ? this.doc._normalizeColor(this.resolveColor(textColor, context.colors))
-      : [0];
-    const colorOps =
-      color.length === 1
-        ? `${formatNumber(color[0])} g`
-        : `${color.map((v) => formatNumber(v)).join(" ")} rg`;
+      : null;
+    const color = Array.isArray(normalized) && normalized.length > 0 ? normalized : [0];
+    const colorOps = colorToPdf(color, false);
     return `/${fontId} ${formatNumber(fontSize || 12)} Tf ${colorOps}`;
   }
 
@@ -434,8 +445,11 @@ function formatNumber(value) {
 }
 
 function colorToPdf(color, stroke) {
-  if (!color || color.length === 0) return stroke ? "0 G" : "0 g";
+  if (!Array.isArray(color) || color.length === 0) return stroke ? "0 G" : "0 g";
   if (color.length === 1) return `${formatNumber(color[0])} ${stroke ? "G" : "g"}`;
+  if (color.length === 4) {
+    return `${color.map((v) => formatNumber(v)).join(" ")} ${stroke ? "K" : "k"}`;
+  }
   return `${color.map((v) => formatNumber(v)).join(" ")} ${stroke ? "RG" : "rg"}`;
 }
 

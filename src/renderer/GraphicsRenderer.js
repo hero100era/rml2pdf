@@ -2,17 +2,17 @@ import { parseColor } from "../utils/colors.js";
 import {
   replacePlaceholders,
   createLogger,
-  isPathInside,
+  resolveSafeImagePath,
   applyFillColor,
   applyStrokeColor,
 } from "../utils/helpers.js";
+import { DedupWarner } from "../utils/DedupWarner.js";
 import { FormFieldRenderer } from "./FormFieldRenderer.js";
 import { createYTransformer, transformRect, POINTS_TO_MM } from "../utils/coordinates.js";
 import { DEFAULT_BARCODE_HEIGHT } from "../utils/constants.js";
 import { toPoints } from "../utils/units.js";
 import bwipjs from "bwip-js";
 import fs from "fs";
-import path from "path";
 
 /**
  * Render page graphics (headers, footers, decorations)
@@ -26,6 +26,9 @@ export class GraphicsRenderer {
     this.renderContext = options.renderContext;
     this.fontRegistry = this.renderContext?.fontRegistry;
     this.log = createLogger("GraphicsRenderer", this.options.debug, this.options);
+    this.warner = new DedupWarner(
+      options.renderContext?.diagnostics || options.diagnostics || null,
+    );
     this.state = {
       fillColor: "black",
       strokeColor: "black",
@@ -41,14 +44,6 @@ export class GraphicsRenderer {
       options,
     );
     this.formState = this.formFieldRenderer.formState;
-  }
-
-  applyFillColor(color) {
-    applyFillColor(this.doc, color);
-  }
-
-  applyStrokeColor(color) {
-    applyStrokeColor(this.doc, color);
   }
 
   /**
@@ -87,16 +82,34 @@ export class GraphicsRenderer {
   }
 
   async render(graphics, pageHeight, context = {}, pageRenderer = null) {
-    // Store pageRenderer for place element support
     const previousPageRenderer = this.pageRenderer;
+    const previousState = { ...this.state };
+    const previousStateStack = this._stateStack || [];
     this.pageRenderer = pageRenderer;
+    this._stateStack = [];
+    this.state = {
+      fillColor: "black",
+      strokeColor: "black",
+      font: "Helvetica",
+      fontSize: 12,
+      lineWidth: 1,
+    };
 
-    for (const g of graphics) {
-      await this.renderGraphic(g, pageHeight, context);
+    this.doc.save();
+    try {
+      for (const g of graphics) {
+        await this.renderGraphic(g, pageHeight, context);
+      }
+    } finally {
+      while (this._stateStack.length > 0) {
+        this._stateStack.pop();
+        this.doc.restore();
+      }
+      this.doc.restore();
+      this._stateStack = previousStateStack;
+      this.state = previousState;
+      this.pageRenderer = previousPageRenderer;
     }
-
-    // Restore previous pageRenderer
-    this.pageRenderer = previousPageRenderer;
   }
 
   async renderGraphic(g, pageHeight, context) {
@@ -107,21 +120,26 @@ export class GraphicsRenderer {
 
     switch (g.type) {
       case "saveState":
+        if (!this._stateStack) this._stateStack = [];
+        this._stateStack.push({ ...this.state });
         doc.save();
         break;
 
       case "restoreState":
-        doc.restore();
+        if (this._stateStack && this._stateStack.length > 0) {
+          this.state = this._stateStack.pop();
+          doc.restore();
+        }
         break;
 
       case "fill":
         this.state.fillColor = this.resolveColor(g.color, context.colors);
-        this.applyFillColor(this.state.fillColor);
+        applyFillColor(this.doc, this.state.fillColor);
         break;
 
       case "stroke":
         this.state.strokeColor = this.resolveColor(g.color, context.colors);
-        this.applyStrokeColor(this.state.strokeColor);
+        applyStrokeColor(this.doc, this.state.strokeColor);
         break;
 
       case "setFont":
@@ -136,7 +154,7 @@ export class GraphicsRenderer {
         doc
           .font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font)
           .fontSize(this.state.fontSize);
-        this.applyFillColor(this.state.fillColor);
+        applyFillColor(this.doc, this.state.fillColor);
         const text = replacePlaceholders(g.text, context);
         let xPos = g.x;
         const align = (g.align || "left").toLowerCase();
@@ -157,7 +175,7 @@ export class GraphicsRenderer {
         doc
           .font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font)
           .fontSize(this.state.fontSize);
-        this.applyFillColor(this.state.fillColor);
+        applyFillColor(this.doc, this.state.fillColor);
         const cText = replacePlaceholders(g.text, context);
         const cWidth = doc.widthOfString(cText);
         const cTextY = this._getTextBaselineY(ty(g.y), this.state.font, this.state.fontSize);
@@ -171,7 +189,7 @@ export class GraphicsRenderer {
         doc
           .font(this.fontRegistry?.resolveFont(this.state.font) || this.state.font)
           .fontSize(this.state.fontSize);
-        this.applyFillColor(this.state.fillColor);
+        applyFillColor(this.doc, this.state.fillColor);
         const rText = replacePlaceholders(g.text, context);
         const rWidth = doc.widthOfString(rText);
         const rTextY = this._getTextBaselineY(ty(g.y), this.state.font, this.state.fontSize);
@@ -231,7 +249,7 @@ export class GraphicsRenderer {
 
       case "line":
         doc.save();
-        this.applyStrokeColor(this.state.strokeColor);
+        applyStrokeColor(this.doc, this.state.strokeColor);
         doc.lineWidth(this.state.lineWidth);
         doc.moveTo(g.x1, ty(g.y1)).lineTo(g.x2, ty(g.y2)).stroke();
         doc.restore();
@@ -241,7 +259,7 @@ export class GraphicsRenderer {
         // Render multiple line segments
         if (g.segments && g.segments.length > 0) {
           doc.save();
-          this.applyStrokeColor(this.state.strokeColor);
+          applyStrokeColor(this.doc, this.state.strokeColor);
           doc.lineWidth(this.state.lineWidth);
           for (const seg of g.segments) {
             doc.moveTo(seg.x1, ty(seg.y1)).lineTo(seg.x2, ty(seg.y2));
@@ -255,7 +273,7 @@ export class GraphicsRenderer {
         // Render bezier curves
         if (g.curves && g.curves.length > 0) {
           doc.save();
-          this.applyStrokeColor(this.state.strokeColor);
+          applyStrokeColor(this.doc, this.state.strokeColor);
           doc.lineWidth(this.state.lineWidth);
           for (const curve of g.curves) {
             doc.moveTo(curve.x1, ty(curve.y1));
@@ -277,7 +295,7 @@ export class GraphicsRenderer {
         // Render a grid from xs and ys coordinates
         if (g.xs && g.ys && g.xs.length >= 2 && g.ys.length >= 2) {
           doc.save();
-          this.applyStrokeColor(this.state.strokeColor);
+          applyStrokeColor(this.doc, this.state.strokeColor);
           doc.lineWidth(this.state.lineWidth);
 
           const minX = Math.min(...g.xs);
@@ -306,16 +324,18 @@ export class GraphicsRenderer {
         if (g.cap) doc.lineCap(g.cap);
         if (g.join) doc.lineJoin(g.join);
         if (g.miterLimit) doc.miterLimit(g.miterLimit);
-        if (g.dash) {
+        if (g.dash === "" || g.dash === "0" || g.dash === 0) {
+          doc.undash();
+        } else if (g.dash) {
           const parts = String(g.dash)
             .split(/[\s,]+/)
             .map(parseFloat)
-            .filter((n) => !isNaN(n));
-          if (parts.length > 0) {
+            .filter((n) => Number.isFinite(n));
+          if (parts.some((n) => n > 0)) {
             doc.dash(parts[0], { space: parts[1] || parts[0] });
+          } else {
+            doc.undash();
           }
-        } else if (g.dash === "" || g.dash === "0") {
-          doc.undash();
         }
         break;
 
@@ -338,11 +358,11 @@ export class GraphicsRenderer {
         break;
 
       case "rotate":
-        if (g.x !== null && g.y !== null) {
+        if (Number.isFinite(g.x) && Number.isFinite(g.y)) {
           doc.translate(g.x, ty(g.y));
-          doc.rotate(-g.degrees);
+          doc.rotate(-(g.degrees || 0));
           doc.translate(-g.x, -ty(g.y));
-        } else {
+        } else if (Number.isFinite(g.degrees)) {
           doc.rotate(-g.degrees);
         }
         break;
@@ -358,7 +378,7 @@ export class GraphicsRenderer {
 
           // Calculate absolute position (RML y is from bottom)
           const absX = g.x;
-          const absY = ty(g.y);
+          const absY = ty(g.y + (g.height || 0));
           const placeWidth = g.width || 100;
 
           let currentPlaceY = absY;
@@ -428,11 +448,11 @@ export class GraphicsRenderer {
     doc.lineWidth(strokeWidth);
 
     const strokeColor = g.boxStrokeColor || style.strokeColor || this.state.strokeColor;
-    this.applyStrokeColor(strokeColor);
+    applyStrokeColor(this.doc, strokeColor);
 
     const fillColor = g.boxFillColor || style.backColor;
     if (fillColor) {
-      this.applyFillColor(fillColor);
+      applyFillColor(this.doc, fillColor);
       doc.rect(x, y, size, size).fillAndStroke();
     } else {
       doc.rect(x, y, size, size).stroke();
@@ -441,7 +461,7 @@ export class GraphicsRenderer {
     // Check
     if (g.checked) {
       const checkColor = g.checkColor || style.textColor || "black";
-      this.applyStrokeColor(checkColor);
+      applyStrokeColor(this.doc, checkColor);
       const padding = size * 0.2;
       doc
         .moveTo(x + padding, y + padding)
@@ -459,7 +479,7 @@ export class GraphicsRenderer {
       const labelSize = style.fontSize || this.state.fontSize;
       const labelColor = style.textColor || this.state.fillColor;
       doc.font(this.fontRegistry?.resolveFont(labelFont) || labelFont).fontSize(labelSize);
-      this.applyFillColor(labelColor);
+      applyFillColor(this.doc, labelColor);
       const textY = this._getTextBaselineY(y + size / 2 + labelSize / 2, labelFont, labelSize);
       doc.text(g.label, x + size + 4, textY, { lineBreak: false });
     }
@@ -484,11 +504,11 @@ export class GraphicsRenderer {
     doc.lineWidth(strokeWidth);
 
     const strokeColor = g.boxStrokeColor || style.strokeColor || this.state.strokeColor;
-    this.applyStrokeColor(strokeColor);
+    applyStrokeColor(this.doc, strokeColor);
 
     const fillColor = g.boxFillColor || style.backColor;
     if (fillColor) {
-      this.applyFillColor(fillColor);
+      applyFillColor(this.doc, fillColor);
       doc.rect(x, y, width, height).fillAndStroke();
     } else {
       doc.rect(x, y, width, height).stroke();
@@ -500,7 +520,7 @@ export class GraphicsRenderer {
       const labelSize = (style.fontSize || this.state.fontSize) * 0.8; // Labels are usually smaller
       const labelColor = style.textColor || this.state.fillColor;
       doc.font(this.fontRegistry?.resolveFont(labelFont) || labelFont).fontSize(labelSize);
-      this.applyFillColor(labelColor);
+      applyFillColor(this.doc, labelColor);
       // Label is 2pt above the box
       const labelY = this._getTextBaselineY(y - 2, labelFont, labelSize);
       doc.text(g.label, x, labelY, { lineBreak: false });
@@ -514,7 +534,7 @@ export class GraphicsRenderer {
       const textColor = style.textColor || this.state.fillColor;
 
       doc.font(this.fontRegistry?.resolveFont(fontName) || fontName).fontSize(fontSize);
-      this.applyFillColor(textColor);
+      applyFillColor(this.doc, textColor);
 
       const align = style.alignment || "left";
       const textOptions = {
@@ -563,18 +583,18 @@ export class GraphicsRenderer {
     doc.lineWidth(strokeWidth);
 
     const strokeColor = g.boxStrokeColor || style.strokeColor || this.state.strokeColor;
-    this.applyStrokeColor(strokeColor);
+    applyStrokeColor(this.doc, strokeColor);
 
     const fillColor = g.boxFillColor || style.backColor;
     if (fillColor) {
-      this.applyFillColor(fillColor);
+      applyFillColor(this.doc, fillColor);
       doc.rect(x, y, width, height).fillAndStroke();
     } else {
       doc.rect(x, y, width, height).stroke();
     }
 
     // Dividers
-    const combHeight = g.combHeight !== null ? g.combHeight * height : height;
+    const combHeight = Number.isFinite(g.combHeight) ? g.combHeight * height : height;
     for (let i = 1; i < count; i++) {
       const dx = x + i * boxWidth;
       doc
@@ -589,7 +609,7 @@ export class GraphicsRenderer {
       const labelSize = (style.fontSize || this.state.fontSize) * 0.8;
       const labelColor = style.textColor || this.state.fillColor;
       doc.font(this.fontRegistry?.resolveFont(labelFont) || labelFont).fontSize(labelSize);
-      this.applyFillColor(labelColor);
+      applyFillColor(this.doc, labelColor);
       const labelY = this._getTextBaselineY(y - 2, labelFont, labelSize);
       doc.text(g.label, x, labelY, { lineBreak: false });
     }
@@ -602,7 +622,7 @@ export class GraphicsRenderer {
       const textColor = style.textColor || "black";
 
       doc.font(this.fontRegistry?.resolveFont(fontName) || fontName).fontSize(fontSize);
-      this.applyFillColor(textColor);
+      applyFillColor(this.doc, textColor);
 
       for (let i = 0; i < Math.min(text.length, count); i++) {
         const char = text[i];
@@ -639,28 +659,28 @@ export class GraphicsRenderer {
 
   renderImage(g, pageHeight, context) {
     try {
-      let imagePath = g.file;
-      if (!imagePath.startsWith("data:")) {
-        const basePath = context.basePath || process.cwd();
-        imagePath = path.isAbsolute(imagePath)
-          ? path.resolve(imagePath)
-          : path.resolve(basePath, imagePath);
-
-        if (!isPathInside(basePath, imagePath)) {
-          this.log(
-            `Security Warning: Image path ${imagePath} is outside the base path and will be skipped.`,
-          );
-          return;
-        }
-      }
+      const imagePath = resolveSafeImagePath(g.file, context?.basePath, {
+        warner: this.warner,
+        source: "GraphicsRenderer",
+      });
+      if (!imagePath) return;
 
       if (!fs.existsSync(imagePath) && !imagePath.startsWith("data:")) {
         this.log(`Image not found: ${imagePath}`);
         return;
       }
 
+      // Derive actual rendered height when g.height is omitted so bottom-left Y maps accurately
+      let renderedHeight = g.height || 0;
+      if (!renderedHeight) {
+        const opened = this.doc.openImage(imagePath);
+        if (opened && opened.width > 0 && opened.height > 0) {
+          renderedHeight = g.width ? (g.width / opened.width) * opened.height : opened.height;
+        }
+      }
+
       // Use centralized coordinate transformation
-      const imgY = transformRect(g.x, g.y, g.width || 0, g.height || 0, pageHeight).y;
+      const imgY = transformRect(g.x, g.y, g.width || 0, renderedHeight, pageHeight).y;
       const options = {};
       if (g.width) options.width = g.width;
       if (g.height) options.height = g.height;
@@ -699,6 +719,7 @@ export class GraphicsRenderer {
 
       switch (upperType) {
         case "M":
+          if (params.length < 2) break;
           currentX = isRelative ? currentX + params[0] : params[0];
           currentY = isRelative ? currentY + params[1] : params[1];
           startX = currentX;
@@ -706,15 +727,18 @@ export class GraphicsRenderer {
           doc.moveTo(currentX, ty(currentY));
           break;
         case "L":
+          if (params.length < 2) break;
           currentX = isRelative ? currentX + params[0] : params[0];
           currentY = isRelative ? currentY + params[1] : params[1];
           doc.lineTo(currentX, ty(currentY));
           break;
         case "H":
+          if (params.length < 1) break;
           currentX = isRelative ? currentX + params[0] : params[0];
           doc.lineTo(currentX, ty(currentY));
           break;
         case "V":
+          if (params.length < 1) break;
           currentY = isRelative ? currentY + params[0] : params[0];
           doc.lineTo(currentX, ty(currentY));
           break;

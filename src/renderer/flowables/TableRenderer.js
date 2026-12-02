@@ -36,14 +36,6 @@ export class TableRenderer {
     return null;
   }
 
-  applyFillColor(color) {
-    applyFillColor(this.doc, color);
-  }
-
-  applyStrokeColor(color) {
-    applyStrokeColor(this.doc, color);
-  }
-
   _getStyleCommands(table, context) {
     // If commands are already cached on this table instance, reuse them
     if (table.__cachedCommands) return table.__cachedCommands;
@@ -69,6 +61,9 @@ export class TableRenderer {
   }
 
   _createProcessedTable(table, commands) {
+    if (table.__isProcessed) {
+      return table;
+    }
     const spanCommands = commands.filter((cmd) => cmd.type === "SPAN");
     if (spanCommands.length === 0) {
       return table;
@@ -353,16 +348,27 @@ export class TableRenderer {
     this._warnUnsupportedCommands(styleCommands);
     table = this._getProcessedTable(table, styleCommands);
 
-    const tableHeight = this.calculateHeight(table, width, context, pageRenderer);
+    const numCols = this.getNumCols(table);
+    if (numCols === 0) {
+      return (table.spaceBefore || 0) + (table.spaceAfter || 0);
+    }
+
+    const colWidths = this.calculateColWidths(table, numCols, width);
+    const rowHeights = this.calculateRowHeights(
+      table,
+      colWidths,
+      styleCommands,
+      context,
+      pageRenderer,
+    );
+    const tableHeight =
+      (table.spaceBefore || 0) + rowHeights.reduce((a, b) => a + b, 0) + (table.spaceAfter || 0);
 
     if (pageRenderer && pageRenderer.dryRun) {
       return tableHeight;
     }
 
     let currentY = y + (table.spaceBefore || 0);
-
-    const numCols = this.getNumCols(table);
-    const colWidths = this.calculateColWidths(table, numCols, width);
     const tableWidth = colWidths.reduce((a, b) => a + b, 0);
 
     // Calculate table X position (alignment)
@@ -373,25 +379,8 @@ export class TableRenderer {
       tableX = x + width - tableWidth;
     }
 
-    // Calculate row heights
-    const rowHeights = this.calculateRowHeights(
-      table,
-      colWidths,
-      styleCommands,
-      context,
-      pageRenderer,
-    );
-
     // Grid occupancy for rendering
-    const occupancy = new Set();
-    const isOccupied = (r, c) => occupancy.has(`${r},${c}`);
-    const markOccupied = (r, c, rs, cs) => {
-      for (let i = 0; i < rs; i++) {
-        for (let j = 0; j < cs; j++) {
-          occupancy.add(`${r + i},${c + j}`);
-        }
-      }
-    };
+    const { isOccupied, markOccupied } = this._createOccupancyTracker();
 
     // Draw table rows
     for (let rowIdx = 0; rowIdx < table.rows.length; rowIdx++) {
@@ -424,6 +413,7 @@ export class TableRenderer {
       rowHeights,
       table.rows.length,
       this._collectSpanRects(table),
+      context,
     );
 
     return tableHeight;
@@ -483,7 +473,16 @@ export class TableRenderer {
       context,
       pageRenderer,
     );
-    const noSplitRanges = this._getNoSplitRanges(table, styleCommands);
+    const noSplitRanges = [...this._getNoSplitRanges(table, styleCommands)];
+    // Do not split across active rowspan boundaries
+    for (let r = 0; r < table.rows.length; r++) {
+      for (const cell of table.rows[r]) {
+        const rs = cell?.rowspan || 1;
+        if (rs > 1) {
+          noSplitRanges.push({ startRow: r, stopRow: Math.min(table.rows.length - 1, r + rs - 1) });
+        }
+      }
+    }
 
     let currentHeight = 0;
     let splitIdx = 0;
@@ -502,16 +501,16 @@ export class TableRenderer {
       }
     }
 
-    // If even the first row doesn't fit, we can't split here
-    if (splitIdx === 0) return null;
-
-    // Handle repeatRows
+    // Handle repeatRows — avoid zero-progress split when only header rows fit
     const repeatRows = table.repeatRows || 0;
+    if (splitIdx === 0 || (repeatRows > 0 && splitIdx <= repeatRows)) {
+      return null;
+    }
 
     const fittingRows = table.rows.slice(0, splitIdx);
     let remainingRows = table.rows.slice(splitIdx);
 
-    if (repeatRows > 0 && splitIdx >= repeatRows) {
+    if (repeatRows > 0 && splitIdx > repeatRows) {
       const headerRows = table.rows.slice(0, repeatRows);
       remainingRows = [...headerRows, ...remainingRows];
     }
@@ -532,12 +531,25 @@ export class TableRenderer {
   }
 
   getNumCols(table) {
-    return Math.max(
-      ...table.rows.map((r) => {
-        return r.reduce((acc, cell) => acc + (cell.colspan || 1), 0);
-      }),
-      0,
-    );
+    const occupied = new Set();
+    let maxCols = 0;
+    for (let r = 0; r < table.rows.length; r++) {
+      let col = 0;
+      for (const cell of table.rows[r]) {
+        while (occupied.has(`${r},${col}`)) col++;
+        const cs = cell?.colspan || 1;
+        const rs = cell?.rowspan || 1;
+        for (let dr = 0; dr < rs; dr++) {
+          for (let dc = 0; dc < cs; dc++) {
+            occupied.add(`${r + dr},${col + dc}`);
+          }
+        }
+        col += cs;
+      }
+      while (occupied.has(`${r},${col}`)) col++;
+      if (col > maxCols) maxCols = col;
+    }
+    return maxCols;
   }
 
   calculateColWidths(table, numCols, availableWidth) {
@@ -581,6 +593,71 @@ export class TableRenderer {
     return colWidths;
   }
 
+  _createOccupancyTracker() {
+    const occupancy = new Set();
+    return {
+      isOccupied: (r, c) => occupancy.has(`${r},${c}`),
+      markOccupied: (r, c, rs, cs) => {
+        for (let i = 0; i < rs; i++) {
+          for (let j = 0; j < cs; j++) {
+            occupancy.add(`${r + i},${c + j}`);
+          }
+        }
+      },
+    };
+  }
+
+  _resolveCellLayout(cell, commands, rowIdx, visualColIdx, numRows, colWidths, context) {
+    const colspan = cell.colspan || 1;
+    const defaultPadding = this._getCellDefaultPadding(cell, context);
+    const cellStyle = this._finalizeCellStyle(
+      this.getCellStyle(commands, rowIdx, visualColIdx, numRows, colWidths.length, defaultPadding),
+      cell,
+      defaultPadding,
+    );
+
+    const padding = {
+      left: cellStyle.leftPadding ?? defaultPadding,
+      right: cellStyle.rightPadding ?? defaultPadding,
+      top: cellStyle.topPadding ?? defaultPadding,
+      bottom: cellStyle.bottomPadding ?? defaultPadding,
+    };
+
+    let cellWidth = 0;
+    for (let k = 0; k < colspan; k++) {
+      if (visualColIdx + k < colWidths.length) {
+        cellWidth += colWidths[visualColIdx + k] || 0;
+      }
+    }
+
+    return {
+      cellStyle,
+      padding,
+      cellWidth,
+      contentWidth: cellWidth - padding.left - padding.right,
+    };
+  }
+
+  _measureCellContentHeight(content, cellStyle, contentWidth, registry, context, pageRenderer) {
+    if (!content || content.length === 0) return 0;
+    let totalHeight = 0;
+    for (const flowable of content) {
+      const renderer = registry?.getRenderer(flowable.type);
+      if (renderer) {
+        const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
+        totalHeight += renderer.calculateHeight(
+          styledFlowable,
+          contentWidth,
+          context,
+          pageRenderer,
+        );
+      } else {
+        totalHeight += FALLBACK_FLOWABLE_HEIGHT;
+      }
+    }
+    return totalHeight;
+  }
+
   calculateRowHeights(table, colWidths, commands, context, pageRenderer = null) {
     // Include commands in cache key to be safe, although they are usually stable for a table
     const cacheKey = JSON.stringify({ colWidths, commands });
@@ -594,15 +671,7 @@ export class TableRenderer {
 
     const registry = this._getRendererRegistry(pageRenderer);
     const rowHeights = [];
-    const occupancy = new Set();
-    const isOccupied = (r, c) => occupancy.has(`${r},${c}`);
-    const markOccupied = (r, c, rs, cs) => {
-      for (let i = 0; i < rs; i++) {
-        for (let j = 0; j < cs; j++) {
-          occupancy.add(`${r + i},${c + j}`);
-        }
-      }
-    };
+    const { isOccupied, markOccupied } = this._createOccupancyTracker();
 
     for (let rowIdx = 0; rowIdx < table.rows.length; rowIdx++) {
       const row = table.rows[rowIdx];
@@ -620,48 +689,27 @@ export class TableRenderer {
 
         markOccupied(rowIdx, visualColIdx, rowspan, colspan);
 
-        const defaultPadding = this._getCellDefaultPadding(cell, context);
-        const cellStyle = this._finalizeCellStyle(
-          this.getCellStyle(
-            commands,
-            rowIdx,
-            visualColIdx,
-            table.rows.length,
-            colWidths.length,
-            defaultPadding,
-          ),
+        const { cellStyle, padding, contentWidth } = this._resolveCellLayout(
           cell,
-          defaultPadding,
+          commands,
+          rowIdx,
+          visualColIdx,
+          table.rows.length,
+          colWidths,
+          context,
         );
 
-        const padding = {
-          left: cellStyle.leftPadding ?? defaultPadding,
-          right: cellStyle.rightPadding ?? defaultPadding,
-          top: cellStyle.topPadding ?? defaultPadding,
-          bottom: cellStyle.bottomPadding ?? defaultPadding,
-        };
-
-        let cellWidth = 0;
-        for (let k = 0; k < colspan; k++) {
-          if (visualColIdx + k < colWidths.length) {
-            cellWidth += colWidths[visualColIdx + k];
-          }
-        }
-        cellWidth = cellWidth - padding.left - padding.right;
-
-        let cellHeight = padding.top + padding.bottom;
-
-        if (cell?.content) {
-          for (const flowable of cell.content) {
-            const renderer = registry?.getRenderer(flowable.type);
-            if (renderer) {
-              const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
-              cellHeight += renderer.calculateHeight(styledFlowable, cellWidth, context);
-            } else {
-              cellHeight += FALLBACK_FLOWABLE_HEIGHT;
-            }
-          }
-        }
+        const cellHeight =
+          padding.top +
+          padding.bottom +
+          this._measureCellContentHeight(
+            cell?.content,
+            cellStyle,
+            contentWidth,
+            registry,
+            context,
+            pageRenderer,
+          );
 
         maxHeight = Math.max(maxHeight, cellHeight / rowspan);
         visualColIdx += colspan;
@@ -739,30 +787,19 @@ export class TableRenderer {
 
       markOccupied(rowIdx, visualColIdx, rowspan, colspan);
 
-      const defaultPadding = this._getCellDefaultPadding(cell, context);
-      const cellStyle = this._finalizeCellStyle(
-        this.getCellStyle(
-          commands,
-          rowIdx,
-          visualColIdx,
-          numRows,
-          colWidths.length,
-          defaultPadding,
-        ),
+      const { cellStyle, padding, cellWidth, contentWidth } = this._resolveCellLayout(
         cell,
-        defaultPadding,
+        commands,
+        rowIdx,
+        visualColIdx,
+        numRows,
+        colWidths,
+        context,
       );
 
       let currentCellX = tableX;
       for (let i = 0; i < visualColIdx; i++) {
         currentCellX += colWidths[i] || 0;
-      }
-
-      let cellWidth = 0;
-      for (let k = 0; k < colspan; k++) {
-        if (visualColIdx + k < colWidths.length) {
-          cellWidth += colWidths[visualColIdx + k] || 0;
-        }
       }
 
       let totalCellHeight = 0;
@@ -775,33 +812,22 @@ export class TableRenderer {
       if (cellStyle.background || cell?.background) {
         const bgColor = parseColor(cellStyle.background || cell.background, context.colors);
         this.doc.save();
-        this.applyFillColor(bgColor);
+        applyFillColor(this.doc, bgColor);
         this.doc.rect(currentCellX, y, cellWidth, totalCellHeight).fill();
         this.doc.restore();
       }
 
       if (cell?.content && cell.content.length > 0) {
-        const padding = {
-          left: cellStyle.leftPadding ?? defaultPadding,
-          right: cellStyle.rightPadding ?? defaultPadding,
-          top: cellStyle.topPadding ?? defaultPadding,
-          bottom: cellStyle.bottomPadding ?? defaultPadding,
-        };
-
         const contentX = currentCellX + padding.left;
-        const contentWidth = cellWidth - padding.left - padding.right;
         const availableContentHeight = totalCellHeight - padding.top - padding.bottom;
-
-        let totalContentHeight = 0;
-        for (const flowable of cell.content) {
-          const renderer = registry?.getRenderer(flowable.type);
-          if (renderer) {
-            const styledFlowable = this._applyCellStyleToFlowable(flowable, cellStyle);
-            totalContentHeight += renderer.calculateHeight(styledFlowable, contentWidth, context);
-          } else {
-            totalContentHeight += FALLBACK_FLOWABLE_HEIGHT;
-          }
-        }
+        const totalContentHeight = this._measureCellContentHeight(
+          cell.content,
+          cellStyle,
+          contentWidth,
+          registry,
+          context,
+          pageRenderer,
+        );
 
         const valign = (cellStyle.valign || "TOP").toUpperCase();
         let contentY;
@@ -813,7 +839,10 @@ export class TableRenderer {
             contentY =
               y + padding.top + Math.max(0, (availableContentHeight - totalContentHeight) / 2);
           } else {
-            contentY = y + totalCellHeight - padding.bottom - totalContentHeight;
+            contentY = Math.max(
+              y + padding.top,
+              y + totalCellHeight - padding.bottom - totalContentHeight,
+            );
           }
         } else {
           contentY = y + padding.top;
@@ -911,7 +940,7 @@ export class TableRenderer {
     return row >= startRow && row <= stopRow && col >= startCol && col <= stopCol;
   }
 
-  drawGrid(commands, tableX, tableY, colWidths, rowHeights, numRows, spanRects = []) {
+  drawGrid(commands, tableX, tableY, colWidths, rowHeights, numRows, spanRects = [], context = {}) {
     const numCols = colWidths.length;
     const tableWidth = colWidths.reduce((a, b) => a + b, 0);
     const tableHeight = rowHeights.reduce((a, b) => a + b, 0);
@@ -926,13 +955,12 @@ export class TableRenderer {
       let y = tableY;
       for (let row = 0; row <= numRows; row++) {
         if (row === 0 || row === numRows) {
-          if (outerCornerRadius > 0) {
-            continue;
+          if (outerCornerRadius <= 0) {
+            this.doc
+              .moveTo(tableX, y)
+              .lineTo(tableX + tableWidth, y)
+              .stroke();
           }
-          this.doc
-            .moveTo(tableX, y)
-            .lineTo(tableX + tableWidth, y)
-            .stroke();
         } else {
           const boundaryRow = row - 1;
           this._drawBoundarySegments(
@@ -955,13 +983,12 @@ export class TableRenderer {
       let x = tableX;
       for (let col = 0; col <= numCols; col++) {
         if (col === 0 || col === numCols) {
-          if (outerCornerRadius > 0) {
-            continue;
+          if (outerCornerRadius <= 0) {
+            this.doc
+              .moveTo(x, tableY)
+              .lineTo(x, tableY + tableHeight)
+              .stroke();
           }
-          this.doc
-            .moveTo(x, tableY)
-            .lineTo(x, tableY + tableHeight)
-            .stroke();
         } else {
           const boundaryCol = col - 1;
           this._drawBoundarySegments(
@@ -991,8 +1018,8 @@ export class TableRenderer {
 
     for (const cmd of gridCommands) {
       this.doc.save();
-      const gridColor = parseColor(cmd.color || "black", {});
-      this.applyStrokeColor(gridColor);
+      const gridColor = parseColor(cmd.color || "black", context?.colors);
+      applyStrokeColor(this.doc, gridColor);
       this.doc.lineWidth(cmd.thickness || 0.5);
 
       const startRow = cmd.start[1] < 0 ? numRows + cmd.start[1] : cmd.start[1];

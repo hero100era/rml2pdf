@@ -26,21 +26,21 @@ This project is a JavaScript library for generating PDF documents from RML (Repo
 
 ### Prerequisites
 
-- Node.js (16+) or Bun.
+- Node.js (16+).
 
 ### Installation
 
 ```bash
-npm install # or bun install
+npm install
 ```
 
 ### Running Examples
 
 ```bash
-npm run example            # Runs simple example
-npm run example:complete   # Runs a comprehensive feature showcase
-# Direct execution for specific examples:
-node examples/run.js <example_name_without_extension>
+npm run example                  # Runs simple.rml (default)
+npm run example -- <name>        # Runs a specific example from examples/<name>.rml
+npm run example:list             # Lists all available examples
+npm run example:all              # Generates PDFs for all examples/*.rml
 ```
 
 ### Running Tests

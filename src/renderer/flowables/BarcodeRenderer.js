@@ -15,19 +15,33 @@ export class BarcodeRenderer {
     return element.height || element.barHeight || DEFAULT_BARCODE_HEIGHT;
   }
 
-  async render(element, x, y, _width, _context, _pageRenderer) {
+  _normalizeRotate(rotate) {
+    if (!rotate) return "N";
+    const upper = String(rotate).trim().toUpperCase();
+    if (["N", "R", "L", "I"].includes(upper)) return upper;
+    const deg = ((Number(rotate) % 360) + 360) % 360;
+    if (deg === 90) return "R";
+    if (deg === 180) return "I";
+    if (deg === 270) return "L";
+    return "N";
+  }
+
+  async render(element, x, y, _width, _context, pageRenderer) {
     const renderHeight = this.calculateHeight(element);
+    if (pageRenderer?.dryRun) {
+      return renderHeight;
+    }
 
     const heightInMm = (element.barHeight || DEFAULT_BARCODE_HEIGHT) * POINTS_TO_MM;
 
     let png = await bwipjs.toBuffer({
       bcid: element.symbol || "code128",
-      text: element.code,
+      text: String(element.code ?? ""),
       scale: element.scale || 1,
       height: heightInMm,
       includetext: element.text,
       textxalign: element.align,
-      rotate: element.rotate ? "R" + element.rotate : "N",
+      rotate: this._normalizeRotate(element.rotate),
     });
 
     // Normalize to a Buffer if bwip-js returns a Uint8Array

@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { RML2PDF } from "../src/index.js";
 import path from "path";
 import fs from "fs";
@@ -55,7 +56,7 @@ describe("Recommendations Implementation", () => {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
 
-        const securityWarning = logSpy.mock.calls.find((call) =>
+        const securityWarning = warnSpy.mock.calls.find((call) =>
           call.some(
             (arg) =>
               typeof arg === "string" &&
@@ -91,7 +92,7 @@ describe("Recommendations Implementation", () => {
         await rml2pdf.fromString(rml);
 
         // Should have logged a security warning
-        const securityWarning = logSpy.mock.calls.find((call) =>
+        const securityWarning = warnSpy.mock.calls.find((call) =>
           call.some(
             (arg) =>
               typeof arg === "string" &&
@@ -122,13 +123,13 @@ describe("Recommendations Implementation", () => {
           </story>
         </document>
       `;
-      const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+      const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
 
       try {
         const rml2pdf = new RML2PDF({ basePath: process.cwd(), debug: true });
         await rml2pdf.fromString(rml);
 
-        const securityWarning = logSpy.mock.calls.find((call) =>
+        const securityWarning = warnSpy.mock.calls.find((call) =>
           call.some(
             (arg) =>
               typeof arg === "string" &&
@@ -138,7 +139,7 @@ describe("Recommendations Implementation", () => {
         );
         expect(securityWarning).toBeDefined();
       } finally {
-        logSpy.mockRestore();
+        warnSpy.mockRestore();
       }
     });
 

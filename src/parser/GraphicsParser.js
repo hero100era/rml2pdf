@@ -179,13 +179,13 @@ export class GraphicsParser {
       case "setFillColorRGB":
         return {
           type: "fill",
-          color: `rgb(${toFloat(attrs.r) * 255}, ${toFloat(attrs.g) * 255}, ${toFloat(attrs.b) * 255})`,
+          color: `rgb(${Math.round(toFloat(attrs.r) * 255)}, ${Math.round(toFloat(attrs.g) * 255)}, ${Math.round(toFloat(attrs.b) * 255)})`,
         };
 
       case "setStrokeColorRGB":
         return {
           type: "stroke",
-          color: `rgb(${toFloat(attrs.r) * 255}, ${toFloat(attrs.g) * 255}, ${toFloat(attrs.b) * 255})`,
+          color: `rgb(${Math.round(toFloat(attrs.r) * 255)}, ${Math.round(toFloat(attrs.g) * 255)}, ${Math.round(toFloat(attrs.b) * 255)})`,
         };
 
       case "setFillColorCMYK":
@@ -206,19 +206,21 @@ export class GraphicsParser {
           k: toFloat(attrs.k),
         };
 
-      case "setFillGray":
-        const fg = toFloat(attrs.gray || text);
+      case "setFillGray": {
+        const fg = Math.round(toFloat(attrs.gray || text) * 255);
         return {
           type: "fill",
-          color: `rgb(${fg * 255}, ${fg * 255}, ${fg * 255})`,
+          color: `rgb(${fg}, ${fg}, ${fg})`,
         };
+      }
 
-      case "setStrokeGray":
-        const sg = toFloat(attrs.gray || text);
+      case "setStrokeGray": {
+        const sg = Math.round(toFloat(attrs.gray || text) * 255);
         return {
           type: "stroke",
-          color: `rgb(${sg * 255}, ${sg * 255}, ${sg * 255})`,
+          color: `rgb(${sg}, ${sg}, ${sg})`,
         };
+      }
 
       // Font
       case "setFont":

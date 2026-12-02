@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import fs from "fs";
 import { RML2PDF } from "../src/index.js";
 import { PageRenderer } from "../src/renderer/PageRenderer.js";

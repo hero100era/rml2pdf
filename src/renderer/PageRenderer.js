@@ -162,11 +162,17 @@ export class PageRenderer {
       const pto = this.ptoStack[this.ptoStack.length - 1];
       if (pto.trailer) {
         const savedStack = this.ptoStack;
+        const prevSuppress = this._suppressOverflowAdvance;
         this.ptoStack = []; // Prevent infinite loop and double reservation
-        for (const el of pto.trailer) {
-          await this.renderFlowable(el);
+        this._suppressOverflowAdvance = true;
+        try {
+          for (const el of pto.trailer) {
+            await this.renderFlowable(el);
+          }
+        } finally {
+          this._suppressOverflowAdvance = prevSuppress;
+          this.ptoStack = savedStack;
         }
-        this.ptoStack = savedStack;
       }
     }
 
@@ -179,10 +185,13 @@ export class PageRenderer {
       if (pto.header) {
         const savedStack = this.ptoStack;
         this.ptoStack = [];
-        for (const el of pto.header) {
-          await this.renderFlowable(el);
+        try {
+          for (const el of pto.header) {
+            await this.renderFlowable(el);
+          }
+        } finally {
+          this.ptoStack = savedStack;
         }
-        this.ptoStack = savedStack;
       }
     }
   }
@@ -196,7 +205,7 @@ export class PageRenderer {
 
   _getReservedHeight() {
     if (this.ptoStack.length > 0) {
-      return this.ptoStack[this.ptoStack.length - 1].trailerHeight || 0;
+      return this.ptoStack.reduce((sum, pto) => sum + (pto.trailerHeight || 0), 0);
     }
     return 0;
   }
@@ -263,10 +272,11 @@ export class PageRenderer {
       );
     }
 
-    const startX = this.frameLeft;
-    const startY = this.currentY;
-    const startWidth = this.frameWidth;
-    const startPageNumber = this.pageNumber;
+    let renderStartX = this.frameLeft;
+    let renderStartY = this.currentY;
+    let renderStartWidth = this.frameWidth;
+    let renderStartPageNumber = this.pageNumber;
+    const splitDepth = this._splitDepth || 0;
 
     const height = await this.renderWithOverflow(async () => {
       const requiredHeight = await renderer.calculateHeight(
@@ -278,8 +288,8 @@ export class PageRenderer {
       const suppressOverflowAdvance = this._suppressOverflowAdvance;
       const availableHeight = this.getAvailableHeight();
 
-      if (availableHeight < requiredHeight && !this.isPageEmpty) {
-        if (typeof renderer.split === "function") {
+      if (availableHeight < requiredHeight) {
+        if (typeof renderer.split === "function" && splitDepth < 500) {
           const splitResult = await renderer.split(
             element,
             this.frameWidth,
@@ -290,6 +300,11 @@ export class PageRenderer {
 
           if (splitResult && splitResult.length === 2 && splitResult[0]) {
             const [fitPart, remainingPart] = splitResult;
+            renderStartX = this.frameLeft;
+            renderStartY = this.currentY;
+            renderStartWidth = this.frameWidth;
+            renderStartPageNumber = this.pageNumber;
+
             const fitHeight = await renderer.render(
               fitPart,
               this.frameLeft,
@@ -299,34 +314,40 @@ export class PageRenderer {
               this,
             );
 
-            this.currentY += fitHeight;
-            this.isPageEmpty = false;
-
             if (suppressOverflowAdvance) {
+              // renderWithOverflow will advance currentY by fitHeight once
               return fitHeight;
+            }
+
+            this.currentY += fitHeight;
+            if (fitHeight > 0) {
+              this.isPageEmpty = false;
             }
 
             await this.nextFrame();
             if (this.pendingPage) await this._ensurePage();
 
-            return await this.renderFlowable(remainingPart);
+            this._splitDepth = splitDepth + 1;
+            try {
+              await this.renderFlowable(remainingPart);
+            } finally {
+              this._splitDepth = splitDepth;
+            }
+            // Recursive renderFlowable already updated currentY on the new frame
+            return 0;
           }
         }
 
-        if (suppressOverflowAdvance) {
-          return await renderer.render(
-            element,
-            this.frameLeft,
-            this.currentY,
-            this.frameWidth,
-            this.context,
-            this,
-          );
+        if (!this.isPageEmpty && !suppressOverflowAdvance) {
+          await this.nextFrame();
+          if (this.pendingPage) await this._ensurePage();
         }
-
-        await this.nextFrame();
-        if (this.pendingPage) await this._ensurePage();
       }
+
+      renderStartX = this.frameLeft;
+      renderStartY = this.currentY;
+      renderStartWidth = this.frameWidth;
+      renderStartPageNumber = this.pageNumber;
 
       return await renderer.render(
         element,
@@ -338,11 +359,18 @@ export class PageRenderer {
       );
     });
 
-    this._recordAnnotationBounds(startX, startY, startWidth, height, startPageNumber);
+    this._recordAnnotationBounds(
+      renderStartX,
+      renderStartY,
+      renderStartWidth,
+      height,
+      renderStartPageNumber,
+    );
     return height;
   }
 
   async renderWithOverflow(renderFn) {
+    this._frameChanged = false;
     await this._ensurePage();
     const height = await renderFn();
     this.currentY += height;
@@ -353,7 +381,6 @@ export class PageRenderer {
     if (this.currentY >= this.frameBottom - this._getReservedHeight()) {
       if (!this._frameChanged && !this._suppressOverflowAdvance) {
         await this.nextFrame();
-        if (this.pendingPage) await this._ensurePage();
       }
     }
 

@@ -23,18 +23,9 @@ export class ParagraphRenderer {
     this._measurementFontWarnings = new Set();
     this.renderContext = options.renderContext;
     this.fontRegistry = this.renderContext?.fontRegistry;
-    this.warner = new DedupWarner(
-      options.renderContext?.diagnostics || options.diagnostics || null,
-    );
+    this.diagnostics = options.renderContext?.diagnostics || options.diagnostics || null;
+    this.warner = new DedupWarner(this.diagnostics);
     this.textLayouter = new TextLayouter(pdfDoc, options);
-  }
-
-  applyFillColor(color) {
-    applyFillColor(this.doc, color);
-  }
-
-  applyStrokeColor(color) {
-    applyStrokeColor(this.doc, color);
   }
 
   /**
@@ -257,6 +248,7 @@ export class ParagraphRenderer {
         style,
         context,
         style.firstLineIndent || 0,
+        { dryRun: true },
       );
       return {
         textHeight: lines.length * lineHeight,
@@ -347,7 +339,11 @@ export class ParagraphRenderer {
     const spaceBefore = style.spaceBefore || 0;
     const borders = this._getBorderDimensions(style);
 
-    const netAvailableHeight = availableHeight - spaceBefore - borders.top - borders.padding;
+    const hasVisibleBox = this._hasVisibleBorderOrBackground(style, borders);
+    const verticalBorderChrome = hasVisibleBox
+      ? borders.top + borders.bottom + borders.padding * 2
+      : 0;
+    const netAvailableHeight = availableHeight - spaceBefore - verticalBorderChrome;
     const lineHeight = style.leading || style.fontSize * 1.2;
 
     if (netAvailableHeight < lineHeight) return null;
@@ -358,7 +354,16 @@ export class ParagraphRenderer {
       0,
     );
     const textWidth = Math.max(usableWidth - borders.padding * 2 - borders.left - borders.right, 0);
-    const lines = this.textLayouter.layoutLines(para.content, textWidth, style, context);
+    const lines =
+      para._lines ||
+      this.textLayouter.layoutLines(
+        para.content,
+        textWidth,
+        style,
+        context,
+        style.firstLineIndent || 0,
+        { dryRun: true },
+      );
 
     if (lines.length <= 1) return null;
 
@@ -387,12 +392,16 @@ export class ParagraphRenderer {
     return [fittingPara, remainingPara];
   }
 
-  resolveStyle(para, context) {
+  resolveStyle(para, context, visited = new Set()) {
     const styleName = para.style || "Normal";
     let baseStyle = context.styles?.[styleName] || context.styles?.Normal || {};
 
-    if (baseStyle.parent && context.styles?.[baseStyle.parent]) {
-      baseStyle = deepMerge(this.resolveStyle({ style: baseStyle.parent }, context), baseStyle);
+    if (baseStyle.parent && context.styles?.[baseStyle.parent] && !visited.has(baseStyle.parent)) {
+      visited.add(styleName);
+      baseStyle = deepMerge(
+        this.resolveStyle({ style: baseStyle.parent }, context, visited),
+        baseStyle,
+      );
     }
 
     const defaults = {
@@ -508,7 +517,7 @@ export class ParagraphRenderer {
     const color = parseColor(style.backColor, context.colors);
 
     this.doc.save();
-    this.applyFillColor(color);
+    applyFillColor(this.doc, color);
 
     if (style.borderRadius) {
       this.doc.roundedRect(x, y, width, height, style.borderRadius).fill();
@@ -528,7 +537,7 @@ export class ParagraphRenderer {
     const bottom = style.borderBottomWidth !== undefined ? style.borderBottomWidth : borderWidth;
 
     this.doc.save();
-    this.applyStrokeColor(color);
+    applyStrokeColor(this.doc, color);
 
     if (style.borderRadius && left === right && left === top && left === bottom && left > 0) {
       this.doc.lineWidth(left);
@@ -574,7 +583,7 @@ export class ParagraphRenderer {
 
     this.doc.save();
     this.doc.font(this.fontRegistry?.resolveFont(bulletFont) || bulletFont).fontSize(bulletSize);
-    this.doc.fillColor(bulletColor);
+    applyFillColor(this.doc, bulletColor);
     this.doc.text(para.bulletText, x + bulletIndent, y, {
       lineBreak: false,
     });
@@ -588,7 +597,7 @@ export class ParagraphRenderer {
     this.doc
       .font(this.fontRegistry?.resolveFont(style.fontName) || style.fontName)
       .fontSize(style.fontSize);
-    this.applyFillColor(color);
+    applyFillColor(this.doc, color);
     const processedText = normalizeWhitespace(replacePlaceholders(text, context));
     this.doc.text(processedText, x, y, options);
     this.doc.restore();
@@ -637,18 +646,19 @@ export class ParagraphRenderer {
         if (segment.backColor) {
           const backgroundColor = parseColor(segment.backColor, context.colors);
           this.doc.save();
-          this.applyFillColor(backgroundColor);
+          applyFillColor(this.doc, backgroundColor);
           this.doc.rect(segX, textY, segment.width, segment.fontSize).fill();
           this.doc.restore();
         }
 
-        this.applyFillColor(color);
+        applyFillColor(this.doc, color);
         this.doc.text(segment.text, segX, textY, { lineBreak: false });
 
         if (segment.underline) {
           const underlineY = baselineY + (segment.underlineOffset ?? 2);
           this.doc.save();
-          this.applyStrokeColor(
+          applyStrokeColor(
+            this.doc,
             parseColor(segment.underlineColor || segment.color, context.colors),
           );
           this.doc.lineWidth(segment.underlineWidth || 0.5);
@@ -662,7 +672,7 @@ export class ParagraphRenderer {
         if (segment.strike) {
           const strikeY = baselineY - segment.fontSize * 0.3;
           this.doc.save();
-          this.applyStrokeColor(color);
+          applyStrokeColor(this.doc, color);
           this.doc.lineWidth(0.5);
           this.doc
             .moveTo(segX, strikeY)

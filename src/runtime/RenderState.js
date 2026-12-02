@@ -37,19 +37,29 @@ export class RenderState {
 
   // ---- Alias management ----
 
-  getAlias(name, defaultValue = "") {
-    const value = this.aliases[name];
-    if (value !== undefined && value !== null) return value;
+  getAlias(name, defaultValue = "", indexName = null) {
+    const value = Object.hasOwn(this.aliases, name) ? this.aliases[name] : undefined;
 
-    // Indexed alias lookup
-    if (arguments.length > 1 && typeof defaultValue !== "string") {
-      const indexName = arguments[1];
-      const indexValue = this.aliases[indexName];
-      const key = indexValue !== undefined && indexValue !== null ? String(indexValue) : "";
-      if (value && typeof value === "object" && !Array.isArray(value)) {
-        return value[key] ?? defaultValue ?? "";
+    // Indexed alias lookup when alias stores a keyed object
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      const resolvedIndexName =
+        indexName ||
+        (typeof defaultValue === "string" && Object.hasOwn(this.aliases, defaultValue)
+          ? defaultValue
+          : null);
+      if (resolvedIndexName) {
+        const indexValue = Object.hasOwn(this.aliases, resolvedIndexName)
+          ? this.aliases[resolvedIndexName]
+          : undefined;
+        const key = indexValue !== undefined && indexValue !== null ? String(indexValue) : "";
+        if (Object.hasOwn(value, key) && value[key] !== undefined && value[key] !== null) {
+          return value[key];
+        }
       }
+      return defaultValue ?? "";
     }
+
+    if (value !== undefined && value !== null) return value;
     return defaultValue ?? "";
   }
 

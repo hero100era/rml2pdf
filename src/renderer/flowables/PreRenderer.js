@@ -17,14 +17,6 @@ export class PreRenderer {
     this.diagnostics = getDiagnostics(options);
   }
 
-  applyFillColor(color) {
-    applyFillColor(this.doc, color);
-  }
-
-  applyStrokeColor(color) {
-    applyStrokeColor(this.doc, color);
-  }
-
   render(pre, x, y, width, context, pageRenderer = null) {
     const effectiveWidth = this._getPreEffectiveWidth(width, pre);
     const measurement = this._getPreMeasurement(pre, effectiveWidth, context);
@@ -175,9 +167,9 @@ export class PreRenderer {
     measureDoc.fontSize(fontSize);
 
     for (const line of lines) {
-      const h = measureDoc.heightOfString(line, {
+      const h = measureDoc.heightOfString(line || " ", {
         width: Math.max(textWidth, 0),
-        lineBreak: false,
+        lineBreak: true,
       });
       const actualH = Math.max(leading, h);
       lineHeights.push(actualH);
@@ -217,7 +209,7 @@ export class PreRenderer {
     if (style.backColor) {
       this.doc.save();
       const backColor = parseColor(style.backColor, context?.colors);
-      this.applyFillColor(backColor);
+      applyFillColor(this.doc, backColor);
       if (style.borderRadius) {
         this.doc.roundedRect(x, y, boxWidth, rectHeight, style.borderRadius).fill();
       } else {
@@ -235,7 +227,7 @@ export class PreRenderer {
     if (hasAnyBorder) {
       this.doc.save();
       const borderColor = parseColor(style.borderColor || "black", context?.colors);
-      this.applyStrokeColor(borderColor);
+      applyStrokeColor(this.doc, borderColor);
       this.doc.lineWidth(
         style.borderWidth || borders.top || borders.bottom || borders.left || borders.right,
       );
@@ -244,12 +236,11 @@ export class PreRenderer {
     }
 
     const textColor = parseColor(style.textColor || "black", context?.colors);
-    this.applyFillColor(textColor);
-
     const textX = x + borders.left + padding;
     let textY = y + borders.top + padding;
 
     this.doc.save();
+    applyFillColor(this.doc, textColor);
     this.doc
       .font(
         this.fontRegistry?.resolveFont(style.fontName || "Courier") || style.fontName || "Courier",
@@ -275,6 +266,13 @@ export class PreRenderer {
       spaceBefore: pre.spaceBefore ?? baseStyle.spaceBefore ?? 0,
       spaceAfter: pre.spaceAfter ?? baseStyle.spaceAfter ?? 0,
     };
+  }
+
+  async cleanup() {
+    if (this._measurementDoc) {
+      this._measurementDoc.end();
+      this._measurementDoc = null;
+    }
   }
 
   dedentText(text) {

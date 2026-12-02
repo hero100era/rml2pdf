@@ -1,6 +1,14 @@
 import { replacePlaceholders, normalizeWhitespace } from "../../utils/helpers.js";
-import { expressionEvaluator } from "../../utils/expressions.js";
+import { ExpressionEvaluator } from "../../utils/expressions.js";
 import { DedupWarner } from "../../utils/DedupWarner.js";
+
+const SIMPLE_STYLE_WRAPPERS = {
+  bold: { bold: true },
+  italic: { italic: true },
+  strike: { strike: true },
+  greek: { fontName: "Symbol" },
+  nobr: { noBreak: true },
+};
 
 const NAMED_UNICHARS = {
   nbsp: "\u00A0",
@@ -23,7 +31,18 @@ export class TextLayouter {
     this.warner = new DedupWarner(
       options.renderContext?.diagnostics || options.diagnostics || null,
     );
-    expressionEvaluator.setDiagnostics(this.warner._diagnostics);
+    this.expressionEvaluator = new ExpressionEvaluator(this.warner._diagnostics);
+  }
+
+  _pushFlattenedChildren(segments, item, stylePatch, inheritedStyle, context, childOpts) {
+    segments.push(
+      ...this.flattenContent(
+        item.content || [],
+        { ...inheritedStyle, ...stylePatch },
+        context,
+        childOpts,
+      ),
+    );
   }
 
   _warnUnsupportedInline(key, message) {
@@ -33,7 +52,7 @@ export class TextLayouter {
   /**
    * Layout rich text into lines
    */
-  layoutLines(content, maxWidth, baseStyle, context, firstLineIndent = 0) {
+  layoutLines(content, maxWidth, baseStyle, context, firstLineIndent = 0, options = {}) {
     const segments = this.flattenContent(
       content,
       {
@@ -52,6 +71,7 @@ export class TextLayouter {
         rise: 0,
       },
       context,
+      { ...options, isRoot: true },
     );
 
     const lines = [];
@@ -110,24 +130,52 @@ export class TextLayouter {
             segments: [],
             isFirstLine: false,
           };
+          // Do not carry triggering whitespace onto the start of the wrapped line
+          if (/^\s+$/.test(word)) {
+            continue;
+          }
         }
 
-        currentLine.maxAscent = Math.max(currentLine.maxAscent, ascent);
+        // Break overly long unbreakable words at character boundaries
+        const activeMaxWidth = currentLine.isFirstLine ? maxWidth - firstLineIndent : maxWidth;
+        const pieces =
+          currentLine.width === 0 &&
+          wordWidth > activeMaxWidth &&
+          activeMaxWidth > 0 &&
+          !segment.noBreak &&
+          !/^\s+$/.test(word)
+            ? this._splitLongWord(word, activeMaxWidth)
+            : [word];
 
-        // Add word to current line
-        let lastSegment = currentLine.segments[currentLine.segments.length - 1];
-        if (lastSegment && this._isSameStyle(lastSegment, segment)) {
-          lastSegment.text += word;
-          lastSegment.width += wordWidth;
-        } else {
-          currentLine.segments.push({
-            ...segment,
-            text: word,
-            width: wordWidth,
-            ascent: ascent,
-          });
+        for (let pIdx = 0; pIdx < pieces.length; pIdx++) {
+          const piece = pieces[pIdx];
+          if (pIdx > 0) {
+            this._finalizeLine(currentLine);
+            lines.push(currentLine);
+            currentLine = {
+              width: 0,
+              maxAscent: 0,
+              segments: [],
+              isFirstLine: false,
+            };
+          }
+          const pieceWidth = pieces.length === 1 ? wordWidth : this.doc.widthOfString(piece);
+          currentLine.maxAscent = Math.max(currentLine.maxAscent, ascent);
+
+          let lastSegment = currentLine.segments[currentLine.segments.length - 1];
+          if (lastSegment && this._isSameStyle(lastSegment, segment)) {
+            lastSegment.text += piece;
+            lastSegment.width += pieceWidth;
+          } else {
+            currentLine.segments.push({
+              ...segment,
+              text: piece,
+              width: pieceWidth,
+              ascent: ascent,
+            });
+          }
+          currentLine.width += pieceWidth;
         }
-        currentLine.width += wordWidth;
       }
     }
 
@@ -137,11 +185,43 @@ export class TextLayouter {
     return lines;
   }
 
+  _splitLongWord(word, maxWidth) {
+    const chunks = [];
+    let current = "";
+    for (const ch of word) {
+      const candidate = current + ch;
+      if (current && this.doc.widthOfString(candidate) > maxWidth) {
+        chunks.push(current);
+        current = ch;
+      } else {
+        current = candidate;
+      }
+    }
+    if (current) chunks.push(current);
+    return chunks.length > 0 ? chunks : [word];
+  }
+
   _finalizeLine(line) {
-    const lastSeg = line.segments[line.segments.length - 1];
-    if (lastSeg && /^\s+$/.test(lastSeg.text)) {
-      line.width -= lastSeg.width;
-      line.segments.pop();
+    while (line.segments.length > 0) {
+      const lastSeg = line.segments[line.segments.length - 1];
+      if (!lastSeg || lastSeg.type !== "text") break;
+      if (/^\s+$/.test(lastSeg.text)) {
+        line.width -= lastSeg.width;
+        line.segments.pop();
+        continue;
+      }
+      const trimmed = lastSeg.text.trimEnd();
+      if (trimmed.length !== lastSeg.text.length) {
+        const fontName =
+          this.fontRegistry?.resolveFont(lastSeg.fontName, lastSeg.bold, lastSeg.italic) ||
+          lastSeg.fontName;
+        this.doc.font(fontName).fontSize(lastSeg.fontSize);
+        const newWidth = this.doc.widthOfString(trimmed);
+        line.width -= lastSeg.width - newWidth;
+        lastSeg.text = trimmed;
+        lastSeg.width = newWidth;
+      }
+      break;
     }
   }
 
@@ -164,8 +244,10 @@ export class TextLayouter {
     );
   }
 
-  flattenContent(content, inheritedStyle, context) {
+  flattenContent(content, inheritedStyle, context, options = {}) {
     if (!content) return [];
+    const { isRoot = true, dryRun = false } = options;
+    const childOpts = { isRoot: false, dryRun };
     const segments = [];
 
     for (const item of content) {
@@ -182,105 +264,66 @@ export class TextLayouter {
         }
 
         case "bold":
-          segments.push(
-            ...this.flattenContent(item.content || [], { ...inheritedStyle, bold: true }, context),
-          );
-          break;
-
         case "italic":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              { ...inheritedStyle, italic: true },
-              context,
-            ),
+        case "strike":
+        case "greek":
+        case "nobr":
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            SIMPLE_STYLE_WRAPPERS[item.type],
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
         case "underline":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                underline: true,
-                underlineColor: item.color || inheritedStyle.underlineColor,
-                underlineOffset:
-                  item.offset !== undefined && item.offset !== null
-                    ? item.offset
-                    : inheritedStyle.underlineOffset,
-                underlineWidth:
-                  item.width !== undefined && item.width !== null
-                    ? item.width
-                    : inheritedStyle.underlineWidth,
-              },
-              context,
-            ),
-          );
-          break;
-
-        case "strike":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              { ...inheritedStyle, strike: true },
-              context,
-            ),
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            {
+              underline: true,
+              underlineColor: item.color || inheritedStyle.underlineColor,
+              underlineOffset:
+                item.offset !== undefined && item.offset !== null
+                  ? item.offset
+                  : inheritedStyle.underlineOffset,
+              underlineWidth:
+                item.width !== undefined && item.width !== null
+                  ? item.width
+                  : inheritedStyle.underlineWidth,
+            },
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
         case "font":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                fontName: item.fontName || item.face || item.name || inheritedStyle.fontName,
-                fontSize: item.fontSize || item.size || inheritedStyle.fontSize,
-                color: item.color || inheritedStyle.color,
-                backColor: item.backColor || inheritedStyle.backColor,
-              },
-              context,
-            ),
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            {
+              fontName: item.fontName || item.face || item.name || inheritedStyle.fontName,
+              fontSize: item.fontSize || item.size || inheritedStyle.fontSize,
+              color: item.color || inheritedStyle.color,
+              backColor: item.backColor || inheritedStyle.backColor,
+            },
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
         case "color":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                color: item.value || inheritedStyle.color,
-              },
-              context,
-            ),
-          );
-          break;
-
-        case "greek":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                fontName: "Symbol",
-              },
-              context,
-            ),
-          );
-          break;
-
-        case "nobr":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                noBreak: true,
-              },
-              context,
-            ),
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            { color: item.value || inheritedStyle.color },
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
@@ -315,79 +358,79 @@ export class TextLayouter {
           break;
 
         case "span":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                fontName: item.fontName || item.face || inheritedStyle.fontName,
-                fontSize: item.fontSize || item.size || inheritedStyle.fontSize,
-                color: item.color || inheritedStyle.color,
-                backColor: item.backColor || item.background || inheritedStyle.backColor,
-              },
-              context,
-            ),
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            {
+              fontName: item.fontName || item.face || inheritedStyle.fontName,
+              fontSize: item.fontSize || item.size || inheritedStyle.fontSize,
+              color: item.color || inheritedStyle.color,
+              backColor: item.backColor || item.background || inheritedStyle.backColor,
+            },
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
         case "superscript":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                fontSize:
-                  item.size !== undefined && item.size !== null
-                    ? item.size
-                    : inheritedStyle.fontSize * 0.7,
-                rise:
-                  item.rise !== undefined && item.rise !== null
-                    ? -item.rise
-                    : -inheritedStyle.fontSize * 0.3,
-              },
-              context,
-            ),
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            {
+              fontSize:
+                item.size !== undefined && item.size !== null
+                  ? item.size
+                  : inheritedStyle.fontSize * 0.7,
+              rise:
+                item.rise !== undefined && item.rise !== null
+                  ? -item.rise
+                  : -inheritedStyle.fontSize * 0.3,
+            },
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
         case "subscript":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                fontSize:
-                  item.size !== undefined && item.size !== null
-                    ? item.size
-                    : inheritedStyle.fontSize * 0.7,
-                rise:
-                  item.rise !== undefined && item.rise !== null
-                    ? item.rise
-                    : inheritedStyle.fontSize * 0.2,
-              },
-              context,
-            ),
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            {
+              fontSize:
+                item.size !== undefined && item.size !== null
+                  ? item.size
+                  : inheritedStyle.fontSize * 0.7,
+              rise:
+                item.rise !== undefined && item.rise !== null
+                  ? item.rise
+                  : inheritedStyle.fontSize * 0.2,
+            },
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
         case "link":
-          segments.push(
-            ...this.flattenContent(
-              item.content || [],
-              {
-                ...inheritedStyle,
-                color: item.color || inheritedStyle.color || "blue",
-                fontName: item.fontName || inheritedStyle.fontName,
-                fontSize: item.fontSize || inheritedStyle.fontSize,
-                backColor: item.backColor || inheritedStyle.backColor,
-                underline:
-                  item.underline !== undefined && item.underline !== null
-                    ? !["no", "0", "false", "none"].includes(String(item.underline).toLowerCase())
-                    : true,
-                link: item.url,
-              },
-              context,
-            ),
+          this._pushFlattenedChildren(
+            segments,
+            item,
+            {
+              color: item.color || inheritedStyle.color || "blue",
+              fontName: item.fontName || inheritedStyle.fontName,
+              fontSize: item.fontSize || inheritedStyle.fontSize,
+              backColor: item.backColor || inheritedStyle.backColor,
+              underline:
+                item.underline !== undefined && item.underline !== null
+                  ? !["no", "0", "false", "none"].includes(String(item.underline).toLowerCase())
+                  : true,
+              link: item.url,
+            },
+            inheritedStyle,
+            context,
+            childOpts,
           );
           break;
 
@@ -424,7 +467,7 @@ export class TextLayouter {
             .filter((segment) => segment.type === "text")
             .map((segment) => segment.text)
             .join("");
-          const evaluated = expressionEvaluator.evaluate(expression, {
+          const evaluated = this.expressionEvaluator.evaluate(expression, {
             ...context.aliases,
             pageNumber: context.pageNumber || 1,
             pageCount: context.pageCount || 1,
@@ -458,7 +501,12 @@ export class TextLayouter {
         case "seq": {
           const seqId = item.id || "default";
           let current;
-          if (context.incrementSequence) {
+          if (dryRun) {
+            const prev = context.getSequence
+              ? context.getSequence(seqId)
+              : context.sequences?.get(seqId) || 0;
+            current = prev + 1;
+          } else if (context.incrementSequence) {
             current = context.incrementSequence(seqId);
           } else {
             const prev = context.sequences?.get(seqId) || 0;
@@ -487,6 +535,7 @@ export class TextLayouter {
         }
 
         case "seqDefault": {
+          if (dryRun) break;
           const seqId = item.id || "default";
           if (context.hasSequence ? !context.hasSequence(seqId) : !context.sequences?.has(seqId)) {
             if (context.ensureSequence) context.ensureSequence(seqId);
@@ -496,11 +545,13 @@ export class TextLayouter {
         }
 
         case "seqReset":
+          if (dryRun) break;
           if (context.resetSequence) context.resetSequence(item.id || "default");
           else context.sequences?.set(item.id || "default", 0);
           break;
 
         case "seqFormat":
+          if (dryRun) break;
           if (context.setSequenceFormat) {
             context.setSequenceFormat(item.id || "default", item.value || "1");
           } else {
@@ -510,6 +561,7 @@ export class TextLayouter {
           break;
 
         case "seqChain":
+          if (dryRun) break;
           if (context.setSequenceChain) {
             context.setSequenceChain(item.order || []);
           } else {
@@ -526,11 +578,12 @@ export class TextLayouter {
           }
           break;
 
-        case "setName":
+        case "setName": {
+          if (dryRun) break;
           const resolvedValue =
             item.value !== undefined && item.value !== null
               ? item.value
-              : this.flattenContent(item.content || [], inheritedStyle, context)
+              : this.flattenContent(item.content || [], inheritedStyle, context, childOpts)
                   .filter((segment) => segment.type === "text")
                   .map((segment) => segment.text)
                   .join("");
@@ -540,16 +593,17 @@ export class TextLayouter {
             context.aliases[item.id] = resolvedValue;
           }
           break;
+        }
 
         default:
           if (item.content) {
-            segments.push(...this.flattenContent(item.content, inheritedStyle, context));
+            segments.push(...this.flattenContent(item.content, inheritedStyle, context, childOpts));
           }
       }
     }
 
-    // Trim leading and trailing whitespace from segments
-    if (segments.length > 0) {
+    // Trim leading and trailing whitespace only at paragraph root
+    if (isRoot && segments.length > 0) {
       // Trim start of first text segment
       for (let i = 0; i < segments.length; i++) {
         if (segments[i].type === "text") {

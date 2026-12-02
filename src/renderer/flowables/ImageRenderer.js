@@ -1,6 +1,5 @@
 import fs from "fs";
-import path from "path";
-import { createLogger, isPathInside } from "../../utils/helpers.js";
+import { createLogger, resolveSafeImagePath } from "../../utils/helpers.js";
 import { DedupWarner } from "../../utils/DedupWarner.js";
 import { DEFAULT_IMAGE_HEIGHT, DEFAULT_IMAGE_WIDTH_PERCENT } from "../../utils/constants.js";
 
@@ -24,23 +23,10 @@ export class ImageRenderer {
    * @returns {string}
    */
   resolveImagePath(imagePath, context) {
-    if (imagePath.startsWith("data:")) {
-      return imagePath;
-    }
-
-    const basePath = context.basePath || process.cwd();
-    const resolved = path.isAbsolute(imagePath)
-      ? path.resolve(imagePath)
-      : path.resolve(basePath, imagePath);
-
-    if (!isPathInside(basePath, resolved)) {
-      this.log(
-        `Security Warning: Image path ${resolved} is outside the base path and will be skipped.`,
-      );
-      return "/invalid/security/restricted/path";
-    }
-
-    return resolved;
+    return resolveSafeImagePath(imagePath, context?.basePath, {
+      warner: this.warner,
+      source: "ImageRenderer",
+    });
   }
 
   /**
@@ -58,6 +44,13 @@ export class ImageRenderer {
     const actualWidth = pdfImage.width;
     const actualHeight = pdfImage.height;
 
+    if (!actualWidth || !actualHeight || actualWidth <= 0 || actualHeight <= 0) {
+      return {
+        width: imgWidth || frameWidth * DEFAULT_IMAGE_WIDTH_PERCENT,
+        height: imgHeight || DEFAULT_IMAGE_HEIGHT,
+      };
+    }
+
     if (!imgWidth && !imgHeight) {
       // No dimensions specified: default to 80% of frame width
       imgWidth = frameWidth * DEFAULT_IMAGE_WIDTH_PERCENT;
@@ -68,8 +61,12 @@ export class ImageRenderer {
     } else if (!imgWidth && imgHeight) {
       // Height specified, calculate width preserving aspect ratio
       imgWidth = (imgHeight / actualHeight) * actualWidth;
+    } else if (image.preserveAspectRatio) {
+      // Both specified with preserveAspectRatio: compute exact fitted dimensions
+      const scale = Math.min(imgWidth / actualWidth, imgHeight / actualHeight);
+      imgWidth = actualWidth * scale;
+      imgHeight = actualHeight * scale;
     }
-    // Both specified: use as-is
 
     let finalWidth = imgWidth;
     let finalHeight = imgHeight;
@@ -105,7 +102,7 @@ export class ImageRenderer {
     try {
       const imagePath = this.resolveImagePath(image.file, context);
 
-      if (!fs.existsSync(imagePath) && !imagePath.startsWith("data:")) {
+      if (!imagePath || (!imagePath.startsWith("data:") && !fs.existsSync(imagePath))) {
         return (image.spaceBefore || 0) + DEFAULT_IMAGE_HEIGHT + (image.spaceAfter || 0);
       }
 
@@ -132,8 +129,8 @@ export class ImageRenderer {
     try {
       const imagePath = this.resolveImagePath(image.file, context);
 
-      // Check if file exists
-      if (!fs.existsSync(imagePath) && !imagePath.startsWith("data:")) {
+      // Check if path resolved and file exists
+      if (!imagePath || (!imagePath.startsWith("data:") && !fs.existsSync(imagePath))) {
         this.log(`Image not found: ${imagePath}`);
         return (image.spaceBefore || 0) + DEFAULT_IMAGE_HEIGHT + (image.spaceAfter || 0);
       }

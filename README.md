@@ -67,13 +67,13 @@ RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is a
 
 ### Requirements
 
-- Node.js 16.x or higher / bun v 1.3+
-- npm or yarn / bun v 1.3+
+- Node.js 16.x or higher
+- npm or yarn
 
-### bun
+### npm
 
 ```bash
-bun install rml2pdf
+npm install rml2pdf
 ```
 
 ### yarn
@@ -87,13 +87,17 @@ yarn add rml2pdf
 ```bash
 git clone https://github.com/user/rml2pdf.git
 cd rml2pdf
-bun install
+npm install
 ```
 
 ### Verify Installation
 
 ```bash
-bun run example
+npm run example
+# Or run a specific example / list all / generate all:
+npm run example:list
+npm run example -- complete2
+npm run example:all
 ```
 
 ---
@@ -1936,14 +1940,16 @@ Contributions are welcome! Please:
 
 ```bash
 # Install dependencies
-bun install
+npm install
 
 # Run tests
-bun test
+npm test
 
-# Run examples
-bun run example
-bun run example:complete
+# List, run specific, or generate all examples in examples/
+npm run example:list
+npm run example                    # defaults to simple.rml
+npm run example -- <name>          # e.g. complete2, form-fields-demo, rina-hull-report
+npm run example:all                # generates PDFs for all examples/*.rml
 ```
 
 ---

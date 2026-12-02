@@ -44,6 +44,8 @@ export class PDFRenderer {
         doc.pipe(output);
       });
 
+      // Prevent unhandled rejection if doc emits error while _renderDocument is awaiting
+      result.catch(() => {});
       await this._renderDocument(doc);
       return await result;
     } catch (error) {
@@ -64,10 +66,11 @@ export class PDFRenderer {
     // before any actual writing happens on the stream.
     setImmediate(() => {
       this._renderDocument(doc).catch((error) => {
-        if (doc.listenerCount("error") > 0) {
+        this.log("Streaming render error:", error);
+        if (typeof doc.destroy === "function") {
+          doc.destroy(error);
+        } else if (doc.listenerCount("error") > 0) {
           doc.emit("error", error);
-        } else {
-          this.log("Unhandled streaming render error:", error);
         }
       });
     });
@@ -104,28 +107,37 @@ export class PDFRenderer {
     // to avoid double-drawing during the story render pass.
     pageRenderer._suppressInlineForeground = true;
 
-    // Start first page
-    await pageRenderer.startNewPage();
+    try {
+      // Start first page
+      await pageRenderer.startNewPage();
 
-    // Render all story elements
-    for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
-      await pageRenderer.renderFlowable(element);
+      // Render all story elements
+      for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
+        await pageRenderer.renderFlowable(element);
+      }
+
+      // Post-process pages to fill in pageCount placeholders and draw foreground graphics
+      const range = doc.bufferedPageRange();
+      pageRenderer.setPageCount(range.count);
+      const savedTemplate = pageRenderer.currentTemplate;
+      try {
+        for (let i = range.start; i < range.start + range.count; i++) {
+          doc.switchToPage(i);
+          pageRenderer.context.pageNumber = i + 1;
+          const pageTemplate = pageRenderer.state?.pageTemplates?.[i - range.start];
+          if (pageTemplate) {
+            pageRenderer.currentTemplate = pageTemplate;
+          }
+          await pageRenderer._drawForegroundGraphics();
+        }
+      } finally {
+        pageRenderer.currentTemplate = savedTemplate;
+      }
+
+      this._finalizeDocument(doc);
+    } finally {
+      await pageRenderer.cleanup();
     }
-
-    // Update actual page count
-    pageRenderer.setPageCount(pageRenderer.pageNumber);
-
-    // Post-process pages to fill in pageCount placeholders and draw foreground graphics
-    const range = doc.bufferedPageRange();
-    for (let i = range.start; i < range.start + range.count; i++) {
-      doc.switchToPage(i);
-      pageRenderer.context.pageNumber = i + 1;
-      await pageRenderer._drawForegroundGraphics();
-    }
-
-    this._finalizeDocument(doc);
-
-    await pageRenderer.cleanup();
 
     return doc;
   }
@@ -147,19 +159,23 @@ export class PDFRenderer {
       dryRun: true,
     });
 
-    // Start first page
-    await pageRenderer.startNewPage();
-
-    // Render all story elements in dry run mode
-    for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
-      await pageRenderer.renderFlowable(element);
+    if (typeof dummyDoc.resume === "function") {
+      dummyDoc.resume();
     }
+    try {
+      // Start first page
+      await pageRenderer.startNewPage();
 
-    const count = pageRenderer.pageNumber;
-    await pageRenderer.cleanup();
-    dummyDoc.end();
+      // Render all story elements in dry run mode
+      for (const element of this._buildStoryFlowables(this.parsedDoc.story)) {
+        await pageRenderer.renderFlowable(element);
+      }
 
-    return count;
+      return pageRenderer.state?.pageTemplates?.length || pageRenderer.pageNumber;
+    } finally {
+      await pageRenderer.cleanup();
+      dummyDoc.end();
+    }
   }
 
   createDocument() {

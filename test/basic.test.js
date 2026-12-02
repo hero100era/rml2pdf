@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { RML2PDF } from "../src/index.js";
 import { toPoints, parsePageSize } from "../src/utils/units.js";
 import { parseColor } from "../src/utils/colors.js";

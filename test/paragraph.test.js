@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { RML2PDF } from "../src/index.js";
 import PDFDocument from "pdfkit";
 import { ParagraphRenderer } from "../src/renderer/flowables/ParagraphRenderer.js";

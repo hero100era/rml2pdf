@@ -29,10 +29,6 @@ export class ListRenderer {
     return null;
   }
 
-  applyFillColor(color) {
-    applyFillColor(this.doc, color);
-  }
-
   _toAlpha(value, upper = false) {
     let n = Number.parseInt(value, 10);
     if (!Number.isFinite(n) || n < 1) n = 1;
@@ -82,7 +78,7 @@ export class ListRenderer {
     if (item.value !== undefined && item.value !== null && item.value !== "") {
       return item.value;
     }
-    return list.start + index;
+    return (list.start ?? 1) + index;
   }
 
   _resolveBulletText(list, item, index) {
@@ -140,7 +136,7 @@ export class ListRenderer {
       this.doc
         .font(this.fontRegistry?.resolveFont(bulletFontName) || bulletFontName)
         .fontSize(bulletFontSize);
-      this.applyFillColor(bulletColor);
+      applyFillColor(this.doc, bulletColor);
       this.doc.text(bullet, x, currentY, {
         width: leftIndent - 4,
         align: "right",
@@ -215,5 +211,11 @@ export class ListRenderer {
     }
 
     return totalHeight;
+  }
+
+  async cleanup() {
+    if (this.paragraphRenderer && typeof this.paragraphRenderer.cleanup === "function") {
+      await this.paragraphRenderer.cleanup();
+    }
   }
 }

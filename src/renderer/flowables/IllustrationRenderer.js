@@ -1,4 +1,5 @@
 import { parseColor } from "../../utils/colors.js";
+import { applyStrokeColor } from "../../utils/helpers.js";
 import { GraphicsContainerRenderer } from "./GraphicsContainerRenderer.js";
 
 /**
@@ -28,7 +29,7 @@ export class IllustrationRenderer extends GraphicsContainerRenderer {
     if (illustration.borderStrokeWidth) {
       this.doc.save();
       const borderColor = parseColor(illustration.borderStrokeColor || "black", context.colors);
-      this.graphicsRenderer.applyStrokeColor(borderColor);
+      applyStrokeColor(this.doc, borderColor);
       this.doc.lineWidth(illustration.borderStrokeWidth);
       this.doc.rect(drawX, drawY, illustrationWidth, illustrationHeight).stroke();
       this.doc.restore();

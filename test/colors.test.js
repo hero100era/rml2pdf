@@ -1,4 +1,4 @@
-import { describe, test, expect } from "bun:test";
+import { describe, test, expect } from "@jest/globals";
 import { parseColor, cmykToHex, cmykToRgb, NAMED_COLORS } from "../src/utils/colors.js";
 
 describe("parseColor", () => {

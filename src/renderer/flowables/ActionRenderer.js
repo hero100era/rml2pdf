@@ -42,19 +42,15 @@ export class ActionRenderer {
           if (template) {
             pageRenderer.currentTemplate = template;
             const result = pageRenderer.setCurrentFrame(0);
+            if (result instanceof Promise) {
+              return result.then(() => {
+                if (pageRenderer.pendingPage) {
+                  return pageRenderer._ensurePage();
+                }
+              });
+            }
             if (pageRenderer.pendingPage) {
-              // If it's a promise, we need to wait for it before _ensurePage
-              if (result instanceof Promise) {
-                return result.then(() => {
-                  if (!pageRenderer.pendingPage) {
-                    return pageRenderer._ensurePage();
-                  }
-                });
-              }
-            } else {
-              if (!pageRenderer.pendingPage) {
-                return pageRenderer._ensurePage();
-              }
+              return pageRenderer._ensurePage();
             }
           }
           pageRenderer.nextTemplateName = null;

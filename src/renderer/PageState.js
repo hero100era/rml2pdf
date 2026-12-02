@@ -38,6 +38,7 @@ export class PageState {
     this.frameBottom = 0;
     this.frameLeft = 0;
     this.frameWidth = 0;
+    this.pageTemplates = [];
   }
 
   /**
@@ -72,9 +73,13 @@ export class PageState {
       this.nextTemplateName = null;
     }
 
-    // Use default template if not set
+    // Use firstPageTemplate (if configured) or default template if not set
     if (!this.currentTemplate) {
-      this.currentTemplate = this.parsedDoc.templates[this.parsedDoc.defaultTemplate];
+      const initialTemplateName =
+        this.parsedDoc.storyOptions?.firstPageTemplate || this.parsedDoc.defaultTemplate;
+      this.currentTemplate =
+        this.parsedDoc.templates[initialTemplateName] ||
+        this.parsedDoc.templates[this.parsedDoc.defaultTemplate];
     }
 
     this.pageNumber++;
@@ -115,6 +120,7 @@ export class PageState {
     }
 
     this.pendingPage = false;
+    this.pageTemplates.push(this.currentTemplate);
 
     // Only attempt to draw page graphics and frame boundary if a real page exists and not in dryRun.
     if (this.doc.page && !this.dryRun) {
@@ -146,7 +152,12 @@ export class PageState {
    * Set current frame by index or name
    */
   _activateFrame(indexOrName) {
-    const frames = this.currentTemplate.frames;
+    const frames = this.currentTemplate?.frames;
+    if (!frames || frames.length === 0) {
+      throw new Error(
+        `PageTemplate "${this.currentTemplate?.id || "unknown"}" has no frames defined.`,
+      );
+    }
 
     let index = indexOrName;
 
@@ -155,6 +166,7 @@ export class PageState {
       const namedIndex = frames.findIndex((f) => f.id === indexOrName);
       index = namedIndex >= 0 ? namedIndex : 0;
     }
+    index = Math.max(0, Math.min(index, frames.length - 1));
 
     this.currentFrame = frames[index];
     this.currentFrameIndex = index;
@@ -180,7 +192,7 @@ export class PageState {
 
     // RML y is from bottom, PDF y is from top - use centralized transformation
     this.frameTop = rmlToPdfY(frameY + frameHeightVal, pageHeight) + topPadding;
-    this.frameBottom = rmlToPdfY(frameY, pageHeight) - bottomPadding;
+    this.frameBottom = Math.max(this.frameTop, rmlToPdfY(frameY, pageHeight) - bottomPadding);
 
     this.currentY = this.frameTop;
 
@@ -211,7 +223,7 @@ export class PageState {
    * Draw background page graphics (first pageGraphics element)
    */
   async drawBackgroundGraphics(context, orchestrator) {
-    if (!this.currentTemplate.pageGraphicsBackground) return;
+    if (this.dryRun || !this.currentTemplate?.pageGraphicsBackground) return;
 
     const pageHeight = this.currentTemplate.pageSize[1];
     await this.graphicsRenderer.render(
@@ -226,7 +238,7 @@ export class PageState {
    * Draw foreground page graphics (second pageGraphics element)
    */
   async drawForegroundGraphics(context, orchestrator) {
-    if (!this.currentTemplate.pageGraphicsForeground) return;
+    if (this.dryRun || !this.currentTemplate?.pageGraphicsForeground) return;
 
     const pageHeight = this.currentTemplate.pageSize[1];
     await this.graphicsRenderer.render(

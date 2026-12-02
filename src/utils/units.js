@@ -49,19 +49,23 @@ export const PAGE_SIZES = {
  */
 export function toPoints(value) {
   if (value === null || value === undefined) return 0;
-  if (typeof value === "number") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
 
   const str = String(value).trim().toLowerCase();
   if (!str) return 0;
 
-  // Match number with optional unit
-  const match = str.match(/^(-?\d*\.?\d+)\s*([a-z]*)?$/);
-  if (!match) return parseFloat(str) || 0;
+  // Match number with optional sign and unit
+  const match = str.match(/^([+-]?\d*\.?\d+)\s*([a-z]*)?$/);
+  if (!match) {
+    const parsed = parseFloat(str);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
 
   const num = parseFloat(match[1]);
   const unit = match[2] || "pt";
+  const factor = Object.hasOwn(UNIT_FACTORS, unit) ? UNIT_FACTORS[unit] : 1;
 
-  return num * (UNIT_FACTORS[unit] || 1);
+  return num * factor;
 }
 
 /**
@@ -77,13 +81,13 @@ export function parsePageSize(size) {
   }
 
   const upper = String(size).toUpperCase().replace(/\s+/g, "");
-  if (PAGE_SIZES[upper]) {
+  if (Object.hasOwn(PAGE_SIZES, upper)) {
     return [...PAGE_SIZES[upper]];
   }
 
   // Try parsing as "width,height" or "widthxheight" or "(width, height)"
   const cleanStr = String(size).replace(/[()\s]/g, "");
-  const parts = cleanStr.split(/[,x×]/i);
+  const parts = cleanStr.includes(",") ? cleanStr.split(",") : cleanStr.split(/(?:×|(?<!p)x)/i);
   if (parts.length === 2) {
     return [toPoints(parts[0].trim()), toPoints(parts[1].trim())];
   }
@@ -98,7 +102,7 @@ export function parsePageSize(size) {
  * @returns {number} Width in points
  */
 export function parseWidth(value, containerWidth) {
-  if (!value) return null;
+  if (value === null || value === undefined || value === "") return null;
 
   const str = String(value).trim();
   if (str.endsWith("%")) {

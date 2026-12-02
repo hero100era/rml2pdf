@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { RML2PDF } from "../src/index.js";
 import { TableRenderer } from "../src/renderer/flowables/TableRenderer.js";
 import PDFDocument from "pdfkit";
@@ -567,6 +568,7 @@ describe("Table Rendering", () => {
       expect.objectContaining({ type: "table" }),
       100,
       expect.any(Object),
+      pageRenderer,
     );
   });
 

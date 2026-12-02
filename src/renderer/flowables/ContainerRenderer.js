@@ -14,16 +14,7 @@ export class ContainerRenderer {
 
     switch (element.type) {
       case "keepTogether":
-        let totalHeight = 0;
-        for (const child of element.children) {
-          const renderer = pageRenderer.rendererRegistry.getRenderer(child.type);
-          if (renderer) {
-            totalHeight += await renderer.calculateHeight(child, width, context, pageRenderer);
-          } else {
-            totalHeight += MIN_CONTENT_SPACE;
-          }
-        }
-        return totalHeight;
+        return this._calculateFlowablesHeight(element.children, width, context, pageRenderer);
 
       case "indent":
       case "topPadder":
@@ -111,64 +102,70 @@ export class ContainerRenderer {
       ? this._mergeAdjacentFlowableSpacing(element.children, context, pageRenderer)
       : element.children;
 
-    if (element.maxWidth) {
-      pageRenderer.frameWidth = Math.min(pageRenderer.frameWidth, element.maxWidth);
-    }
-
-    const effectiveMaxHeight =
-      element.maxHeight || pageRenderer.frameBottom - pageRenderer.currentY;
-    const estimatedHeight = await this._calculateFlowablesHeight(
-      children,
-      pageRenderer.frameWidth,
-      context,
-      pageRenderer,
-    );
-
-    if (estimatedHeight > effectiveMaxHeight) {
-      if (mode === "error") {
-        throw new Error(
-          `keepInFrame overflow: content height ${estimatedHeight.toFixed(2)} exceeds maxHeight ${effectiveMaxHeight.toFixed(2)}`,
-        );
+    try {
+      if (element.maxWidth) {
+        pageRenderer.frameWidth = Math.min(pageRenderer.frameWidth, element.maxWidth);
       }
-    }
 
-    if (element.maxHeight && mode !== "overflow") {
-      pageRenderer.frameBottom = Math.min(
-        pageRenderer.frameBottom,
-        pageRenderer.currentY + element.maxHeight,
+      const effectiveMaxHeight =
+        element.maxHeight || Math.max(0, pageRenderer.frameBottom - pageRenderer.currentY);
+      const estimatedHeight = await this._calculateFlowablesHeight(
+        children,
+        pageRenderer.frameWidth,
+        context,
+        pageRenderer,
       );
-    }
 
-    if (mode === "truncate" && element.maxHeight) {
-      if (!pageRenderer.dryRun) {
-        this.doc.save();
-        this.doc
-          .rect(
-            pageRenderer.frameLeft,
-            pageRenderer.currentY,
-            pageRenderer.frameWidth,
-            element.maxHeight,
-          )
-          .clip();
-      }
-      try {
-        await this._renderChildrenTruncated(children, element.maxHeight, pageRenderer);
-      } finally {
-        if (!pageRenderer.dryRun) {
-          this.doc.restore();
+      if (estimatedHeight > effectiveMaxHeight) {
+        if (mode === "error") {
+          throw new Error(
+            `keepInFrame overflow: content height ${estimatedHeight.toFixed(2)} exceeds maxHeight ${effectiveMaxHeight.toFixed(2)}`,
+          );
         }
       }
-    } else if (mode === "shrink" && element.maxHeight && estimatedHeight > effectiveMaxHeight) {
-      const scaleFactor = Math.max(0.01, effectiveMaxHeight / estimatedHeight);
-      await this._renderChildrenScaled(children, scaleFactor, element.maxHeight, pageRenderer);
-    } else {
-      for (const child of children) {
-        await pageRenderer.renderFlowable(child);
-      }
-    }
 
-    pageRenderer.frameWidth = savedFrameWidth;
-    pageRenderer.frameBottom = savedFrameBottom;
+      if (effectiveMaxHeight > 0 && mode !== "overflow") {
+        pageRenderer.frameBottom = Math.min(
+          pageRenderer.frameBottom,
+          pageRenderer.currentY + effectiveMaxHeight,
+        );
+      }
+
+      if (mode === "truncate" && effectiveMaxHeight > 0) {
+        if (!pageRenderer.dryRun) {
+          this.doc.save();
+          this.doc
+            .rect(
+              pageRenderer.frameLeft,
+              pageRenderer.currentY,
+              pageRenderer.frameWidth,
+              effectiveMaxHeight,
+            )
+            .clip();
+        }
+        try {
+          await this._renderChildrenTruncated(children, effectiveMaxHeight, pageRenderer);
+        } finally {
+          if (!pageRenderer.dryRun) {
+            this.doc.restore();
+          }
+        }
+      } else if (
+        mode === "shrink" &&
+        effectiveMaxHeight > 0 &&
+        estimatedHeight > effectiveMaxHeight
+      ) {
+        const scaleFactor = Math.max(0.01, effectiveMaxHeight / estimatedHeight);
+        await this._renderChildrenScaled(children, scaleFactor, effectiveMaxHeight, pageRenderer);
+      } else {
+        for (const child of children) {
+          await pageRenderer.renderFlowable(child);
+        }
+      }
+    } finally {
+      pageRenderer.frameWidth = savedFrameWidth;
+      pageRenderer.frameBottom = savedFrameBottom;
+    }
 
     return 0;
   }
@@ -177,15 +174,20 @@ export class ContainerRenderer {
     const savedFrameLeft = pageRenderer.frameLeft;
     const savedFrameWidth = pageRenderer.frameWidth;
 
-    pageRenderer.frameLeft += element.left || 0;
-    pageRenderer.frameWidth -= (element.left || 0) + (element.right || 0);
+    try {
+      pageRenderer.frameLeft += element.left || 0;
+      pageRenderer.frameWidth = Math.max(
+        0,
+        pageRenderer.frameWidth - (element.left || 0) - (element.right || 0),
+      );
 
-    for (const child of element.children) {
-      await pageRenderer.renderFlowable(child);
+      for (const child of element.children) {
+        await pageRenderer.renderFlowable(child);
+      }
+    } finally {
+      pageRenderer.frameLeft = savedFrameLeft;
+      pageRenderer.frameWidth = savedFrameWidth;
     }
-
-    pageRenderer.frameLeft = savedFrameLeft;
-    pageRenderer.frameWidth = savedFrameWidth;
 
     return 0;
   }
@@ -219,11 +221,10 @@ export class ContainerRenderer {
       if (element.height && !pageRenderer.dryRun) {
         this.doc.restore();
       }
+      pageRenderer.frameWidth = savedFrameWidth;
+      pageRenderer.frameBottom = savedFrameBottom;
       pageRenderer._suppressOverflowAdvance = savedSuppressOverflow;
     }
-
-    pageRenderer.frameWidth = savedFrameWidth;
-    pageRenderer.frameBottom = savedFrameBottom;
 
     if (element.height) {
       pageRenderer.currentY = Math.max(pageRenderer.currentY, startY + element.height);
@@ -276,32 +277,38 @@ export class ContainerRenderer {
     const savedFrameWidth = pageRenderer.frameWidth;
     const savedFrameBottom = pageRenderer.frameBottom;
 
-    if (element.imageSide === "right") {
-      pageRenderer.frameWidth = Math.max(
-        MIN_CONTENT_SPACE,
-        pageRenderer.frameWidth - imageWidth - horizontalPadding,
-      );
-    } else {
-      pageRenderer.frameLeft += imageWidth + horizontalPadding;
-      pageRenderer.frameWidth = Math.max(
-        MIN_CONTENT_SPACE,
-        pageRenderer.frameWidth - imageWidth - horizontalPadding,
-      );
-    }
-    pageRenderer.frameBottom = Math.min(
-      pageRenderer.frameBottom,
-      startY + imageHeight + verticalPadding,
-    );
+    const startPageNumber = pageRenderer.pageNumber;
+    const imageBottomY = startY + imageHeight + verticalPadding;
+    try {
+      if (element.imageSide === "right") {
+        pageRenderer.frameWidth = Math.max(
+          MIN_CONTENT_SPACE,
+          pageRenderer.frameWidth - imageWidth - horizontalPadding,
+        );
+      } else {
+        pageRenderer.frameLeft += imageWidth + horizontalPadding;
+        pageRenderer.frameWidth = Math.max(
+          MIN_CONTENT_SPACE,
+          pageRenderer.frameWidth - imageWidth - horizontalPadding,
+        );
+      }
 
-    for (const child of element.children) {
-      await pageRenderer.renderFlowable(child);
+      for (const child of element.children) {
+        if (pageRenderer.pageNumber !== startPageNumber || pageRenderer.currentY >= imageBottomY) {
+          pageRenderer.frameLeft = savedFrameLeft;
+          pageRenderer.frameWidth = savedFrameWidth;
+        }
+        await pageRenderer.renderFlowable(child);
+      }
+    } finally {
+      const wrappedContentEndY = pageRenderer.currentY;
+      pageRenderer.frameLeft = savedFrameLeft;
+      pageRenderer.frameWidth = savedFrameWidth;
+      pageRenderer.frameBottom = savedFrameBottom;
+      if (pageRenderer.pageNumber === startPageNumber) {
+        pageRenderer.currentY = Math.max(wrappedContentEndY, imageBottomY);
+      }
     }
-
-    const wrappedContentEndY = pageRenderer.currentY;
-    pageRenderer.frameLeft = savedFrameLeft;
-    pageRenderer.frameWidth = savedFrameWidth;
-    pageRenderer.frameBottom = savedFrameBottom;
-    pageRenderer.currentY = Math.max(wrappedContentEndY, startY + imageHeight + verticalPadding);
 
     return 0;
   }

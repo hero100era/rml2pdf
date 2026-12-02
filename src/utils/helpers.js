@@ -2,6 +2,7 @@
  * Common helper functions for RML to PDF conversion
  */
 
+import fs from "fs";
 import path from "path";
 import { getDiagnostics } from "../runtime/Diagnostics.js";
 
@@ -13,11 +14,98 @@ import { getDiagnostics } from "../runtime/Diagnostics.js";
  * @param {string} targetPath - The path to check
  * @returns {boolean} True if inside, false otherwise
  */
+function resolveCanonicalPath(p) {
+  const resolved = path.resolve(p);
+  try {
+    return fs.realpathSync(resolved);
+  } catch {
+    // Target may not exist yet; canonicalize nearest existing ancestor
+    let current = resolved;
+    const missingParts = [];
+    while (true) {
+      const parent = path.dirname(current);
+      if (parent === current) return resolved;
+      missingParts.unshift(path.basename(current));
+      current = parent;
+      try {
+        const realParent = fs.realpathSync(current);
+        return path.join(realParent, ...missingParts);
+      } catch {
+        // Keep walking up
+      }
+    }
+  }
+}
+
 export function isPathInside(basePath, targetPath) {
-  const resolvedBasePath = path.resolve(basePath);
-  const resolvedTargetPath = path.resolve(targetPath);
+  if (
+    typeof basePath !== "string" ||
+    typeof targetPath !== "string" ||
+    !basePath ||
+    !targetPath ||
+    basePath.includes("\0") ||
+    targetPath.includes("\0")
+  ) {
+    return false;
+  }
+  const resolvedBasePath = resolveCanonicalPath(basePath);
+  const resolvedTargetPath = resolveCanonicalPath(targetPath);
   const relative = path.relative(resolvedBasePath, resolvedTargetPath);
   return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+}
+
+/**
+ * Resolves an image path against basePath while rejecting remote URLs and path traversal.
+ *
+ * @param {string} imagePath - Raw image path or data URI
+ * @param {string} basePath - Confined base directory
+ * @param {Object} [options={}] - Resolution options
+ * @param {Object} [options.warner] - Optional DedupWarner instance
+ * @param {string} [options.source="Image"] - Prefix label for warning messages
+ * @returns {string|null} Safe resolved path / data URI, or null if invalid/blocked
+ */
+export function resolveSafeImagePath(
+  imagePath,
+  basePath,
+  { warner = null, source = "Image" } = {},
+) {
+  if (!imagePath || typeof imagePath !== "string") {
+    return null;
+  }
+  if (imagePath.startsWith("data:")) {
+    return imagePath;
+  }
+
+  const warn = (key, message) => {
+    if (warner?.warn) {
+      warner.warn(key, message);
+    } else {
+      console.warn(message);
+    }
+  };
+
+  if (/^https?:\/\//i.test(imagePath)) {
+    warn(
+      `image-remote:${imagePath}`,
+      `[${source}] Remote image URLs are not supported: ${imagePath}`,
+    );
+    return null;
+  }
+
+  const effectiveBasePath = basePath || process.cwd();
+  const resolved = path.isAbsolute(imagePath)
+    ? path.resolve(imagePath)
+    : path.resolve(effectiveBasePath, imagePath);
+
+  if (!isPathInside(effectiveBasePath, resolved)) {
+    warn(
+      `image-security:${resolved}`,
+      `[${source}] Security Warning: Image path ${resolved} is outside the base path and will be skipped.`,
+    );
+    return null;
+  }
+
+  return resolved;
 }
 
 /**
@@ -120,10 +208,17 @@ export function deepMerge(target, source) {
   if (!source) return result;
 
   for (const key of Object.keys(source)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      continue;
+    }
     const sourceValue = source[key];
     if (sourceValue !== undefined) {
       if (sourceValue !== null && typeof sourceValue === "object" && !Array.isArray(sourceValue)) {
-        result[key] = deepMerge(result[key] || {}, sourceValue);
+        const existing =
+          Object.hasOwn(result, key) && result[key] && typeof result[key] === "object"
+            ? result[key]
+            : {};
+        result[key] = deepMerge(existing, sourceValue);
       } else {
         result[key] = sourceValue;
       }
@@ -176,7 +271,11 @@ export function replacePlaceholders(text, context = {}) {
     .replace(/<pageNumber\s*\/?>/gi, String(context.pageNumber || 1))
     .replace(/<pageCount\s*\/?>/gi, pageCount)
     .replace(/\{\{(\w+)\}\}/g, (match, name) => {
-      return context.aliases?.[name] || match;
+      if (context.aliases && Object.hasOwn(context.aliases, name)) {
+        const val = context.aliases[name];
+        if (val !== undefined && val !== null) return String(val);
+      }
+      return match;
     });
 }
 

@@ -16,10 +16,6 @@ export class HRRenderer {
     this.options = options;
   }
 
-  applyStrokeColor(color) {
-    applyStrokeColor(this.doc, color);
-  }
-
   render(hr, x, y, width, context, pageRenderer = null) {
     const height =
       (hr.spaceBefore || DEFAULT_HR_SPACE_BEFORE) +
@@ -52,7 +48,7 @@ export class HRRenderer {
     // Draw line
     this.doc.save();
     const hrColor = parseColor(hr.color || "black", context.colors);
-    this.applyStrokeColor(hrColor);
+    applyStrokeColor(this.doc, hrColor);
     this.doc.lineWidth(hr.thickness || DEFAULT_HR_THICKNESS);
 
     if (hr.dash) {

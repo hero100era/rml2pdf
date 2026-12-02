@@ -155,86 +155,111 @@ const NAMED_COLORS = {
  * @param {Object} customColors - Custom color definitions
  * @returns {string|Object} Color value for PDFKit
  */
-export function parseColor(color, customColors = {}) {
+function clampByte(v) {
+  return Math.max(0, Math.min(255, Math.round(v)));
+}
+
+function toHexRgb(r, g, b) {
+  const rb = clampByte(r);
+  const gb = clampByte(g);
+  const bb = clampByte(b);
+  return `#${rb.toString(16).padStart(2, "0")}${gb.toString(16).padStart(2, "0")}${bb.toString(16).padStart(2, "0")}`;
+}
+
+function parseNormalizedRgbTuple(str, delimiter) {
+  const parts = str.split(delimiter).map((s) => parseFloat(s.trim()));
+  if (parts.length >= 3 && parts.every((n) => Number.isFinite(n))) {
+    const isNormalized = parts.slice(0, 3).every((n) => n >= 0 && n <= 1);
+    if (isNormalized) {
+      return toHexRgb(parts[0] * 255, parts[1] * 255, parts[2] * 255);
+    }
+  }
+  return null;
+}
+
+function parseCmykColor(str, pattern, { hasAlpha = false, alwaysPercentage = false } = {}) {
+  const match = str.match(pattern);
+  if (!match) return null;
+
+  const raw = match.slice(1, hasAlpha ? 6 : 5).map(parseFloat);
+  const [c, m, y, k] = raw;
+  const scale = alwaysPercentage || c > 1 || m > 1 || y > 1 || k > 1 ? 100 : 1;
+  const cNorm = c / scale;
+  const mNorm = m / scale;
+  const yNorm = y / scale;
+  const kNorm = k / scale;
+
+  if (hasAlpha) {
+    const a = raw[4];
+    const alpha = alwaysPercentage || a > 1 ? a / 100 : a;
+    const rgb = cmykToRgb(cNorm, mNorm, yNorm, kNorm);
+    return { r: rgb.r, g: rgb.g, b: rgb.b, alpha };
+  }
+  return cmykToHex(cNorm, mNorm, yNorm, kNorm);
+}
+
+export function parseColor(color, customColors = {}, visited = new Set()) {
   if (!color) return null;
 
   const str = String(color).trim().toLowerCase();
 
-  // Check custom colors first and parse them recursively
-  // Use case-insensitive lookup
-  const lowerStr = str.toLowerCase();
-  const customColorKey = Object.keys(customColors).find((key) => key.toLowerCase() === lowerStr);
-  if (customColorKey) {
-    return parseColor(customColors[customColorKey], customColors);
+  // Check custom colors first and parse them recursively (with cycle guard)
+  if (customColors && typeof customColors === "object") {
+    const customColorKey = Object.keys(customColors).find((key) => key.toLowerCase() === str);
+    if (customColorKey) {
+      if (visited.has(str)) {
+        return null;
+      }
+      visited.add(str);
+      return parseColor(customColors[customColorKey], customColors, visited);
+    }
   }
 
-  // Check named colors
-  if (NAMED_COLORS[str]) {
+  // Check named colors (own property only)
+  if (Object.hasOwn(NAMED_COLORS, str)) {
     return NAMED_COLORS[str];
   }
 
   // Already a valid hex color
   if (str.startsWith("#")) {
     const hex = str.slice(1);
-    // Handle #RRGGBBAA (8-char hex with alpha)
-    if (hex.length === 8) {
+    if (/^[0-9a-f]{8}$/.test(hex)) {
       const r = parseInt(hex.slice(0, 2), 16);
       const g = parseInt(hex.slice(2, 4), 16);
       const b = parseInt(hex.slice(4, 6), 16);
       const a = parseInt(hex.slice(6, 8), 16);
-      const alpha = a / 255;
-      return { r: r / 255, g: g / 255, b: b / 255, alpha };
+      return { r: r / 255, g: g / 255, b: b / 255, alpha: a / 255 };
     }
-    // Handle #RRGGBB (6-char hex)
-    if (hex.length === 6) {
-      const r = parseInt(hex.slice(0, 2), 16);
-      const g = parseInt(hex.slice(2, 4), 16);
-      const b = parseInt(hex.slice(4, 6), 16);
-      return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
+    if (/^[0-9a-f]{6}$/.test(hex)) {
+      return `#${hex}`;
     }
     return color;
   }
 
-  // Parse space-separated RGB values like "1.0 0.0 0.0" or "255 0 0"
+  // Parse space-separated RGB values like "1.0 0.0 0.0"
   if (str.includes(" ") && !str.includes("(")) {
-    const parts = str.split(/\s+/).map((s) => parseFloat(s.trim()));
-    if (parts.length >= 3 && parts.every((n) => !isNaN(n))) {
-      const isNormalized = parts.every((n) => n >= 0 && n <= 1);
-      if (isNormalized) {
-        const r = Math.round(parts[0] * 255);
-        const g = Math.round(parts[1] * 255);
-        const b = Math.round(parts[2] * 255);
-        return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
-      }
-    }
+    const parsed = parseNormalizedRgbTuple(str, /\s+/);
+    if (parsed) return parsed;
   }
 
   // Parse rgb(r, g, b) or rgba(r, g, b, a) format
   if (str.startsWith("rgb")) {
     const match = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
     if (match) {
-      const rStr = match[1];
-      const gStr = match[2];
-      const bStr = match[3];
-      const r = parseFloat(rStr);
-      const g = parseFloat(gStr);
-      const b = parseFloat(bStr);
+      const r = parseFloat(match[1]);
+      const g = parseFloat(match[2]);
+      const b = parseFloat(match[3]);
 
-      // Heuristic to check if values are 0-1 (normalized) or 0-255.
-      // We check if any component has a decimal point.
-      // IMPORTANT: We only check the RGB components (match[1-3]),
-      // as the alpha channel in RGBA often has a decimal point.
-      const hasDecimals = rStr.includes(".") || gStr.includes(".") || bStr.includes(".");
-      const isNormalized = (r <= 1 && g <= 1 && b <= 1) || hasDecimals;
+      // Only treat as normalized 0-1 when all RGB channels are within [0, 1]
+      const isNormalized = r >= 0 && r <= 1 && g >= 0 && g <= 1 && b >= 0 && b <= 1;
 
-      const rVal = isNormalized ? Math.round(r * 255) : r;
-      const gVal = isNormalized ? Math.round(g * 255) : g;
-      const bVal = isNormalized ? Math.round(b * 255) : b;
-      // Check for alpha in rgba
+      const rVal = isNormalized ? clampByte(r * 255) : clampByte(r);
+      const gVal = isNormalized ? clampByte(g * 255) : clampByte(g);
+      const bVal = isNormalized ? clampByte(b * 255) : clampByte(b);
       if (str.startsWith("rgba")) {
         const alphaMatch = str.match(/rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)/);
         if (alphaMatch) {
-          const alpha = parseFloat(alphaMatch[1]);
+          const alpha = Math.max(0, Math.min(1, parseFloat(alphaMatch[1])));
           return {
             r: rVal / 255,
             g: gVal / 255,
@@ -243,96 +268,54 @@ export function parseColor(color, customColors = {}) {
           };
         }
       }
-      return `#${rVal.toString(16).padStart(2, "0")}${gVal.toString(16).padStart(2, "0")}${bVal.toString(16).padStart(2, "0")}`;
+      return toHexRgb(rVal, gVal, bVal);
     }
     return color;
   }
 
   // Parse cmyka(c, m, y, k, a) format (CMYK with alpha) - MUST come before cmyk
   if (str.startsWith("cmyka")) {
-    const match = str.match(
-      /cmyka\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+    return (
+      parseCmykColor(
+        str,
+        /cmyka\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+        { hasAlpha: true },
+      ) ?? color
     );
-    if (match) {
-      const c = parseFloat(match[1]);
-      const m = parseFloat(match[2]);
-      const y = parseFloat(match[3]);
-      const k = parseFloat(match[4]);
-      const a = parseFloat(match[5]);
-      const isPercentage = c > 1 || m > 1 || y > 1 || k > 1;
-      const cNorm = isPercentage ? c / 100 : c;
-      const mNorm = isPercentage ? m / 100 : m;
-      const yNorm = isPercentage ? y / 100 : y;
-      const kNorm = isPercentage ? k / 100 : k;
-      const alpha = a > 1 ? a / 100 : a;
-      const rgb = cmykToRgb(cNorm, mNorm, yNorm, kNorm);
-      return { r: rgb.r, g: rgb.g, b: rgb.b, alpha };
-    }
-    return color;
   }
 
   // Parse pcmyka(C%, M%, Y%, K%, A%) format (percentage CMYK with alpha) - MUST come before pcmyk
   if (str.startsWith("pcmyka")) {
-    const match = str.match(
-      /pcmyka\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+    return (
+      parseCmykColor(
+        str,
+        /pcmyka\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/,
+        { hasAlpha: true, alwaysPercentage: true },
+      ) ?? color
     );
-    if (match) {
-      const c = parseFloat(match[1]) / 100;
-      const m = parseFloat(match[2]) / 100;
-      const y = parseFloat(match[3]) / 100;
-      const k = parseFloat(match[4]) / 100;
-      const a = parseFloat(match[5]) / 100;
-      const rgb = cmykToRgb(c, m, y, k);
-      return { r: rgb.r, g: rgb.g, b: rgb.b, alpha: a };
-    }
-    return color;
   }
 
   // Parse cmyk(c, m, y, k) format
   if (str.startsWith("cmyk")) {
-    const match = str.match(/cmyk\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
-    if (match) {
-      const c = parseFloat(match[1]);
-      const m = parseFloat(match[2]);
-      const y = parseFloat(match[3]);
-      const k = parseFloat(match[4]);
-      // Check if values are percentages (0-100) or normalized (0-1)
-      const isPercentage = c > 1 || m > 1 || y > 1 || k > 1;
-      const cNorm = isPercentage ? c / 100 : c;
-      const mNorm = isPercentage ? m / 100 : m;
-      const yNorm = isPercentage ? y / 100 : y;
-      const kNorm = isPercentage ? k / 100 : k;
-      return cmykToHex(cNorm, mNorm, yNorm, kNorm);
-    }
-    return color;
+    return (
+      parseCmykColor(str, /cmyk\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/) ??
+      color
+    );
   }
 
   // Parse pcmyk(C%, M%, Y%, K%) format (percentage CMYK)
   if (str.startsWith("pcmyk")) {
-    const match = str.match(/pcmyk\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
-    if (match) {
-      const c = parseFloat(match[1]) / 100;
-      const m = parseFloat(match[2]) / 100;
-      const y = parseFloat(match[3]) / 100;
-      const k = parseFloat(match[4]) / 100;
-      return cmykToHex(c, m, y, k);
-    }
-    return color;
+    return (
+      parseCmykColor(str, /pcmyk\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/, {
+        alwaysPercentage: true,
+      }) ?? color
+    );
   }
 
-  // Try parsing RGB tuple like "0.5,0.5,0.5" or "255,0,0"
+  // Try parsing RGB tuple like "0.5,0.5,0.5"
   if (str.includes(",")) {
-    const parts = str.split(",").map((s) => parseFloat(s.trim()));
-    if (parts.length >= 3 && parts.every((n) => !isNaN(n))) {
-      // Check if values are 0-1 or 0-255
-      const isNormalized = parts.every((n) => n >= 0 && n <= 1);
-      if (isNormalized) {
-        const r = Math.round(parts[0] * 255);
-        const g = Math.round(parts[1] * 255);
-        const b = Math.round(parts[2] * 255);
-        return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
-      }
-    }
+    const parsed = parseNormalizedRgbTuple(str, ",");
+    if (parsed) return parsed;
   }
 
   return color;

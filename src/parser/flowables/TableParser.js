@@ -16,13 +16,11 @@ export class TableParser {
     const attrs = element.$ || {};
     const rows = [];
 
-    // Parse tr elements
+    // Parse tr elements preserving document order of <td> and <th>
     const trElements = ensureArray(element.tr);
     for (const tr of trElements) {
       const row = [];
-      const cells = [...ensureArray(tr.td), ...ensureArray(tr.th)];
-
-      for (const cell of cells) {
+      for (const cell of this._getRowCells(tr)) {
         row.push(this.parseTableCell(cell));
       }
 
@@ -181,15 +179,20 @@ export class TableParser {
     };
   }
 
+  _getRowCells(tr) {
+    const orderedCells = Array.isArray(tr.$$)
+      ? tr.$$.filter((c) => c?.["#name"] === "td" || c?.["#name"] === "th")
+      : [];
+    return orderedCells.length > 0 ? orderedCells : [...ensureArray(tr.td), ...ensureArray(tr.th)];
+  }
+
   parseBulkData(bulkData) {
     const rows = [];
     const trElements = ensureArray(bulkData.tr);
 
     for (const tr of trElements) {
       const row = [];
-      const cells = [...ensureArray(tr.td), ...ensureArray(tr.th)];
-
-      for (const cell of cells) {
+      for (const cell of this._getRowCells(tr)) {
         const text = typeof cell === "string" ? cell : getTextContent(cell);
         row.push({
           content: [
