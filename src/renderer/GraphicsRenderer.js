@@ -85,8 +85,10 @@ export class GraphicsRenderer {
     const previousPageRenderer = this.pageRenderer;
     const previousState = { ...this.state };
     const previousStateStack = this._stateStack || [];
+    const previousBaseCtm = this.formFieldRenderer._baseCtm;
     this.pageRenderer = pageRenderer;
     this._stateStack = [];
+    this.formFieldRenderer._baseCtm = Array.isArray(this.doc._ctm) ? [...this.doc._ctm] : null;
     this.state = {
       fillColor: "black",
       strokeColor: "black",
@@ -106,6 +108,7 @@ export class GraphicsRenderer {
         this.doc.restore();
       }
       this.doc.restore();
+      this.formFieldRenderer._baseCtm = previousBaseCtm;
       this._stateStack = previousStateStack;
       this.state = previousState;
       this.pageRenderer = previousPageRenderer;

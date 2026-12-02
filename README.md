@@ -67,7 +67,7 @@ RML2PDF converts RML (Report Markup Language) documents into PDF files. RML is a
 
 ### Requirements
 
-- Node.js 16.x or higher
+- Node.js 24.x or higher
 - npm or yarn
 
 ### npm

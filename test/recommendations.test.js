@@ -1,4 +1,4 @@
-import { jest } from "@jest/globals";
+import { describe, test, expect, jest } from "./helpers/test-utils.js";
 import { RML2PDF } from "../src/index.js";
 import path from "path";
 import fs from "fs";

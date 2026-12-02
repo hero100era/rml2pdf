@@ -13,6 +13,7 @@ export class FormFieldRenderer {
     this.state = graphicsState; // { font, fontSize, fillColor, strokeColor }
     this.options = options;
     this.formState = this._getFormState(doc);
+    this._baseCtm = null;
   }
 
   _getFormState(doc) {
@@ -33,11 +34,12 @@ export class FormFieldRenderer {
       fontName: g.fontName,
       fontSize: g.fontSize,
       multiline: g.multiline,
-      MaxLen: Number.isInteger(g.maxlen) ? g.maxlen : undefined,
       value: replacePlaceholders(g.value || "", context),
       defaultValue: replacePlaceholders(g.value || "", context),
     });
-    this._createAnnotation(g.name, "text", rect, options);
+    this._createAnnotation(g.name, "text", rect, options, {
+      MaxLen: Number.isInteger(g.maxlen) ? g.maxlen : undefined,
+    });
   }
 
   async renderCheckboxField(g, pageHeight, context) {
@@ -96,15 +98,26 @@ export class FormFieldRenderer {
 
   async renderChoiceField(g, pageHeight, context, isCombo) {
     const values = Array.isArray(g.value) ? g.value : g.value ? [g.value] : [];
+    const choiceOptions = this._buildChoiceOptions(g.options);
     const { options, rect } = this._prepareField(g, pageHeight, context, {
       fontName: g.fontName,
       fontSize: g.fontSize,
-      Opt: this._buildChoiceOptions(g.options),
       value: isCombo ? values[0] || "" : values.map((v) => asPdfString(v)),
       defaultValue: isCombo ? values[0] || "" : values.map((v) => asPdfString(v)),
-      MaxLen: Number.isInteger(g.maxlen) ? g.maxlen : undefined,
     });
-    this._createAnnotation(g.name, isCombo ? "combo" : "list", rect, options);
+    const extraData = {
+      Opt: choiceOptions,
+      MaxLen: Number.isInteger(g.maxlen) ? g.maxlen : undefined,
+    };
+    if (!isCombo && Array.isArray(g.options) && values.length > 0) {
+      const selectedIndices = g.options
+        .map((option, index) => (values.includes(option.value) ? index : -1))
+        .filter((index) => index >= 0);
+      if (selectedIndices.length > 0) {
+        extraData.I = selectedIndices;
+      }
+    }
+    this._createAnnotation(g.name, isCombo ? "combo" : "list", rect, options, extraData);
   }
 
   // ---- Internal helpers ----
@@ -143,8 +156,7 @@ export class FormFieldRenderer {
     };
   }
 
-  _transformByCurrentMatrix(rect) {
-    const matrix = this.doc._ctm || [1, 0, 0, 1, 0, 0];
+  _convertRectWithCtm(matrix, rect) {
     const corners = [
       this._applyMatrix(matrix, rect.x, rect.y),
       this._applyMatrix(matrix, rect.x + rect.width, rect.y),
@@ -153,12 +165,7 @@ export class FormFieldRenderer {
     ];
     const xs = corners.map((p) => p.x);
     const ys = corners.map((p) => p.y);
-    return {
-      x: Math.min(...xs),
-      y: Math.min(...ys),
-      width: Math.max(...xs) - Math.min(...xs),
-      height: Math.max(...ys) - Math.min(...ys),
-    };
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   }
 
   _applyMatrix(m, x, y) {
@@ -166,13 +173,27 @@ export class FormFieldRenderer {
   }
 
   _createAnnotation(name, type, rect, options, extraData = {}) {
-    const fieldDict = this.doc._fieldDict(name || "", type, this._cleanUndefined(options));
+    const cleanedOptions = this._cleanUndefined(options);
+    const fieldDict = this.doc._fieldDict(name || "", type, cleanedOptions);
+    if (cleanedOptions.TU != null && fieldDict.TU == null) {
+      fieldDict.TU = cleanedOptions.TU;
+    }
+    if (cleanedOptions.DA != null) {
+      fieldDict.DA = cleanedOptions.DA;
+    }
+    if (cleanedOptions.BS != null && fieldDict.BS == null) {
+      fieldDict.BS = cleanedOptions.BS;
+    }
+    if (cleanedOptions.F !== undefined) {
+      fieldDict.F = cleanedOptions.F;
+    }
     Object.assign(fieldDict, this._cleanUndefined(extraData));
     fieldDict.Subtype = "Widget";
     fieldDict.F = fieldDict.F === undefined ? 4 : fieldDict.F;
     fieldDict.Type = "Annot";
-    fieldDict.Rect = rect.relative
-      ? this.doc._convertRect(rect.x, rect.y, rect.width, rect.height)
+    const ctm = rect.relative ? this.doc._ctm : this._baseCtm;
+    fieldDict.Rect = Array.isArray(ctm)
+      ? this._convertRectWithCtm(ctm, rect)
       : [
           rect.rmlX ?? rect.x,
           rect.rmlY ?? rect.y,
@@ -213,7 +234,11 @@ export class FormFieldRenderer {
     } else if (g.forceBorder) {
       options.borderColor = this.state.strokeColor;
     }
-    if (g.tooltip) options.TU = asPdfString(replacePlaceholders(g.tooltip, context));
+    if (g.tooltip) {
+      const tooltip = asPdfString(replacePlaceholders(g.tooltip, context));
+      options.alternateName = tooltip;
+      options.TU = tooltip;
+    }
 
     const annFlags = this._parseAnnotationFlags(g.annotationFlags);
     if (annFlags !== null) options.F = annFlags;

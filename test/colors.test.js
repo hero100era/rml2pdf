@@ -1,4 +1,4 @@
-import { describe, test, expect } from "@jest/globals";
+import { describe, test, expect } from "./helpers/test-utils.js";
 import { parseColor, cmykToHex, cmykToRgb, NAMED_COLORS } from "../src/utils/colors.js";
 
 describe("parseColor", () => {

@@ -17,23 +17,21 @@
     "example": "node examples/run.js",
     "example:all": "node examples/run.js --all",
     "example:list": "node examples/run.js --list",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test": "node --test",
     "lint": "oxlint src/",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
     "bwip-js": "^4.9.2",
-    "pdfkit": "^0.14.0",
+    "pdfkit": "^0.21.0",
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
-    "@jest/globals": "^29.7.0",
-    "jest": "^29.7.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.62.0"
   },
   "engines": {
-    "node": ">=16"
+    "node": ">=24"
   }
 }

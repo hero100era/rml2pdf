@@ -20,13 +20,13 @@ This project is a JavaScript library for generating PDF documents from RML (Repo
 - `src/renderer/flowables/`: Strategy-based renderers for different content types (Paragraph, Table, Image, List, Spacer, HR, Pre, Illustration).
 - `src/utils/`: Shared utilities for units, colors, fonts, and helper functions.
 - `examples/`: RML example files and a `run.js` script for generating them.
-- `test/`: Comprehensive test suite using Jest.
+- `test/`: Comprehensive test suite using Node's built-in test runner (`node --test`).
 
 ## Building and Running
 
 ### Prerequisites
 
-- Node.js (16+).
+- Node.js (24+).
 
 ### Installation
 

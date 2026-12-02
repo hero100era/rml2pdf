@@ -1,4 +1,4 @@
-import { describe, test, expect } from "@jest/globals";
+import { describe, test, expect } from "./helpers/test-utils.js";
 import { applyFillColor, applyStrokeColor } from "../src/utils/helpers.js";
 
 describe("applyFillColor", () => {

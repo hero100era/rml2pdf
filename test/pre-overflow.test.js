@@ -1,3 +1,4 @@
+import { describe, test, expect } from "./helpers/test-utils.js";
 import { RML2PDF } from "../src/index.js";
 import PDFDocument from "pdfkit";
 import { PreRenderer } from "../src/renderer/flowables/PreRenderer.js";
