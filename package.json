@@ -11,8 +11,18 @@
   ],
   "license": "MIT",
   "author": "",
+  "files": [
+    "src/"
+  ],
   "type": "module",
   "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
   "scripts": {
     "example": "node examples/run.js",
     "example:all": "node examples/run.js --all",
